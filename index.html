@@ -1,10 +1,9 @@
-# -<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="am">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ኮንከር - የቴሌግራም ካርታ ጨዋታ</title>
-    <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -13,9 +12,9 @@
             color: white;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
+            overflow-y: auto;
+            padding-bottom: 25px;
             user-select: none;
         }
         header {
@@ -29,9 +28,9 @@
         }
         .status-bar {
             text-align: center;
-            background: rgba(0, 0, 0, 0.4);
-            padding: 8px;
-            font-size: 15px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 8px 10px;
+            font-size: 14px;
             font-weight: bold;
             color: #ffd166;
         }
@@ -41,23 +40,24 @@
             flex-direction: column;
             justify-content: space-between;
             padding: 10px;
+            gap: 12px;
         }
         .hand-area {
             display: flex;
             flex-direction: column;
             align-items: center;
         }
-        .hand-label { font-size: 12px; color: #b7e4c7; margin-bottom: 5px; }
+        .hand-label { font-size: 12px; color: #b7e4c7; margin-bottom: 6px; text-align: center; }
         .cards-row {
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
             gap: 6px;
-            min-height: 95px;
+            min-height: 82px;
         }
         .card {
-            width: 58px;
-            height: 85px;
+            width: 54px;
+            height: 78px;
             background: white;
             border-radius: 8px;
             display: flex;
@@ -65,8 +65,8 @@
             justify-content: space-between;
             padding: 5px;
             font-weight: bold;
-            font-size: 16px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+            font-size: 15px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.4);
             cursor: pointer;
             transition: transform 0.15s;
         }
@@ -78,7 +78,7 @@
             cursor: default;
         }
         .card.selected {
-            transform: translateY(-12px);
+            transform: translateY(-10px);
             border: 3px solid #ffd166;
         }
         .center-table {
@@ -86,7 +86,7 @@
             justify-content: center;
             align-items: center;
             gap: 25px;
-            margin: 10px 0;
+            margin: 6px 0;
         }
         .pile {
             display: flex;
@@ -97,30 +97,34 @@
         .pile-label { font-size: 12px; color: #d8f3dc; }
         .controls {
             background: #081c15;
-            padding: 12px;
+            padding: 12px 10px;
             display: flex;
             justify-content: center;
-            gap: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
             border-top: 2px solid #2d6a4f;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
         }
         button {
-            padding: 10px 16px;
+            padding: 10px 14px;
             border: none;
             border-radius: 8px;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
             cursor: pointer;
             background: #40916c;
             color: white;
         }
-        button:disabled { background: #555; color: #999; cursor: not-allowed; }
+        button:disabled { background: #4a4e69; color: #adb5bd; cursor: not-allowed; }
         button.conquer-btn { background: #e63946; }
         .melds-area {
             display: flex;
             justify-content: center;
             gap: 8px;
             flex-wrap: wrap;
-            min-height: 45px;
+            min-height: 30px;
             margin: 5px 0;
         }
         .meld-group {
@@ -177,7 +181,6 @@
 </div>
 
 <script>
-    // ቴሌግራም WebApp ማስጀመሪያ
     const tg = window.Telegram.WebApp;
     tg.expand();
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
@@ -189,7 +192,7 @@
     let deck = [], playerHand = [], botHand = [], discardPile = [];
     let playerMelds = [], botMelds = [];
     let selectedIndices = [];
-    let turnState = 'DRAW'; // DRAW, ACTION, BOT, OVER
+    let turnState = 'DRAW';
 
     function createDeck() {
         let d = [];
@@ -247,11 +250,9 @@
 
     function isValidMeld(cards) {
         if (cards.length < 3) return false;
-        // 1. ተመሳሳይ ቁጥር (Set) መሆኑን ማረጋገጥ
         const sameValue = cards.every(c => c.value === cards[0].value);
         if (sameValue) return true;
 
-        // 2. ተከታታይ እና አንድ አይነት ምልክት (Run) መሆኑን ማረጋገጥ
         const sameSuit = cards.every(c => c.suit === cards[0].suit);
         if (sameSuit) {
             let sorted = [...cards].sort((a, b) => a.rank - b.rank);
@@ -304,10 +305,7 @@
 
     function botTurn() {
         if (turnState !== 'BOT') return;
-        // ቦቱ ካርታ ይስባል
         if (deck.length > 0) botHand.push(deck.pop());
-        
-        // ቦቱ 1 ካርታ ይጥላል
         let dropIdx = Math.floor(Math.random() * botHand.length);
         discardPile.push(botHand.splice(dropIdx, 1)[0]);
 
@@ -331,29 +329,25 @@
         document.getElementById('deck-count').innerText = `ካርታ: ${deck.length}`;
         document.getElementById('bot-count').innerText = botHand.length;
 
-        // የተጣለ ካርታ
         const topDiscard = discardPile[discardPile.length - 1];
         const discardEl = document.getElementById('discard-pile');
         if (topDiscard) {
             discardEl.className = `card ${topDiscard.color}`;
-            discardEl.innerHTML = `<span>${topDiscard.value}</span><span style="align-self:center;font-size:22px">${topDiscard.suit}</span>`;
+            discardEl.innerHTML = `<span>${topDiscard.value}</span><span style="align-self:center;font-size:20px">${topDiscard.suit}</span>`;
         } else {
             discardEl.className = 'card';
             discardEl.innerHTML = '';
         }
 
-        // የቦት እጅ
         const botEl = document.getElementById('bot-hand');
         botEl.innerHTML = '';
         botHand.forEach(() => {
-            botEl.innerHTML += `<div class="card back" style="width:35px;height:52px;"></div>`;
+            botEl.innerHTML += `<div class="card back" style="width:28px;height:42px;"></div>`;
         });
 
-        // የወረዱ ካርታዎች
         const pMeldsEl = document.getElementById('player-melds');
         pMeldsEl.innerHTML = playerMelds.map(m => `<div class="meld-group">${m.map(c => c.value + c.suit).join(' ')}</div>`).join('');
 
-        // የተጫዋች እጅ
         const pHandEl = document.getElementById('player-hand');
         pHandEl.innerHTML = '';
         playerHand.forEach((card, idx) => {
@@ -361,11 +355,10 @@
             pHandEl.innerHTML += `
                 <div class="card ${card.color} ${isSelected}" onclick="toggleSelect(${idx})">
                     <span>${card.value}</span>
-                    <span style="align-self:center;font-size:24px">${card.suit}</span>
+                    <span style="align-self:center;font-size:20px">${card.suit}</span>
                 </div>`;
         });
 
-        // ቁልፎችን ማስተካከል
         document.getElementById('btn-meld').disabled = !(turnState === 'ACTION' && selectedIndices.length >= 3);
         document.getElementById('btn-discard').disabled = !(turnState === 'ACTION' && selectedIndices.length === 1);
     }
@@ -374,5 +367,5 @@
 </script>
 </body>
 </html>
--carta
-​A fun mini-game built for Telegram (ለቴሌግራም የተሰራ አዝናኝ ጌም) 
+
+        
