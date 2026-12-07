@@ -1,0 +1,378 @@
+# -<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ኮንከር - የቴሌግራም ካርታ ጨዋታ</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: #1b4332;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+        header {
+            background: #081c15;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            border-bottom: 2px solid #2d6a4f;
+        }
+        .status-bar {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffd166;
+        }
+        .board {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+        }
+        .hand-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .hand-label { font-size: 12px; color: #b7e4c7; margin-bottom: 5px; }
+        .cards-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 95px;
+        }
+        .card {
+            width: 58px;
+            height: 85px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5px;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .card.red { color: #d90429; }
+        .card.black { color: #111; }
+        .card.back {
+            background: repeating-linear-gradient(45deg, #2b2d42, #2b2d42 10px, #8d99ae 10px, #8d99ae 20px);
+            border: 2px solid white;
+            cursor: default;
+        }
+        .card.selected {
+            transform: translateY(-12px);
+            border: 3px solid #ffd166;
+        }
+        .center-table {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            margin: 10px 0;
+        }
+        .pile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .pile-label { font-size: 12px; color: #d8f3dc; }
+        .controls {
+            background: #081c15;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            border-top: 2px solid #2d6a4f;
+        }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            background: #40916c;
+            color: white;
+        }
+        button:disabled { background: #555; color: #999; cursor: not-allowed; }
+        button.conquer-btn { background: #e63946; }
+        .melds-area {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-height: 45px;
+            margin: 5px 0;
+        }
+        .meld-group {
+            background: rgba(255,255,255,0.15);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <span id="player-name">ተጫዋች</span>
+    <span>ኮንከር (Conquer)</span>
+    <span id="deck-count">ካርታ: 52</span>
+</header>
+
+<div class="status-bar" id="status-msg">ጨዋታው ተጀምሯል! ከመሃል ካርታ ይሳቡ።</div>
+
+<div class="board">
+    <!-- ቦት (ተጋጣሚ) -->
+    <div class="hand-area">
+        <div class="hand-label">ተጋጣሚ (Bot) - <span id="bot-count">10</span> ካርታዎች</div>
+        <div class="cards-row" id="bot-hand"></div>
+        <div class="melds-area" id="bot-melds"></div>
+    </div>
+
+    <!-- መሃል ጠረጴዛ -->
+    <div class="center-table">
+        <div class="pile" onclick="drawFromDeck()">
+            <div class="card back" id="draw-pile"></div>
+            <span class="pile-label">ካርታ ሳብ</span>
+        </div>
+        <div class="pile" onclick="drawFromDiscard()">
+            <div class="card" id="discard-pile"></div>
+            <span class="pile-label">የተጣለ አንሳ</span>
+        </div>
+    </div>
+
+    <!-- የተጫዋች ክፍል -->
+    <div class="hand-area">
+        <div class="melds-area" id="player-melds"></div>
+        <div class="hand-label">የእርስዎ ካርታዎች (ለመጣል ወይም ለማውረድ ይንኩ)</div>
+        <div class="cards-row" id="player-hand"></div>
+    </div>
+</div>
+
+<div class="controls">
+    <button id="btn-meld" onclick="meldSelected()" disabled>አውርድ (Meld)</button>
+    <button id="btn-discard" onclick="discardSelected()" disabled>ጣል (Discard)</button>
+    <button id="btn-conquer" class="conquer-btn" onclick="declareConquer()">ኮንከር! 🏆</button>
+    <button onclick="initGame()">አዲስ ጨዋታ</button>
+</div>
+
+<script>
+    // ቴሌግራም WebApp ማስጀመሪያ
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        document.getElementById('player-name').innerText = tg.initDataUnsafe.user.first_name;
+    }
+
+    const SUITS = ['♠', '♥', '♦', '♣'];
+    const VALUES = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    let deck = [], playerHand = [], botHand = [], discardPile = [];
+    let playerMelds = [], botMelds = [];
+    let selectedIndices = [];
+    let turnState = 'DRAW'; // DRAW, ACTION, BOT, OVER
+
+    function createDeck() {
+        let d = [];
+        for (let s of SUITS) {
+            for (let i = 0; i < VALUES.length; i++) {
+                d.push({ suit: s, value: VALUES[i], rank: i + 1, color: (s === '♥' || s === '♦') ? 'red' : 'black' });
+            }
+        }
+        return d.sort(() => Math.random() - 0.5);
+    }
+
+    function initGame() {
+        deck = createDeck();
+        playerHand = deck.splice(0, 10);
+        botHand = deck.splice(0, 10);
+        discardPile = [deck.pop()];
+        playerMelds = [];
+        botMelds = [];
+        selectedIndices = [];
+        turnState = 'DRAW';
+        updateStatus("ተራዎ ነው! ከተደረደረው ወይም ከተጣለው ካርታ ይሳቡ።");
+        render();
+    }
+
+    function updateStatus(msg) {
+        document.getElementById('status-msg').innerText = msg;
+    }
+
+    function drawFromDeck() {
+        if (turnState !== 'DRAW') return;
+        if (deck.length === 0) {
+            deck = discardPile.splice(0, discardPile.length - 1).sort(() => Math.random() - 0.5);
+        }
+        playerHand.push(deck.pop());
+        turnState = 'ACTION';
+        updateStatus("ካርታ ስበዋል። አሁን 3+ ተመሳሳይ/ተከታታይ ካርታ ያውርዱ ወይም 1 ካርታ ይጣሉ።");
+        render();
+    }
+
+    function drawFromDiscard() {
+        if (turnState !== 'DRAW' || discardPile.length === 0) return;
+        playerHand.push(discardPile.pop());
+        turnState = 'ACTION';
+        updateStatus("የተጣለውን ካርታ አንስተዋል። አሁን ያውርዱ ወይም 1 ካርታ ይጣሉ።");
+        render();
+    }
+
+    function toggleSelect(index) {
+        if (turnState !== 'ACTION') return;
+        const pos = selectedIndices.indexOf(index);
+        if (pos > -1) selectedIndices.splice(pos, 1);
+        else selectedIndices.push(index);
+        render();
+    }
+
+    function isValidMeld(cards) {
+        if (cards.length < 3) return false;
+        // 1. ተመሳሳይ ቁጥር (Set) መሆኑን ማረጋገጥ
+        const sameValue = cards.every(c => c.value === cards[0].value);
+        if (sameValue) return true;
+
+        // 2. ተከታታይ እና አንድ አይነት ምልክት (Run) መሆኑን ማረጋገጥ
+        const sameSuit = cards.every(c => c.suit === cards[0].suit);
+        if (sameSuit) {
+            let sorted = [...cards].sort((a, b) => a.rank - b.rank);
+            for (let i = 1; i < sorted.length; i++) {
+                if (sorted[i].rank !== sorted[i - 1].rank + 1) return false;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    function meldSelected() {
+        if (turnState !== 'ACTION') return;
+        let selectedCards = selectedIndices.map(i => playerHand[i]);
+        if (!isValidMeld(selectedCards)) {
+            updateStatus("❌ ስህተት! ቢያንስ 3 ተመሳሳይ ቁጥሮች ወይም ተከታታይ ተመሳሳይ ምልክቶች ይምረጡ።");
+            return;
+        }
+        playerMelds.push(selectedCards);
+        selectedIndices.sort((a, b) => b - a).forEach(i => playerHand.splice(i, 1));
+        selectedIndices = [];
+        updateStatus("✅ ካርታ አውርደዋል! ተራዎን ለመጨረስ 1 ካርታ ይጣሉ (ወይም ኮንከር ይበሉ)።");
+        render();
+    }
+
+    function discardSelected() {
+        if (turnState !== 'ACTION' || selectedIndices.length !== 1) return;
+        let card = playerHand.splice(selectedIndices[0], 1)[0];
+        discardPile.push(card);
+        selectedIndices = [];
+
+        if (playerHand.length === 0) {
+            endGame("🎉 እንኳን ደስ አለዎት! ሁሉንም ካርታ ጨርሰው ኮንከር አድርገዋል!");
+            return;
+        }
+
+        turnState = 'BOT';
+        updateStatus("የተጋጣሚ (Bot) ተራ ነው...");
+        render();
+        setTimeout(botTurn, 1200);
+    }
+
+    function declareConquer() {
+        if (playerHand.length <= 1 && turnState === 'ACTION') {
+            endGame("🏆 ኮንከር! ጨዋታውን በአሸናፊነት አጠናቀዋል!");
+        } else {
+            updateStatus("⚠️ ኮንከር ለማለት እጅዎ ላይ 0 ወይም 1 ካርታ ብቻ መቅረት አለበት!");
+        }
+    }
+
+    function botTurn() {
+        if (turnState !== 'BOT') return;
+        // ቦቱ ካርታ ይስባል
+        if (deck.length > 0) botHand.push(deck.pop());
+        
+        // ቦቱ 1 ካርታ ይጥላል
+        let dropIdx = Math.floor(Math.random() * botHand.length);
+        discardPile.push(botHand.splice(dropIdx, 1)[0]);
+
+        if (botHand.length === 0) {
+            endGame("😞 ተጋጣሚዎ (Bot) ቀድሞ ጨርሷል!");
+            return;
+        }
+
+        turnState = 'DRAW';
+        updateStatus("ተራዎ ነው! ካርታ ይሳቡ።");
+        render();
+    }
+
+    function endGame(msg) {
+        turnState = 'OVER';
+        updateStatus(msg);
+        render();
+    }
+
+    function render() {
+        document.getElementById('deck-count').innerText = `ካርታ: ${deck.length}`;
+        document.getElementById('bot-count').innerText = botHand.length;
+
+        // የተጣለ ካርታ
+        const topDiscard = discardPile[discardPile.length - 1];
+        const discardEl = document.getElementById('discard-pile');
+        if (topDiscard) {
+            discardEl.className = `card ${topDiscard.color}`;
+            discardEl.innerHTML = `<span>${topDiscard.value}</span><span style="align-self:center;font-size:22px">${topDiscard.suit}</span>`;
+        } else {
+            discardEl.className = 'card';
+            discardEl.innerHTML = '';
+        }
+
+        // የቦት እጅ
+        const botEl = document.getElementById('bot-hand');
+        botEl.innerHTML = '';
+        botHand.forEach(() => {
+            botEl.innerHTML += `<div class="card back" style="width:35px;height:52px;"></div>`;
+        });
+
+        // የወረዱ ካርታዎች
+        const pMeldsEl = document.getElementById('player-melds');
+        pMeldsEl.innerHTML = playerMelds.map(m => `<div class="meld-group">${m.map(c => c.value + c.suit).join(' ')}</div>`).join('');
+
+        // የተጫዋች እጅ
+        const pHandEl = document.getElementById('player-hand');
+        pHandEl.innerHTML = '';
+        playerHand.forEach((card, idx) => {
+            const isSelected = selectedIndices.includes(idx) ? 'selected' : '';
+            pHandEl.innerHTML += `
+                <div class="card ${card.color} ${isSelected}" onclick="toggleSelect(${idx})">
+                    <span>${card.value}</span>
+                    <span style="align-self:center;font-size:24px">${card.suit}</span>
+                </div>`;
+        });
+
+        // ቁልፎችን ማስተካከል
+        document.getElementById('btn-meld').disabled = !(turnState === 'ACTION' && selectedIndices.length >= 3);
+        document.getElementById('btn-discard').disabled = !(turnState === 'ACTION' && selectedIndices.length === 1);
+    }
+
+    initGame();
+</script>
+</body>
+</html>
+-carta
+​A fun mini-game built for Telegram (ለቴሌግራም የተሰራ አዝናኝ ጌም) 
