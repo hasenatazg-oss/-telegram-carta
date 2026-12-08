@@ -675,6 +675,7 @@
 
       let waitTimer = 60;
       let lobbyCountdownActive = false;
+      let currentScreen = "homeScreen";
 
       let drawPile = [];
       let discardPile = [];
@@ -725,7 +726,8 @@
         if (waitEl) waitEl.textContent = String(waitTimer);
         renderLobbyWaitingSummary();
 
-        if (discardTimerActive && !isEliminated) {
+        // ቆጣሪው የሚሰራው በጠረጴዛው ገጽ (tableScreen) ላይ ብቻ ሲሆን ነው
+        if (currentScreen === "tableScreen" && discardTimerActive && !isEliminated) {
           discardSecondsLeft = Math.max(0, discardSecondsLeft - 1);
           renderDiscardTimer();
           if (discardSecondsLeft === 0) {
@@ -796,12 +798,20 @@
       }
 
       window.showScreen = function (id) {
+        currentScreen = id;
         document.querySelectorAll(".screen").forEach(function (s) {
           s.classList.remove("active");
         });
         const target = document.getElementById(id);
         if (target) target.classList.add("active");
-        if (id === "homeScreen") renderRooms();
+        if (id === "homeScreen") {
+          stopDiscardTimer();
+          renderRooms();
+        } else if (id === "waitScreen") {
+          stopDiscardTimer();
+        } else if (id === "tableScreen" && !isEliminated) {
+          startDiscardTimer();
+        }
       };
 
       window.goFullscreen = function () {
@@ -901,7 +911,7 @@
           renderRooms();
         }
         setText("roomStatusText", "የተቀላቀሉት ክፍል: #" + code);
-        window.dealNewGame();
+        window.dealNewGame(true);
         window.showScreen("tableScreen");
       };
 
@@ -916,7 +926,7 @@
       };
 
       window.enterTableNow = function () {
-        window.dealNewGame();
+        window.dealNewGame(true);
         window.showScreen("tableScreen");
       };
 
@@ -1076,7 +1086,7 @@
         });
       }
 
-      window.dealNewGame = function () {
+      window.dealNewGame = function (activateTimer) {
         const deck = buildDeck(playerCount);
         myHand = deck.splice(0, 14);
         for (let p = 1; p < playerCount; p++) {
@@ -1097,7 +1107,12 @@
         setText("openStatus", "መክፈቻ: አልተከፈተም (41+)");
         syncDrawStatusText();
         syncActionButtons();
-        startDiscardTimer();
+        if (activateTimer) {
+          startDiscardTimer();
+        } else {
+          discardSecondsLeft = DISCARD_TIMEOUT_SEC;
+          stopDiscardTimer();
+        }
         renderAll();
       };
 
@@ -1346,7 +1361,7 @@
       }
 
       renderRooms();
-      window.dealNewGame();
+      window.dealNewGame(false);
     })();
   </script>
 </body>
