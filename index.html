@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>41 ካርድ — CONQUER GOLD</title>
+  <title>CONQUER 41 — Black & Gold</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-dark: #08080a;
+      --bg-main: #070709;
       --bg-card: #121217;
+      --bg-soft: #181820;
       --gold: #d4af37;
       --gold-bright: #fde047;
-      --gold-soft: rgba(212, 175, 55, 0.25);
+      --gold-soft: rgba(212, 175, 55, 0.24);
       --text-main: #f8fafc;
       --text-muted: #a1a1aa;
       --red: #ef4444;
@@ -27,7 +28,7 @@
     html, body {
       width: 100%;
       min-height: 100%;
-      background: var(--bg-dark);
+      background: var(--bg-main);
       color: var(--text-main);
       font-family: system-ui, -apple-system, sans-serif;
     }
@@ -35,21 +36,16 @@
     .app-shell {
       width: 100vw;
       min-height: 100vh;
+      padding: 10px;
+      background: radial-gradient(circle at 50% 15%, #241b07 0%, #0c0c10 55%, #060608 100%);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 8px;
-      gap: 8px;
-      background: radial-gradient(circle at 50% 35%, #241c07 0%, #0d0d11 58%, #060608 100%);
+      gap: 10px;
     }
 
     @media (orientation: landscape) {
       .app-shell {
-        padding: 8px 20px;
-      }
-      .table-area {
-        flex-direction: row !important;
-        gap: 16px;
+        padding: 10px 22px;
       }
       .hand-card {
         width: 50px !important;
@@ -57,7 +53,7 @@
       }
     }
 
-    .top-bar {
+    .top-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -65,46 +61,60 @@
       flex-wrap: wrap;
       background: rgba(18, 18, 23, 0.95);
       border: 1px solid var(--gold-soft);
-      border-radius: 12px;
-      padding: 7px 10px;
+      border-radius: 14px;
+      padding: 8px 12px;
     }
 
     .brand {
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 14px;
+      font-weight: 900;
       color: var(--gold-bright);
     }
 
-    .row-controls {
+    .player-pill {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: var(--bg-soft);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .row-flex {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     select, input, button {
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 700;
     }
 
     select, input {
-      background: #17171f;
+      background: var(--bg-soft);
       color: var(--text-main);
       border: 1px solid var(--gold-soft);
-      padding: 6px 8px;
+      padding: 7px 10px;
+      outline: none;
     }
 
     button {
-      background: linear-gradient(135deg, #b68a1e, #facc15);
+      background: linear-gradient(135deg, #b5891c, #facc15);
       color: #09090b;
       border: none;
-      padding: 7px 10px;
+      padding: 8px 12px;
       cursor: pointer;
     }
 
     button.ghost {
-      background: #17171f;
+      background: var(--bg-soft);
       color: var(--gold-bright);
       border: 1px solid var(--gold-soft);
     }
@@ -113,57 +123,140 @@
       display: none;
       flex: 1;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .screen.active {
       display: flex;
     }
 
-    /* Lobby & Room Card */
-    .lobby-box {
-      margin: auto;
+    /* Home / Lobby Cards */
+    .home-grid {
+      max-width: 640px;
       width: 100%;
-      max-width: 420px;
-      background: rgba(18, 18, 23, 0.95);
-      border: 1px solid var(--gold);
-      border-radius: 16px;
-      padding: 16px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .panel {
+      background: rgba(18, 18, 23, 0.95);
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+      padding-bottom: 8px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .empty-box {
+      border: 1px dashed var(--gold-soft);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .player-count-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .count-btn {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--gold-soft);
+      padding: 8px 6px;
       text-align: center;
     }
 
-    .timer-ring {
-      width: 84px;
-      height: 84px;
-      margin: 4px auto;
+    .count-btn.active {
+      background: linear-gradient(135deg, #b5891c, #facc15);
+      color: #09090b;
+      border-color: var(--gold-bright);
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    /* Waiting Lobby Screen */
+    .wait-card {
+      margin: auto;
+      max-width: 420px;
+      width: 100%;
+      background: rgba(18, 18, 23, 0.96);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ring {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto;
       border-radius: 50%;
       border: 4px solid var(--gold-bright);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 18px rgba(253, 224, 71, 0.25);
+      box-shadow: 0 0 20px rgba(253, 224, 71, 0.25);
     }
 
-    .timer-num {
-      font-size: 22px;
+    .ring-num {
+      font-size: 24px;
       font-weight: 900;
       color: var(--gold-bright);
       line-height: 1;
     }
 
-    .timer-lbl {
+    .ring-sub {
       font-size: 10px;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    /* Table Area */
-    .status-line {
+    /* Table Screen */
+    .table-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -174,9 +267,9 @@
       padding: 0 4px;
     }
 
-    .table-area {
+    .board {
       flex: 1;
-      min-height: 165px;
+      min-height: 170px;
       border: 2px solid var(--gold);
       border-radius: 18px;
       padding: 10px;
@@ -187,18 +280,19 @@
       gap: 10px;
     }
 
-    .piles-row {
+    .piles {
       display: flex;
       justify-content: center;
       align-items: center;
       gap: 24px;
     }
 
-    .pile-slot {
+    .pile {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      cursor: pointer;
     }
 
     .pile-back {
@@ -206,14 +300,13 @@
       height: 66px;
       border-radius: 7px;
       border: 2px solid var(--gold);
-      background: linear-gradient(135deg, #1d1606, #3b2d0a);
+      background: linear-gradient(135deg, #1d1606, #3c2e0a);
       color: var(--gold-bright);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
       font-size: 13px;
-      cursor: pointer;
     }
 
     .pile-empty {
@@ -228,13 +321,13 @@
       color: var(--text-muted);
     }
 
-    .pile-caption {
+    .pile-lbl {
       font-size: 10px;
-      color: var(--gold);
       font-weight: 700;
+      color: var(--gold);
     }
 
-    .melds-strip {
+    .melds-area {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
@@ -244,7 +337,7 @@
     }
 
     .meld-chip {
-      background: rgba(8, 8, 10, 0.8);
+      background: rgba(8, 8, 10, 0.82);
       border: 1px solid var(--gold-soft);
       border-radius: 8px;
       padding: 4px 6px;
@@ -253,15 +346,14 @@
       align-items: center;
     }
 
-    /* Bottom Hand (Fan / Compact inside screen) */
-    .bottom-dock {
+    .dock {
       background: rgba(18, 18, 23, 0.96);
       border: 1px solid var(--gold-soft);
       border-radius: 14px;
-      padding: 7px 10px;
+      padding: 8px 10px;
     }
 
-    .action-bar {
+    .dock-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -270,7 +362,7 @@
       margin-bottom: 6px;
     }
 
-    .points-badge {
+    .selected-info {
       font-size: 11px;
       font-weight: 800;
       color: var(--gold-bright);
@@ -319,7 +411,7 @@
     }
 
     .hand-card.selected {
-      transform: translateY(-10px) scale(1.04);
+      transform: translateY(-11px) scale(1.04);
       border-color: var(--gold-bright);
       box-shadow: 0 0 12px rgba(253, 224, 71, 0.8);
       z-index: 5;
@@ -346,78 +438,130 @@
 </head>
 <body>
   <div class="app-shell">
-    <div class="top-bar">
+    <div class="top-header">
       <div class="brand">👑 CONQUER 41 — GOLD</div>
-      <div class="row-controls">
-        <button class="ghost" onclick="showScreen('lobbyScreen')">Lobby / ክፍል</button>
+      <div class="row-flex">
+        <div class="player-pill" id="tgUserBadge">@Player</div>
+        <button class="ghost" onclick="showScreen('homeScreen')">Lobby</button>
         <button class="ghost" onclick="showScreen('tableScreen')">ጠረጴዛ</button>
         <button onclick="goFullscreen()">ሙሉ ስክሪን</button>
       </div>
     </div>
 
-    <!-- Lobby / Room Screen -->
-    <div id="lobbyScreen" class="screen">
-      <div class="lobby-box">
-        <div class="brand" style="font-size:16px;">ተጫዋቾችን በመጠባበቅ ላይ</div>
-        <div class="timer-ring">
-          <div class="timer-num" id="lobbySec">60</div>
-          <div class="timer-lbl">SEC</div>
+    <!-- 1. Home / Create & Join Screen -->
+    <div id="homeScreen" class="screen active">
+      <div class="home-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">♦ Available Games</span>
+            <button class="ghost" onclick="refreshRooms()">↻ Refresh</button>
+          </div>
+          <div id="availableRoomsList">
+            <div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ ወይም በኮድ ይቀላቀሉ</div>
+          </div>
         </div>
-        <div class="row-controls" style="justify-content:center;">
-          <select id="playerCountSelect" onchange="dealNewGame()">
-            <option value="2">2 ተጫዋቾች (52 ካርድ)</option>
-            <option value="3">3 ተጫዋቾች (104 ካርድ)</option>
-            <option value="4">4 ተጫዋቾች (104 ካርድ)</option>
-            <option value="5">5 ተጫዋቾች (104 ካርድ)</option>
-          </select>
-          <button class="ghost" onclick="createPrivateRoom()">+ የግል ክፍል</button>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">♣ Create New Game</span>
+            <span id="selectedCountLabel" style="font-size:11px; color:var(--gold);">2 ተጫዋቾች (52 ካርድ)</span>
+          </div>
+          <div class="player-count-group" id="playerCountButtons">
+            <button type="button" class="count-btn active" data-count="2" onclick="selectPlayerCount(2)">2P (52)</button>
+            <button type="button" class="count-btn" data-count="3" onclick="selectPlayerCount(3)">3P (104)</button>
+            <button type="button" class="count-btn" data-count="4" onclick="selectPlayerCount(4)">4P (104)</button>
+            <button type="button" class="count-btn" data-count="5" onclick="selectPlayerCount(5)">5P (104)</button>
+          </div>
+          <div class="row-flex">
+            <button style="flex:1;" onclick="createPublicGame()">+ Create Game</button>
+            <button class="ghost" style="flex:1;" onclick="createPrivateGame()">🔒 Create Private Game</button>
+          </div>
         </div>
-        <div id="roomCodeDisplay" style="font-size:12px; color:var(--gold-bright); font-weight:700;">ክፍል: ዝግጁ</div>
-        <div class="row-controls" style="justify-content:center;">
-          <input id="joinCodeInput" type="text" placeholder="Room Code" maxlength="6" style="width:110px; text-transform:uppercase;" />
-          <button class="ghost" onclick="joinRoom()">Join</button>
-          <button onclick="startGameNow()">ጀምር</button>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">♥ Join Private Game</span>
+          </div>
+          <div class="row-flex">
+            <input id="roomCodeInput" type="text" placeholder="Enter 6-char room code" maxlength="6" style="flex:1; text-transform:uppercase;" />
+            <button onclick="joinByCode()">Join</button>
+          </div>
+          <div id="roomStatusText" style="font-size:12px; color:var(--gold-bright);"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">♠ Recent Winners & Activity</span>
+          </div>
+          <div class="list-item">
+            <span>🏆 Abel***41</span>
+            <span style="color:var(--gold-bright); font-weight:800;">41+ Win</span>
+          </div>
+          <div class="list-item">
+            <span>👑 Selam***99</span>
+            <span style="color:var(--gold-bright); font-weight:800;">Set / Run</span>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Game Table Screen -->
-    <div id="tableScreen" class="screen active">
-      <div class="status-line">
-        <span id="deckInfo">2 ተጫዋቾች (52 ካርድ) | አስጀማሪ: 14</span>
-        <span id="openStatus">መክፈቻ: አልተከፈተም (41+)</span>
-      </div>
-
-      <div class="table-area">
-        <div class="piles-row">
-          <div class="pile-slot" onclick="drawOneCard()">
-            <div class="pile-back" id="deckCountBadge">24</div>
-            <div class="pile-caption">DECK (ስብ)</div>
-          </div>
-          <div class="pile-slot">
-            <div class="pile-empty" id="discardSlot">ባዶ</div>
-            <div class="pile-caption">DISCARD</div>
-          </div>
+    <!-- 2. Waiting Lobby Screen -->
+    <div id="waitScreen" class="screen">
+      <div class="wait-card">
+        <div class="brand" style="font-size:16px;">Waiting for Players</div>
+        <div class="ring">
+          <div class="ring-num" id="waitSeconds">60</div>
+          <div class="ring-sub">SEC</div>
         </div>
-
-        <div class="melds-strip" id="meldsContainer">
-          <div class="meld-chip">
-            <span style="font-size:11px; color:var(--gold);">41+ Set / Run (KKK, 1234, 789, JQK)</span>
-          </div>
+        <div id="waitRoomInfo" style="font-size:12px; color:var(--gold-bright); font-weight:700;">
+          ክፍል እየተዘጋጀ ነው...
+        </div>
+        <div class="row-flex" style="justify-content:center;">
+          <button class="ghost" onclick="showScreen('homeScreen')">← ተመለስ</button>
+          <button onclick="enterTableNow()">አሁን ጀምር</button>
         </div>
       </div>
+    </div>
 
-      <div class="bottom-dock">
-        <div class="action-bar">
-          <span class="points-badge" id="selectedSummary">የተመረጠ: 0</span>
-          <div class="row-controls">
-            <button class="ghost" onclick="drawOneCard()">ስብ</button>
-            <button onclick="openMeld41()">ክፈት (41+)</button>
-            <button class="ghost" onclick="layOffCard()">ጨምር</button>
-            <button onclick="discardCard()">ጣል / አሸንፍ</button>
+    <!-- 3. Table Screen -->
+    <div id="tableScreen" class="screen">
+      <div class="table-wrap">
+        <div class="status-bar">
+          <span id="deckInfo">2 ተጫዋቾች (52 ካርድ) | አስጀማሪ: 14</span>
+          <span id="openStatus">መክፈቻ: አልተከፈተም (41+)</span>
+        </div>
+
+        <div class="board">
+          <div class="piles">
+            <div class="pile" onclick="drawOneCard()">
+              <div class="pile-back" id="deckCount">24</div>
+              <div class="pile-lbl">DECK (ስብ)</div>
+            </div>
+            <div class="pile">
+              <div class="pile-empty" id="discardTop">ባዶ</div>
+              <div class="pile-lbl">DISCARD</div>
+            </div>
+          </div>
+
+          <div class="melds-area" id="meldsContainer">
+            <div class="meld-chip">
+              <span style="font-size:11px; color:var(--gold);">41+ Set / Run (KKK, 1234, 789, JQK)</span>
+            </div>
           </div>
         </div>
-        <div class="fan-hand" id="handRow"></div>
+
+        <div class="dock">
+          <div class="dock-top">
+            <span class="selected-info" id="selectedSummary">የተመረጠ: 0</span>
+            <div class="row-flex">
+              <button class="ghost" onclick="drawOneCard()">ስብ</button>
+              <button onclick="openMeld41()">ክፈት (41+)</button>
+              <button class="ghost" onclick="layOffCard()">ጨምር</button>
+              <button onclick="discardCard()">ጣል / አሸንፍ</button>
+            </div>
+          </div>
+          <div class="fan-hand" id="handRow"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -429,6 +573,11 @@
         try {
           tg.ready();
           tg.expand();
+          const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (u && (u.username || u.first_name)) {
+            const badge = document.getElementById("tgUserBadge");
+            if (badge) badge.textContent = u.username ? "@" + u.username : u.first_name;
+          }
         } catch (e) {}
       }
 
@@ -437,6 +586,10 @@
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
 
+      let playerCount = 2;
+      let rooms = [];
+      let waitTimer = 60;
+
       let drawPile = [];
       let discardPile = [];
       let tableMelds = [];
@@ -444,12 +597,11 @@
       let selectedIds = new Set();
       let hasOpened = false;
       let totalOpenedPoints = 0;
-      let lobbyTimer = 60;
 
       setInterval(function () {
-        lobbyTimer = lobbyTimer > 0 ? lobbyTimer - 1 : 60;
-        const el = document.getElementById("lobbySec");
-        if (el) el.textContent = String(lobbyTimer);
+        waitTimer = waitTimer > 0 ? waitTimer - 1 : 60;
+        const el = document.getElementById("waitSeconds");
+        if (el) el.textContent = String(waitTimer);
       }, 1000);
 
       function setText(id, text) {
@@ -457,11 +609,11 @@
         if (el) el.textContent = text;
       }
 
-      window.showScreen = function (screenId) {
+      window.showScreen = function (id) {
         document.querySelectorAll(".screen").forEach(function (s) {
           s.classList.remove("active");
         });
-        const target = document.getElementById(screenId);
+        const target = document.getElementById(id);
         if (target) target.classList.add("active");
       };
 
@@ -473,24 +625,82 @@
         }
       };
 
-      window.createPrivateRoom = function () {
-        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-        setText("roomCodeDisplay", "የግል ክፍል ኮድ: " + code);
+      window.selectPlayerCount = function (count) {
+        playerCount = count;
+        document.querySelectorAll(".count-btn").forEach(function (btn) {
+          btn.classList.toggle("active", Number(btn.getAttribute("data-count")) === count);
+        });
+        setText("selectedCountLabel", count + " ተጫዋቾች (" + (count === 2 ? 52 : 104) + " ካርድ)");
       };
 
-      window.joinRoom = function () {
-        const inp = document.getElementById("joinCodeInput");
-        const code = inp ? inp.value.trim().toUpperCase() : "";
-        setText("roomCodeDisplay", code ? "የተቀላቀሉት ክፍል: " + code : "ኮድ ያስገቡ");
+      function makeCode() {
+        return Math.random().toString(36).substring(2, 8).toUpperCase();
+      }
+
+      function renderRooms() {
+        const wrap = document.getElementById("availableRoomsList");
+        if (!wrap) return;
+        const publicRooms = rooms.filter(function (r) { return !r.isPrivate; });
+        if (!publicRooms.length) {
+          wrap.innerHTML = '<div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ ወይም በኮድ ይቀላቀሉ</div>';
+          return;
+        }
+        wrap.innerHTML = "";
+        publicRooms.forEach(function (r) {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML =
+            "<span><b>" + r.code + "</b> • " + r.count + "P</span>" +
+            '<button onclick="joinSpecificRoom(\'' + r.code + "')\">Join</button>";
+          wrap.appendChild(item);
+        });
+      }
+
+      window.refreshRooms = function () {
+        renderRooms();
       };
 
-      window.startGameNow = function () {
+      window.createPublicGame = function () {
+        const code = makeCode();
+        rooms.unshift({ code: code, count: playerCount, isPrivate: false });
+        renderRooms();
+        waitTimer = 60;
+        setText("waitRoomInfo", "Public Room #" + code + " (" + playerCount + " ተጫዋቾች)");
+        window.showScreen("waitScreen");
+      };
+
+      window.createPrivateGame = function () {
+        const code = makeCode();
+        rooms.unshift({ code: code, count: playerCount, isPrivate: true });
+        waitTimer = 60;
+        setText("roomStatusText", "የግል ክፍል ኮድ: " + code);
+        setText("waitRoomInfo", "Private Room #" + code + " (" + playerCount + " ተጫዋቾች)");
+        window.showScreen("waitScreen");
+      };
+
+      window.joinSpecificRoom = function (code) {
+        setText("roomStatusText", "የተቀላቀሉት ክፍል: " + code);
         window.dealNewGame();
         window.showScreen("tableScreen");
       };
 
-      function buildDeck(playerCount) {
-        const decks = playerCount === 2 ? 1 : 2;
+      window.joinByCode = function () {
+        const inp = document.getElementById("roomCodeInput");
+        const code = inp ? inp.value.trim().toUpperCase() : "";
+        if (!code) {
+          setText("roomStatusText", "እባክዎ የክፍል ኮድ ያስገቡ።");
+          return;
+        }
+        window.joinSpecificRoom(code);
+      };
+
+      window.enterTableNow = function () {
+        window.dealNewGame();
+        window.showScreen("tableScreen");
+      };
+
+      function buildDeck(count) {
+        const decks = count === 2 ? 1 : 2;
         const cards = [];
         for (let d = 0; d < decks; d++) {
           for (let s = 0; s < SUITS.length; s++) {
@@ -515,15 +725,11 @@
       }
 
       window.dealNewGame = function () {
-        const sel = document.getElementById("playerCountSelect");
-        const count = sel ? Number(sel.value) : 2;
-        const deck = buildDeck(count);
-
+        const deck = buildDeck(playerCount);
         myHand = deck.splice(0, 14);
-        for (let p = 1; p < count; p++) {
+        for (let p = 1; p < playerCount; p++) {
           deck.splice(0, 13);
         }
-
         drawPile = deck;
         discardPile = [];
         tableMelds = [];
@@ -531,7 +737,7 @@
         hasOpened = false;
         totalOpenedPoints = 0;
 
-        setText("deckInfo", count + " ተጫዋቾች (" + (count === 2 ? 52 : 104) + " ካርድ) | አስጀማሪ: " + myHand.length);
+        setText("deckInfo", playerCount + " ተጫዋቾች (" + (playerCount === 2 ? 52 : 104) + " ካርድ) | አስጀማሪ: " + myHand.length);
         setText("openStatus", "መክፈቻ: አልተከፈተም (41+)");
         renderAll();
       };
@@ -647,8 +853,8 @@
       };
 
       function renderPiles() {
-        setText("deckCountBadge", String(drawPile.length));
-        const slot = document.getElementById("discardSlot");
+        setText("deckCount", String(drawPile.length));
+        const slot = document.getElementById("discardTop");
         if (!slot) return;
         if (!discardPile.length) {
           slot.className = "pile-empty";
