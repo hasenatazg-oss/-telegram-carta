@@ -170,6 +170,21 @@
       color: var(--gold-bright);
     }
 
+    .lobby-waiting-banner {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--gold-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .empty-box {
       border: 1px dashed var(--gold-soft);
       border-radius: 12px;
@@ -508,6 +523,10 @@
             <span class="panel-title" id="waitingRoomsTitle">♦ የሚጠብቁ የጨዋታ ቦታዎች (0)</span>
             <button class="ghost" onclick="refreshRooms()">↻ Refresh</button>
           </div>
+          <div class="lobby-waiting-banner" id="lobbyWaitingSummary">
+            <span id="totalWaitingPlayersText">⏳ በአጠቃላይ 2 ተጫዋቾች እየተጠባበቁ ናቸው</span>
+            <span id="lobbyTimerBadge">ቆጣሪ: 60s</span>
+          </div>
           <div id="availableRoomsList">
             <div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ ወይም በኮድ ይቀላቀሉ</div>
           </div>
@@ -567,6 +586,9 @@
         </div>
         <div id="waitRoomInfo" style="font-size:12px; color:var(--gold-bright); font-weight:700;">
           ክፍል እየተዘጋጀ ነው...
+        </div>
+        <div id="waitPlayersCountText" style="font-size:11px; color:var(--gold);">
+          የሚጠበቁ ተጫዋቾች: 1
         </div>
         <div class="row-flex" style="justify-content:center;">
           <button class="ghost" onclick="showScreen('homeScreen')">← ተመለስ</button>
@@ -651,7 +673,10 @@
         { code: "GOLD21", count: 2, joined: 1, isPrivate: false },
         { code: "KING44", count: 4, joined: 2, isPrivate: false }
       ];
+
+      // Create Game ሲነካ የሚጀምር 60 ሰከንድ ቆጣሪ
       let waitTimer = 60;
+      let lobbyCountdownActive = false;
 
       let drawPile = [];
       let discardPile = [];
@@ -662,7 +687,7 @@
       let totalOpenedPoints = 0;
       let isEliminated = false;
 
-      // 14 ካርድ የተሰጠው አስጀማሪ ተጫዋች መጀመሪያ 1 ካርድ ጥሎ ጨዋታውን ይጀምራል
+      // ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት
       let isStarterOpeningDiscard = true;
 
       // በተራ አንዴ ብቻ ለመሳብ (Single draw per turn)
@@ -672,10 +697,39 @@
       let discardSecondsLeft = DISCARD_TIMEOUT_SEC;
       let discardTimerActive = false;
 
+      function setText(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
+      function has14StarterCards() {
+        return isStarterOpeningDiscard && myHand.length === 14;
+      }
+
+      function renderLobbyWaitingSummary() {
+        const waitingRooms = rooms.filter(function (r) {
+          return !r.isPrivate && r.joined < r.count;
+        });
+        const totalWaitingPlayers = waitingRooms.reduce(function (sum, r) {
+          return sum + (r.count - r.joined);
+        }, 0);
+        setText(
+          "totalWaitingPlayersText",
+          "⏳ በአጠቃላይ " + totalWaitingPlayers + " ተጫዋቾች እየተጠባበቁ ናቸው"
+        );
+        setText(
+          "lobbyTimerBadge",
+          lobbyCountdownActive ? "ቆጣሪ እየቆጠረ ነው: " + waitTimer + "s" : "ቆጣሪ ዝግጁ: " + waitTimer + "s"
+        );
+      }
+
       setInterval(function () {
-        waitTimer = waitTimer > 0 ? waitTimer - 1 : 60;
+        if (lobbyCountdownActive) {
+          waitTimer = waitTimer > 0 ? waitTimer - 1 : 60;
+        }
         const waitEl = document.getElementById("waitSeconds");
         if (waitEl) waitEl.textContent = String(waitTimer);
+        renderLobbyWaitingSummary();
 
         if (discardTimerActive && !isEliminated) {
           discardSecondsLeft = Math.max(0, discardSecondsLeft - 1);
@@ -686,18 +740,17 @@
         }
       }, 1000);
 
-      function setText(id, text) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = text;
-      }
-
       function syncDrawStatusText() {
         if (isEliminated) {
           setText("drawTurnStatus", "መሳብ: ተዘግቷል");
           return;
         }
         if (isStarterOpeningDiscard && !hasDrawnThisTurn) {
-          setText("drawTurnStatus", "መጀመሪያ: 14 ካርድ ይዘዋል (1 ይጣሉ ወይም ይክፈቱ)");
+          if (myHand.length === 14) {
+            setText("drawTurnStatus", "አስጀማሪ (14 ካርድ): ጨዋታውን ይጀምሩ (1 ይጣሉ ወይም ይክፈቱ)");
+          } else {
+            setText("drawTurnStatus", "መጠባበቂያ: 14 ካርድ የያዘው ሰው ጨዋታውን ይጀምራል");
+          }
           return;
         }
         setText(
@@ -783,7 +836,14 @@
         const publicRooms = rooms.filter(function (r) {
           return !r.isPrivate && r.joined < r.count;
         });
-        setText("waitingRoomsTitle", "♦ የሚጠብቁ የጨዋታ ቦታዎች (" + publicRooms.length + ")");
+        const totalWaitingPlayers = publicRooms.reduce(function (sum, r) {
+          return sum + (r.count - r.joined);
+        }, 0);
+        setText(
+          "waitingRoomsTitle",
+          "♦ የሚጠብቁ የጨዋታ ቦታዎች (" + publicRooms.length + " ክፍል • " + totalWaitingPlayers + " ተጫዋች)"
+        );
+        renderLobbyWaitingSummary();
         if (!wrap) return;
         if (!publicRooms.length) {
           wrap.innerHTML = '<div class="empty-box">♠ ♥ አሁን የሚጠብቅ ክፍል የለም — አዲስ ክፍል ይፍጠሩ</div>';
@@ -797,7 +857,7 @@
           item.innerHTML =
             '<div class="room-meta">' +
               "<span><b>#" + r.code + "</b> • " + r.joined + "/" + r.count + " ተጫዋቾች</span>" +
-              '<span class="room-sub">ተጨማሪ ' + needed + " ተጫዋች እየጠበቀ ነው</span>" +
+              '<span class="room-sub">' + needed + " ተጫዋች እየተጠባበቀ ነው</span>" +
             "</div>" +
             '<button onclick="joinSpecificRoom(\'' + r.code + "')\">Join</button>";
           wrap.appendChild(item);
@@ -816,9 +876,13 @@
       window.createPublicGame = function () {
         const code = makeCode();
         rooms.unshift({ code: code, count: playerCount, joined: 1, isPrivate: false });
-        renderRooms();
         waitTimer = 60;
-        setText("waitRoomInfo", "Public Room #" + code + " (1/" + playerCount + " ተጫዋች — ተጨማሪ ይጠበቃሉ)");
+        lobbyCountdownActive = true;
+        setText("waitSeconds", String(waitTimer));
+        renderRooms();
+        const needed = Math.max(0, playerCount - 1);
+        setText("waitRoomInfo", "Public Room #" + code + " (" + playerCount + " ተጫዋቾች)");
+        setText("waitPlayersCountText", "የሚጠበቁ ተጫዋቾች: " + needed + " (አሁን ያሉ: 1/" + playerCount + ")");
         window.showScreen("waitScreen");
       };
 
@@ -826,8 +890,13 @@
         const code = makeCode();
         rooms.unshift({ code: code, count: playerCount, joined: 1, isPrivate: true });
         waitTimer = 60;
+        lobbyCountdownActive = true;
+        setText("waitSeconds", String(waitTimer));
+        renderLobbyWaitingSummary();
+        const needed = Math.max(0, playerCount - 1);
         setText("roomStatusText", "የግል ክፍል ኮድ: " + code);
-        setText("waitRoomInfo", "Private Room #" + code + " (1/" + playerCount + " ተጫዋች)");
+        setText("waitRoomInfo", "Private Room #" + code + " (" + playerCount + " ተጫዋቾች)");
+        setText("waitPlayersCountText", "የሚጠበቁ ተጫዋቾች: " + needed + " (አሁን ያሉ: 1/" + playerCount + ")");
         window.showScreen("waitScreen");
       };
 
@@ -1125,9 +1194,12 @@
         renderAll();
       };
 
-      // በቅደም ተከተል (ለምሳሌ 789 ከዚያ KKK ወይም 1234 ከዚያ 789) ማውረድ እና 41+ ሲሞላ መክፈት
+      // ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት
       window.openMeld41 = function () {
         if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
+        if (isStarterOpeningDiscard && !has14StarterCards()) {
+          return alert("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
+        }
         const chosen = getSelectedCards();
         const check = evaluateMeld(chosen);
         if (!check.valid) return alert(check.error);
@@ -1178,10 +1250,14 @@
         renderAll();
       };
 
-      // 14 የተሰጠው አስጀማሪ ጨዋታውን ለማስጀመር 1 ካርድ ይጥላል፤ ከዚያ በኋላ ግን 41 ሳይሞላ መጣል አይቻልም
+      // የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት፤ ከዚያ በኋላ 41 ሳይሞላ መጣል አይቻልም
       window.discardCard = function () {
         if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
-        if (!isStarterOpeningDiscard && (!hasOpened || totalOpenedPoints < 41)) {
+        if (isStarterOpeningDiscard) {
+          if (!has14StarterCards()) {
+            return alert("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
+          }
+        } else if (!hasOpened || totalOpenedPoints < 41) {
           return alert(
             "41 ነጥብ ሳይሞላ መጣል አይቻልም! (አሁን የወረደው ነጥብ: " + totalOpenedPoints + "/41)"
           );
