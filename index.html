@@ -34,15 +34,18 @@
     }
 
     .game-shell {
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 10px;
-      gap: 8px;
-      background: radial-gradient(circle at 50% 35%, #221b08 0%, #0d0d10 55%, #060608 100%);
-    }
+  width: 100vw;
+  min-height: 100vh;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+  gap: 8px;
+  background: radial-gradient(circle at 50% 35%, #221b08 0%, #0d0d10 55%, #060608 100%);
+  overflow-y: auto;
+}
+
 
     /* ስልኩ ወደ ጎን (Landscape) ሲዞር ሙሉ ስክሪንና የጠረጴዛ ስፋት መጨመር */
     @media (orientation: landscape) {
