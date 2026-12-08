@@ -365,6 +365,27 @@
       align-items: center;
     }
 
+    .auto-hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .hint-tag {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--gold-soft);
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      cursor: pointer;
+    }
+
     .dock {
       background: rgba(18, 18, 23, 0.96);
       border: 1px solid var(--gold-soft);
@@ -463,6 +484,7 @@
         <div class="player-pill" id="tgUserBadge">@Player</div>
         <button class="ghost" onclick="showScreen('homeScreen')">Lobby</button>
         <button class="ghost" onclick="showScreen('tableScreen')">ጠረጴዛ</button>
+        <button class="ghost" onclick="refreshTableState()">↻ ሬፍሬሽ</button>
         <button onclick="goFullscreen()">ሙሉ ስክሪን</button>
       </div>
     </div>
@@ -548,6 +570,7 @@
         <div class="status-bar">
           <span id="deckInfo">2 ተጫዋቾች (52 ካርድ) | አስጀማሪ: 14</span>
           <div class="row-flex">
+            <span id="drawTurnStatus">መሳብ: አልተሳበም (1x)</span>
             <span id="openStatus">መክፈቻ: አልተከፈተም (41+)</span>
             <span class="timer-badge" id="discardTimerBadge">⏱ መጣያ: 30s</span>
           </div>
@@ -576,12 +599,14 @@
           <div class="dock-top">
             <span class="selected-info" id="selectedSummary">የተመረጠ: 0</span>
             <div class="row-flex">
+              <button class="ghost" id="btnAutoSort" onclick="autoArrangeHand()">✨ Runs & Sets ደርድር</button>
               <button class="ghost" id="btnDraw" onclick="drawOneCard()">ስብ</button>
               <button id="btnOpen" onclick="openMeld41()">ክፈት (41+)</button>
               <button class="ghost" id="btnLayOff" onclick="layOffCard()">ጨምር</button>
               <button id="btnDiscard" onclick="discardCard()">ጣል / አሸንፍ</button>
             </div>
           </div>
+          <div class="auto-hint-bar" id="detectedGroupsBar"></div>
           <div class="fan-hand" id="handRow"></div>
         </div>
       </div>
@@ -622,6 +647,9 @@
       let totalOpenedPoints = 0;
       let isEliminated = false;
 
+      // በተራ አንዴ ብቻ ለመሳብ (Single draw per turn)
+      let hasDrawnThisTurn = false;
+
       // የመጣያ ጊዜ ቆጣሪ (Discard Timer)
       let discardSecondsLeft = DISCARD_TIMEOUT_SEC;
       let discardTimerActive = false;
@@ -643,6 +671,17 @@
       function setText(id, text) {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
+      }
+
+      function syncDrawStatusText() {
+        if (isEliminated) {
+          setText("drawTurnStatus", "መሳብ: ተዘግቷል");
+          return;
+        }
+        setText(
+          "drawTurnStatus",
+          hasDrawnThisTurn ? "መሳብ: ተሳብቷል ✅ (አንዴ ብቻ)" : "መሳብ: አልተሳበም (1x)"
+        );
       }
 
       function renderDiscardTimer() {
@@ -670,9 +709,9 @@
 
       function syncActionButtons() {
         const disabled = isEliminated;
-        ["btnDraw", "btnOpen", "btnLayOff", "btnDiscard"].forEach(function (id) {
+        ["btnAutoSort", "btnDraw", "btnOpen", "btnLayOff", "btnDiscard"].forEach(function (id) {
           const btn = document.getElementById(id);
-          if (btn) btn.disabled = disabled;
+          if (btn) btn.disabled = disabled || (id === "btnDraw" && hasDrawnThisTurn);
         });
       }
 
@@ -682,6 +721,7 @@
         isEliminated = true;
         selectedIds.clear();
         syncActionButtons();
+        syncDrawStatusText();
         setText("openStatus", "⛔ የመጣያ ጊዜ አልቋል — ከጨዋታ ውጪ ሆነዋል (የወረደ ካርድ አይመለስም)");
         renderAll();
         alert("የመጣያ ጊዜ ስላለቀ ከጨዋታ ውጪ ሆነዋል። የወረዱ ካርዶች መልሶ ማንሳት አይቻልም።");
@@ -736,6 +776,11 @@
 
       window.refreshRooms = function () {
         renderRooms();
+      };
+
+      window.refreshTableState = function () {
+        autoArrangeHand(true);
+        renderAll();
       };
 
       window.createPublicGame = function () {
@@ -802,6 +847,141 @@
         return cards;
       }
 
+      function cardLabel(c) {
+        return (rankSym[c.rank] || c.rank) + (suitSym[c.suit] || "");
+      }
+
+      // በእጅ ውስጥ ያሉ Runs እና Sets በራስ-ሰር መለየትና ማደራጀት
+      function detectRunsAndSets(cards) {
+        const usedIds = new Set();
+        const groups = [];
+
+        // 1. Sets (3 ወይም 4 ተመሳሳይ rank)
+        const byRank = {};
+        cards.forEach(function (c) {
+          if (!byRank[c.rank]) byRank[c.rank] = [];
+          byRank[c.rank].push(c);
+        });
+
+        Object.keys(byRank).forEach(function (rk) {
+          const pool = byRank[rk].filter(function (c) { return !usedIds.has(c.id); });
+          if (pool.length >= 3) {
+            const setCards = pool.slice(0, Math.min(4, pool.length));
+            setCards.forEach(function (c) { usedIds.add(c.id); });
+            const evalRes = evaluateMeld(setCards);
+            groups.push({
+              type: "SET",
+              cards: setCards,
+              points: evalRes.valid ? evalRes.points : 0
+            });
+          }
+        });
+
+        // 2. Runs (3+ ተከታታይ rank በተመሳሳይ suit)
+        SUITS.forEach(function (suit) {
+          const suitCards = cards
+            .filter(function (c) { return c.suit === suit && !usedIds.has(c.id); })
+            .sort(function (a, b) { return a.rank - b.rank; });
+
+          let currentRun = [];
+          for (let i = 0; i < suitCards.length; i++) {
+            const c = suitCards[i];
+            if (!currentRun.length) {
+              currentRun.push(c);
+            } else {
+              const prev = currentRun[currentRun.length - 1];
+              if (c.rank === prev.rank + 1) {
+                currentRun.push(c);
+              } else if (c.rank === prev.rank) {
+                // ተመሳሳይ ካርድ በተመሳሳይ suit (በ104 ካርድ) ካለ አንድ ቀጣይ run ሊሆን ይችላል
+                if (currentRun.length >= 3) {
+                  currentRun.forEach(function (x) { usedIds.add(x.id); });
+                  const evalRes = evaluateMeld(currentRun);
+                  groups.push({
+                    type: "RUN",
+                    cards: currentRun.slice(),
+                    points: evalRes.valid ? evalRes.points : 0
+                  });
+                }
+                currentRun = [c];
+              } else {
+                if (currentRun.length >= 3) {
+                  currentRun.forEach(function (x) { usedIds.add(x.id); });
+                  const evalRes = evaluateMeld(currentRun);
+                  groups.push({
+                    type: "RUN",
+                    cards: currentRun.slice(),
+                    points: evalRes.valid ? evalRes.points : 0
+                  });
+                }
+                currentRun = [c];
+              }
+            }
+          }
+          if (currentRun.length >= 3) {
+            currentRun.forEach(function (x) { usedIds.add(x.id); });
+            const evalRes = evaluateMeld(currentRun);
+            groups.push({
+              type: "RUN",
+              cards: currentRun.slice(),
+              points: evalRes.valid ? evalRes.points : 0
+            });
+          }
+        });
+
+        const leftovers = cards
+          .filter(function (c) { return !usedIds.has(c.id); })
+          .sort(function (a, b) {
+            if (a.rank !== b.rank) return a.rank - b.rank;
+            return SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
+          });
+
+        const arrangedHand = [];
+        groups.forEach(function (g) {
+          g.cards.forEach(function (c) { arrangedHand.push(c); });
+        });
+        leftovers.forEach(function (c) { arrangedHand.push(c); });
+
+        return { groups: groups, arrangedHand: arrangedHand };
+      }
+
+      function autoArrangeHand(silent) {
+        const result = detectRunsAndSets(myHand);
+        myHand = result.arrangedHand;
+        renderDetectedGroups(result.groups);
+        if (!silent) {
+          renderHand();
+          updateSelectedPointsText();
+        }
+      }
+
+      function renderDetectedGroups(groups) {
+        const bar = document.getElementById("detectedGroupsBar");
+        if (!bar) return;
+        bar.innerHTML = "";
+        if (!groups.length) {
+          const span = document.createElement("span");
+          span.style.color = "var(--text-muted)";
+          span.textContent = "ራስ-ሰር Runs / Sets: ገና አልተገኘም";
+          bar.appendChild(span);
+          return;
+        }
+        groups.forEach(function (g) {
+          const tag = document.createElement("span");
+          tag.className = "hint-tag";
+          const labels = g.cards.map(cardLabel).join(" ");
+          tag.textContent = g.type + " (" + labels + " • " + g.points + "pt)";
+          tag.title = "ለመምረጥ ይንኩ";
+          tag.onclick = function () {
+            selectedIds.clear();
+            g.cards.forEach(function (c) { selectedIds.add(c.id); });
+            renderHand();
+            updateSelectedPointsText();
+          };
+          bar.appendChild(tag);
+        });
+      }
+
       window.dealNewGame = function () {
         const deck = buildDeck(playerCount);
         myHand = deck.splice(0, 14);
@@ -815,9 +995,12 @@
         hasOpened = false;
         totalOpenedPoints = 0;
         isEliminated = false;
+        hasDrawnThisTurn = false;
 
+        autoArrangeHand(true);
         setText("deckInfo", playerCount + " ተጫዋቾች (" + (playerCount === 2 ? 52 : 104) + " ካርድ) | አስጀማሪ: " + myHand.length);
         setText("openStatus", "መክፈቻ: አልተከፈተም (41+)");
+        syncDrawStatusText();
         syncActionButtons();
         startDiscardTimer();
         renderAll();
@@ -886,13 +1069,21 @@
         setText("selectedSummary", "የተመረጠ: " + chosen.length);
       }
 
+      // በተራ አንዴ ብቻ መሳብ (አንዴ ከሳበ በኋላ ድጋሚ መሳብ አይቻልም)
       window.drawOneCard = function () {
         if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
+        if (hasDrawnThisTurn) {
+          return alert("በተራዎ አንዴ ብቻ መሳብ ይችላሉ! አሁን ይክፈቱ፣ ይጨምሩ ወይም ካርድ ይጣሉ።");
+        }
         if (!drawPile.length) {
           alert("DECK አልቋል።");
           return;
         }
         myHand.push(drawPile.pop());
+        hasDrawnThisTurn = true;
+        autoArrangeHand(true);
+        syncDrawStatusText();
+        syncActionButtons();
         startDiscardTimer();
         renderAll();
       };
@@ -922,6 +1113,7 @@
             "የወረደ: " + totalOpenedPoints + " ነጥብ (41 ለመሙላት +" + remaining + " ያስፈልጋል — ገና መጣል አይቻልም)"
           );
         }
+        autoArrangeHand(true);
         renderAll();
       };
 
@@ -943,10 +1135,11 @@
         if (!added) return alert("በጠረጴዛ ላይ ካሉ ጥምረቶች ጋር አይጣጣምም።");
         myHand = myHand.filter(function (c) { return c.id !== card.id; });
         selectedIds.clear();
+        autoArrangeHand(true);
         renderAll();
       };
 
-      // 41 ሳይሞላ መጣል አይቻልም
+      // 41 ሳይሞላ መጣል አይቻልም፤ ሲጥል የመሳብ ተራ ይታደሳል
       window.discardCard = function () {
         if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
         if (!hasOpened || totalOpenedPoints < 41) {
@@ -960,7 +1153,11 @@
         discardPile.push(card);
         myHand = myHand.filter(function (c) { return c.id !== card.id; });
         selectedIds.clear();
+        hasDrawnThisTurn = false;
         stopDiscardTimer();
+        autoArrangeHand(true);
+        syncDrawStatusText();
+        syncActionButtons();
         renderAll();
         if (myHand.length === 0) {
           alert("🎉 አሸንፈዋል! የመጨረሻውን ካርድ ወደ መሬት ጥለዋል።");
@@ -980,7 +1177,7 @@
         const top = discardPile[discardPile.length - 1];
         const isRed = top.suit === "hearts" || top.suit === "diamonds";
         slot.className = "card mini " + (isRed ? "red" : "");
-        slot.textContent = (rankSym[top.rank] || top.rank) + (suitSym[top.suit] || "");
+        slot.textContent = cardLabel(top);
       }
 
       function renderMelds() {
@@ -998,7 +1195,7 @@
             const isRed = c.suit === "hearts" || c.suit === "diamonds";
             const mini = document.createElement("div");
             mini.className = "card mini " + (isRed ? "red" : "");
-            mini.textContent = (rankSym[c.rank] || c.rank) + (suitSym[c.suit] || "");
+            mini.textContent = cardLabel(c);
             chip.appendChild(mini);
           });
           box.appendChild(chip);
@@ -1019,7 +1216,7 @@
 
           const el = document.createElement("div");
           el.className = "card hand-card " + (isRed ? "red" : "") + (isSel ? " selected" : "");
-          const label = (rankSym[c.rank] || c.rank) + (suitSym[c.suit] || "");
+          const label = cardLabel(c);
           el.innerHTML = '<div class="card-top">' + label + '</div><div class="card-bottom">' + (suitSym[c.suit] || "") + "</div>";
           el.style.transform = isSel
             ? "translateY(-11px) rotate(" + angle + "deg)"
@@ -1041,6 +1238,8 @@
         renderHand();
         updateSelectedPointsText();
         renderDiscardTimer();
+        syncDrawStatusText();
+        syncActionButtons();
       }
 
       window.dealNewGame();
