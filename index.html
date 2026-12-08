@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>41 የካርድ ጨዋታ — Black & Gold</title>
+  <title>41 ካርድ — CONQUER GOLD</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-dark: #08080a;
+      --bg-card: #121217;
       --gold: #d4af37;
       --gold-bright: #fde047;
       --gold-soft: rgba(212, 175, 55, 0.25);
       --text-main: #f8fafc;
+      --text-muted: #a1a1aa;
       --red: #ef4444;
     }
 
@@ -30,7 +32,7 @@
       font-family: system-ui, -apple-system, sans-serif;
     }
 
-    .game-shell {
+    .app-shell {
       width: 100vw;
       min-height: 100vh;
       display: flex;
@@ -38,21 +40,20 @@
       justify-content: space-between;
       padding: 8px;
       gap: 8px;
-      background: radial-gradient(circle at 50% 35%, #221b08 0%, #0d0d10 55%, #060608 100%);
+      background: radial-gradient(circle at 50% 35%, #241c07 0%, #0d0d11 58%, #060608 100%);
     }
 
     @media (orientation: landscape) {
-      .game-shell {
-        padding: 8px 22px;
+      .app-shell {
+        padding: 8px 20px;
       }
-      .table-board {
+      .table-area {
         flex-direction: row !important;
-        padding: 12px 20px !important;
-        gap: 18px;
+        gap: 16px;
       }
       .hand-card {
-        width: 68px !important;
-        height: 96px !important;
+        width: 50px !important;
+        height: 74px !important;
       }
     }
 
@@ -62,153 +63,240 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      background: rgba(18, 18, 22, 0.94);
+      background: rgba(18, 18, 23, 0.95);
       border: 1px solid var(--gold-soft);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 7px 10px;
     }
 
-    .title {
-      font-size: 14px;
+    .brand {
+      font-size: 13px;
       font-weight: 800;
       color: var(--gold-bright);
     }
 
-    .controls {
+    .row-controls {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    select, button {
+    select, input, button {
       border-radius: 8px;
       font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
     }
 
-    select {
-      background: #18181f;
-      color: var(--gold-bright);
+    select, input {
+      background: #17171f;
+      color: var(--text-main);
       border: 1px solid var(--gold-soft);
       padding: 6px 8px;
     }
 
     button {
-      background: linear-gradient(135deg, #b48a1e, #facc15);
+      background: linear-gradient(135deg, #b68a1e, #facc15);
       color: #09090b;
       border: none;
-      padding: 7px 11px;
+      padding: 7px 10px;
+      cursor: pointer;
     }
 
     button.ghost {
-      background: #18181f;
+      background: #17171f;
       color: var(--gold-bright);
       border: 1px solid var(--gold-soft);
     }
 
-    .info-strip {
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Lobby & Room Card */
+    .lobby-box {
+      margin: auto;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(18, 18, 23, 0.95);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .timer-ring {
+      width: 84px;
+      height: 84px;
+      margin: 4px auto;
+      border-radius: 50%;
+      border: 4px solid var(--gold-bright);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.25);
+    }
+
+    .timer-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1;
+    }
+
+    .timer-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Table Area */
+    .status-line {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
-      font-size: 12px;
+      gap: 8px;
+      font-size: 11px;
       color: var(--gold);
       padding: 0 4px;
     }
 
-    .table-board {
+    .table-area {
       flex: 1;
-      min-height: 170px;
+      min-height: 165px;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 10px;
+      background: radial-gradient(circle at center, #261e09 0%, #101015 88%);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid var(--gold);
-      border-radius: 20px;
-      padding: 12px;
-      background: radial-gradient(circle at center, #261e09 0%, #101014 85%);
-      overflow: auto;
-    }
-
-    .melds-container {
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      justify-content: space-between;
       gap: 10px;
     }
 
-    .meld-box {
-      background: rgba(8, 8, 10, 0.75);
-      border: 1px solid var(--gold-soft);
-      border-radius: 10px;
-      padding: 6px 8px;
+    .piles-row {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      justify-content: center;
       align-items: center;
+      gap: 24px;
     }
 
-    .meld-label {
-      font-size: 11px;
+    .pile-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pile-back {
+      width: 46px;
+      height: 66px;
+      border-radius: 7px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(135deg, #1d1606, #3b2d0a);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .pile-empty {
+      width: 46px;
+      height: 66px;
+      border-radius: 7px;
+      border: 1px dashed var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .pile-caption {
+      font-size: 10px;
       color: var(--gold);
       font-weight: 700;
     }
 
-    .meld-cards {
+    .melds-strip {
       display: flex;
-      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-height: 92px;
+      overflow-y: auto;
     }
 
-    .hand-panel {
-      background: rgba(18, 18, 22, 0.96);
+    .meld-chip {
+      background: rgba(8, 8, 10, 0.8);
+      border: 1px solid var(--gold-soft);
+      border-radius: 8px;
+      padding: 4px 6px;
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    /* Bottom Hand (Fan / Compact inside screen) */
+    .bottom-dock {
+      background: rgba(18, 18, 23, 0.96);
       border: 1px solid var(--gold-soft);
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 7px 10px;
     }
 
-    .hand-actions {
+    .action-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .selected-points {
-      font-size: 12px;
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-
-    .hand-row {
-      display: flex;
-      align-items: center;
       gap: 6px;
-      min-height: 92px;
-      overflow-x: auto;
-      padding-top: 10px;
-      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .points-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .fan-hand {
+      width: 100%;
+      min-height: 78px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-top: 12px;
+      overflow: hidden;
     }
 
     .card {
-      width: 56px;
-      height: 80px;
-      border-radius: 8px;
+      border-radius: 7px;
       background: #fffbeb;
       color: #09090b;
       border: 2px solid var(--gold);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 5px;
+      padding: 4px;
       font-weight: 800;
-      flex-shrink: 0;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
     .card.red {
@@ -216,76 +304,121 @@
     }
 
     .hand-card {
+      width: 42px;
+      height: 64px;
+      margin-left: -14px;
+      flex-shrink: 1;
+      min-width: 0;
       cursor: pointer;
+      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .hand-card:first-child {
+      margin-left: 0;
+      box-shadow: none;
     }
 
     .hand-card.selected {
-      transform: translateY(-10px);
+      transform: translateY(-10px) scale(1.04);
       border-color: var(--gold-bright);
-      box-shadow: 0 0 14px rgba(253, 224, 71, 0.75);
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.8);
+      z-index: 5;
     }
 
     .card.mini {
-      width: 38px;
-      height: 54px;
-      font-size: 11px;
-      padding: 3px;
+      width: 30px;
+      height: 44px;
+      font-size: 10px;
+      padding: 2px;
     }
 
     .card-top {
-      font-size: 13px;
+      font-size: 11px;
       line-height: 1;
     }
 
     .card-bottom {
-      font-size: 14px;
+      font-size: 12px;
       align-self: flex-end;
       line-height: 1;
     }
   </style>
 </head>
 <body>
-  <div class="game-shell">
+  <div class="app-shell">
     <div class="top-bar">
-      <div class="title">👑 41 ካርድ — GOLD EDITION</div>
-      <div class="controls">
-        <select id="playerCountSelect" onchange="dealNewGame()">
-          <option value="2">2 ተጫዋቾች (52 ካርድ)</option>
-          <option value="3">3 ተጫዋቾች (104 ካርድ)</option>
-          <option value="4">4 ተጫዋቾች (104 ካርድ)</option>
-          <option value="5">5 ተጫዋቾች (104 ካርድ)</option>
-        </select>
-        <button class="ghost" onclick="setRoomMode('private')">የግል ክፍል</button>
-        <button class="ghost" onclick="setRoomMode('random')">Random Match</button>
+      <div class="brand">👑 CONQUER 41 — GOLD</div>
+      <div class="row-controls">
+        <button class="ghost" onclick="showScreen('lobbyScreen')">Lobby / ክፍል</button>
+        <button class="ghost" onclick="showScreen('tableScreen')">ጠረጴዛ</button>
         <button onclick="goFullscreen()">ሙሉ ስክሪን</button>
       </div>
     </div>
 
-    <div class="info-strip">
-      <span id="roomInfo">ክፍል: ዝግጁ</span>
-      <span id="deckInfo">ካርድ: አስጀማሪ 14 | ሌሎች 13</span>
-      <span id="openStatus">መክፈቻ: ገና አልተከፈተም (41+ ያስፈልጋል)</span>
-    </div>
-
-    <div class="table-board">
-      <div class="melds-container" id="meldsContainer">
-        <div class="meld-box">
-          <div class="meld-label">41 ነጥብ አሟልተው Set ወይም Run እዚህ ያስቀምጡ (KKK, 1234, 789, JQK)</div>
+    <!-- Lobby / Room Screen -->
+    <div id="lobbyScreen" class="screen">
+      <div class="lobby-box">
+        <div class="brand" style="font-size:16px;">ተጫዋቾችን በመጠባበቅ ላይ</div>
+        <div class="timer-ring">
+          <div class="timer-num" id="lobbySec">60</div>
+          <div class="timer-lbl">SEC</div>
+        </div>
+        <div class="row-controls" style="justify-content:center;">
+          <select id="playerCountSelect" onchange="dealNewGame()">
+            <option value="2">2 ተጫዋቾች (52 ካርድ)</option>
+            <option value="3">3 ተጫዋቾች (104 ካርድ)</option>
+            <option value="4">4 ተጫዋቾች (104 ካርድ)</option>
+            <option value="5">5 ተጫዋቾች (104 ካርድ)</option>
+          </select>
+          <button class="ghost" onclick="createPrivateRoom()">+ የግል ክፍል</button>
+        </div>
+        <div id="roomCodeDisplay" style="font-size:12px; color:var(--gold-bright); font-weight:700;">ክፍል: ዝግጁ</div>
+        <div class="row-controls" style="justify-content:center;">
+          <input id="joinCodeInput" type="text" placeholder="Room Code" maxlength="6" style="width:110px; text-transform:uppercase;" />
+          <button class="ghost" onclick="joinRoom()">Join</button>
+          <button onclick="startGameNow()">ጀምር</button>
         </div>
       </div>
     </div>
 
-    <div class="hand-panel">
-      <div class="hand-actions">
-        <span class="selected-points" id="selectedSummary">የተመረጠ ነጥብ: 0</span>
-        <div class="controls">
-          <button class="ghost" onclick="drawOneCard()">ካርድ ስብ</button>
-          <button onclick="openMeld41()">ክፈት (41+)</button>
-          <button class="ghost" onclick="layOffCard()">በተከፈተ ላይ ጨምር</button>
-          <button onclick="discardCard()">ጣል / አሸንፍ</button>
+    <!-- Game Table Screen -->
+    <div id="tableScreen" class="screen active">
+      <div class="status-line">
+        <span id="deckInfo">2 ተጫዋቾች (52 ካርድ) | አስጀማሪ: 14</span>
+        <span id="openStatus">መክፈቻ: አልተከፈተም (41+)</span>
+      </div>
+
+      <div class="table-area">
+        <div class="piles-row">
+          <div class="pile-slot" onclick="drawOneCard()">
+            <div class="pile-back" id="deckCountBadge">24</div>
+            <div class="pile-caption">DECK (ስብ)</div>
+          </div>
+          <div class="pile-slot">
+            <div class="pile-empty" id="discardSlot">ባዶ</div>
+            <div class="pile-caption">DISCARD</div>
+          </div>
+        </div>
+
+        <div class="melds-strip" id="meldsContainer">
+          <div class="meld-chip">
+            <span style="font-size:11px; color:var(--gold);">41+ Set / Run (KKK, 1234, 789, JQK)</span>
+          </div>
         </div>
       </div>
-      <div class="hand-row" id="handRow"></div>
+
+      <div class="bottom-dock">
+        <div class="action-bar">
+          <span class="points-badge" id="selectedSummary">የተመረጠ: 0</span>
+          <div class="row-controls">
+            <button class="ghost" onclick="drawOneCard()">ስብ</button>
+            <button onclick="openMeld41()">ክፈት (41+)</button>
+            <button class="ghost" onclick="layOffCard()">ጨምር</button>
+            <button onclick="discardCard()">ጣል / አሸንፍ</button>
+          </div>
+        </div>
+        <div class="fan-hand" id="handRow"></div>
+      </div>
     </div>
   </div>
 
@@ -311,11 +444,26 @@
       let selectedIds = new Set();
       let hasOpened = false;
       let totalOpenedPoints = 0;
+      let lobbyTimer = 60;
+
+      setInterval(function () {
+        lobbyTimer = lobbyTimer > 0 ? lobbyTimer - 1 : 60;
+        const el = document.getElementById("lobbySec");
+        if (el) el.textContent = String(lobbyTimer);
+      }, 1000);
 
       function setText(id, text) {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
       }
+
+      window.showScreen = function (screenId) {
+        document.querySelectorAll(".screen").forEach(function (s) {
+          s.classList.remove("active");
+        });
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add("active");
+      };
 
       window.goFullscreen = function () {
         if (tg && tg.requestFullscreen) {
@@ -325,13 +473,20 @@
         }
       };
 
-      window.setRoomMode = function (mode) {
-        if (mode === "private") {
-          const code = Math.random().toString(36).substring(2, 7).toUpperCase();
-          setText("roomInfo", "የግል ክፍል ኮድ: " + code);
-        } else {
-          setText("roomInfo", "Random Match: ተጫዋቾችን በመፈለግ ላይ...");
-        }
+      window.createPrivateRoom = function () {
+        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        setText("roomCodeDisplay", "የግል ክፍል ኮድ: " + code);
+      };
+
+      window.joinRoom = function () {
+        const inp = document.getElementById("joinCodeInput");
+        const code = inp ? inp.value.trim().toUpperCase() : "";
+        setText("roomCodeDisplay", code ? "የተቀላቀሉት ክፍል: " + code : "ኮድ ያስገቡ");
+      };
+
+      window.startGameNow = function () {
+        window.dealNewGame();
+        window.showScreen("tableScreen");
       };
 
       function buildDeck(playerCount) {
@@ -376,11 +531,8 @@
         hasOpened = false;
         totalOpenedPoints = 0;
 
-        setText(
-          "deckInfo",
-          count + " ተጫዋቾች (" + (count === 2 ? 52 : 104) + " ካርድ) | አስጀማሪ: " + myHand.length + " ካርድ"
-        );
-        setText("openStatus", "መክፈቻ: ገና አልተከፈተም (41+ ያስፈልጋል)");
+        setText("deckInfo", count + " ተጫዋቾች (" + (count === 2 ? 52 : 104) + " ካርድ) | አስጀማሪ: " + myHand.length);
+        setText("openStatus", "መክፈቻ: አልተከፈተም (41+)");
         renderAll();
       };
 
@@ -388,7 +540,6 @@
         if (!Array.isArray(cards) || cards.length < 3) {
           return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ (AA ጥምረት አይሆንም)።" };
         }
-
         const firstRank = cards[0].rank;
         if (cards.every(function (c) { return c.rank === firstRank; }) && cards.length <= 4) {
           const pts = cards.reduce(function (acc, c) {
@@ -396,7 +547,6 @@
           }, 0);
           return { valid: true, type: "set", points: pts };
         }
-
         const firstSuit = cards[0].suit;
         if (cards.every(function (c) { return c.suit === firstSuit; })) {
           const sorted = cards.slice().sort(function (a, b) { return a.rank - b.rank; });
@@ -416,7 +566,6 @@
             return { valid: true, type: "run", points: pts };
           }
         }
-
         return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
       }
 
@@ -427,23 +576,20 @@
       function updateSelectedPointsText() {
         const chosen = getSelectedCards();
         if (chosen.length === 1 && chosen[0].rank === 1) {
-          setText("selectedSummary", "የተመረጠ: 1 ካርድ (A ብቻውን = 1 ነጥብ)");
+          setText("selectedSummary", "1 ካርድ (A = 1 ነጥብ)");
           return;
         }
         if (chosen.length === 2 && chosen.every(function (c) { return c.rank === 1; })) {
-          setText("selectedSummary", "የተመረጠ: AA = 2 ነጥብ (ጥምረት አይደለም)");
+          setText("selectedSummary", "AA = 2 ነጥብ (ጥምረት አይደለም)");
           return;
         }
         const res = evaluateMeld(chosen);
-        setText(
-          "selectedSummary",
-          res.valid ? "ትክክለኛ " + res.type.toUpperCase() + " — ነጥብ: " + res.points : "የተመረጡ ካርዶች: " + chosen.length
-        );
+        setText("selectedSummary", res.valid ? res.type.toUpperCase() + " — " + res.points + " ነጥብ" : "የተመረጠ: " + chosen.length);
       }
 
       window.drawOneCard = function () {
         if (!drawPile.length) {
-          alert("የመሳቢያ ካርዶች አልቀዋል።");
+          alert("DECK አልቋል።");
           return;
         }
         myHand.push(drawPile.pop());
@@ -453,43 +599,25 @@
       window.openMeld41 = function () {
         const chosen = getSelectedCards();
         const check = evaluateMeld(chosen);
-        if (!check.valid) {
-          alert(check.error);
-          return;
-        }
+        if (!check.valid) return alert(check.error);
         if (!hasOpened && check.points < 41) {
-          alert("ለመክፈት ቢያንስ 41 ነጥብ ያስፈልጋል (የተመረጠው: " + check.points + ")።");
-          return;
+          return alert("ለመክፈት ቢያንስ 41 ነጥብ ያስፈልጋል (የተመረጠው: " + check.points + ")።");
         }
-
-        tableMelds.push({
-          id: Math.random().toString(36).slice(2, 8),
-          type: check.type,
-          cards: chosen
-        });
-
+        tableMelds.push({ id: Math.random().toString(36).slice(2, 8), type: check.type, cards: chosen });
         hasOpened = true;
         totalOpenedPoints += check.points;
         myHand = myHand.filter(function (c) { return !selectedIds.has(c.id); });
         selectedIds.clear();
-
-        setText("openStatus", "ተከፍቷል ✅ (ጠቅላላ ነጥብ: " + totalOpenedPoints + ")");
+        setText("openStatus", "ተከፍቷል ✅ (" + totalOpenedPoints + " ነጥብ)");
         renderAll();
       };
 
       window.layOffCard = function () {
-        if (!hasOpened) {
-          alert("በተከፈቱ ካርዶች ላይ ለማከል መጀመሪያ 41 ነጥብ አሳይተው መክፈት አለብዎት።");
-          return;
-        }
+        if (!hasOpened) return alert("መጀመሪያ 41 ነጥብ አሳይተው ይክፈቱ።");
         const chosen = getSelectedCards();
-        if (chosen.length !== 1) {
-          alert("ለመጨመር 1 ካርድ ብቻ ይምረጡ።");
-          return;
-        }
+        if (chosen.length !== 1) return alert("1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
         let added = false;
-
         for (let i = 0; i < tableMelds.length; i++) {
           const candidate = tableMelds[i].cards.concat([card]);
           if (evaluateMeld(candidate).valid) {
@@ -498,12 +626,7 @@
             break;
           }
         }
-
-        if (!added) {
-          alert("ይህ ካርድ በጠረጴዛ ላይ ካሉ ጥምረቶች ጋር አይጣጣምም።");
-          return;
-        }
-
+        if (!added) return alert("በጠረጴዛ ላይ ካሉ ጥምረቶች ጋር አይጣጣምም።");
         myHand = myHand.filter(function (c) { return c.id !== card.id; });
         selectedIds.clear();
         renderAll();
@@ -511,53 +634,52 @@
 
       window.discardCard = function () {
         const chosen = getSelectedCards();
-        if (chosen.length !== 1) {
-          alert("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
-          return;
-        }
+        if (chosen.length !== 1) return alert("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
         discardPile.push(card);
         myHand = myHand.filter(function (c) { return c.id !== card.id; });
         selectedIds.clear();
         renderAll();
-
         if (myHand.length === 0) {
-          alert("🎉 አሸንፈዋል! ጥምረቶችን አደራጅተው የመጨረሻውን ካርድ ወደ መሬት ጥለዋል።");
-          setText("openStatus", "🏆 አሸናፊ ሆነዋል!");
+          alert("🎉 አሸንፈዋል! የመጨረሻውን ካርድ ወደ መሬት ጥለዋል።");
+          setText("openStatus", "🏆 አሸናፊ!");
         }
       };
+
+      function renderPiles() {
+        setText("deckCountBadge", String(drawPile.length));
+        const slot = document.getElementById("discardSlot");
+        if (!slot) return;
+        if (!discardPile.length) {
+          slot.className = "pile-empty";
+          slot.textContent = "ባዶ";
+          return;
+        }
+        const top = discardPile[discardPile.length - 1];
+        const isRed = top.suit === "hearts" || top.suit === "diamonds";
+        slot.className = "card mini " + (isRed ? "red" : "");
+        slot.textContent = (rankSym[top.rank] || top.rank) + (suitSym[top.suit] || "");
+      }
 
       function renderMelds() {
         const box = document.getElementById("meldsContainer");
         if (!box) return;
         box.innerHTML = "";
-
         if (!tableMelds.length) {
-          box.innerHTML =
-            '<div class="meld-box"><div class="meld-label">41 ነጥብ አሟልተው Set ወይም Run እዚህ ያስቀምጡ (KKK, 1234, 789, JQK)</div></div>';
+          box.innerHTML = '<div class="meld-chip"><span style="font-size:11px; color:var(--gold);">41+ Set / Run (KKK, 1234, 789, JQK)</span></div>';
           return;
         }
-
-        tableMelds.forEach(function (m, idx) {
-          const wrap = document.createElement("div");
-          wrap.className = "meld-box";
-
-          const lbl = document.createElement("div");
-          lbl.className = "meld-label";
-          lbl.textContent = "#" + (idx + 1) + " " + m.type.toUpperCase();
-          wrap.appendChild(lbl);
-
-          const row = document.createElement("div");
-          row.className = "meld-cards";
+        tableMelds.forEach(function (m) {
+          const chip = document.createElement("div");
+          chip.className = "meld-chip";
           m.cards.forEach(function (c) {
             const isRed = c.suit === "hearts" || c.suit === "diamonds";
             const mini = document.createElement("div");
             mini.className = "card mini " + (isRed ? "red" : "");
             mini.textContent = (rankSym[c.rank] || c.rank) + (suitSym[c.suit] || "");
-            row.appendChild(mini);
+            chip.appendChild(mini);
           });
-          wrap.appendChild(row);
-          box.appendChild(wrap);
+          box.appendChild(chip);
         });
       }
 
@@ -565,15 +687,21 @@
         const row = document.getElementById("handRow");
         if (!row) return;
         row.innerHTML = "";
-
-        myHand.forEach(function (c) {
+        const total = myHand.length;
+        myHand.forEach(function (c, idx) {
           const isRed = c.suit === "hearts" || c.suit === "diamonds";
           const isSel = selectedIds.has(c.id);
+          const mid = (total - 1) / 2;
+          const angle = (idx - mid) * 2.2;
+          const arcY = Math.abs(idx - mid) * 1.4;
+
           const el = document.createElement("div");
           el.className = "card hand-card " + (isRed ? "red" : "") + (isSel ? " selected" : "");
           const label = (rankSym[c.rank] || c.rank) + (suitSym[c.suit] || "");
-          el.innerHTML =
-            '<div class="card-top">' + label + '</div><div class="card-bottom">' + (suitSym[c.suit] || "") + "</div>";
+          el.innerHTML = '<div class="card-top">' + label + '</div><div class="card-bottom">' + (suitSym[c.suit] || "") + "</div>";
+          el.style.transform = isSel
+            ? "translateY(-11px) rotate(" + angle + "deg)"
+            : "translateY(" + arcY + "px) rotate(" + angle + "deg)";
           el.onclick = function () {
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else selectedIds.add(c.id);
@@ -585,6 +713,7 @@
       }
 
       function renderAll() {
+        renderPiles();
         renderMelds();
         renderHand();
         updateSelectedPointsText();
@@ -595,5 +724,3 @@
   </script>
 </body>
 </html>
-
-      
