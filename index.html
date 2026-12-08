@@ -36,7 +36,7 @@
     .app-shell {
       width: 100vw;
       min-height: 100vh;
-      padding: 10px;
+      padding: 46px 10px 14px;
       background: radial-gradient(circle at 50% 15%, #241b07 0%, #0c0c10 55%, #060608 100%);
       display: flex;
       flex-direction: column;
@@ -45,7 +45,7 @@
 
     @media (orientation: landscape) {
       .app-shell {
-        padding: 10px 22px;
+        padding: 14px 22px;
       }
       .hand-card {
         width: 50px !important;
@@ -524,8 +524,8 @@
             <button class="ghost" onclick="refreshRooms()">↻ Refresh</button>
           </div>
           <div class="lobby-waiting-banner" id="lobbyWaitingSummary">
-            <span id="totalWaitingPlayersText">⏳ በአጠቃላይ 2 ተጫዋቾች እየተጠባበቁ ናቸው</span>
-            <span id="lobbyTimerBadge">ቆጣሪ: 60s</span>
+            <span id="totalWaitingPlayersText">⏳ በአጠቃላይ 3 ተጫዋቾች እየተጠባበቁ ናቸው</span>
+            <span id="lobbyTimerBadge">ቆጣሪ ዝግጁ: 60s</span>
           </div>
           <div id="availableRoomsList">
             <div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ ወይም በኮድ ይቀላቀሉ</div>
@@ -668,13 +668,11 @@
       const DISCARD_TIMEOUT_SEC = 60;
 
       let playerCount = 2;
-      // የሚጠብቁ ክፍሎች (joined / maxPlayers)
       let rooms = [
         { code: "GOLD21", count: 2, joined: 1, isPrivate: false },
         { code: "KING44", count: 4, joined: 2, isPrivate: false }
       ];
 
-      // Create Game ሲነካ የሚጀምር 60 ሰከንድ ቆጣሪ
       let waitTimer = 60;
       let lobbyCountdownActive = false;
 
@@ -687,13 +685,9 @@
       let totalOpenedPoints = 0;
       let isEliminated = false;
 
-      // ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት
       let isStarterOpeningDiscard = true;
-
-      // በተራ አንዴ ብቻ ለመሳብ (Single draw per turn)
       let hasDrawnThisTurn = false;
 
-      // የመጣያ ጊዜ ቆጣሪ (60 ሰከንድ)
       let discardSecondsLeft = DISCARD_TIMEOUT_SEC;
       let discardTimerActive = false;
 
@@ -790,7 +784,6 @@
         });
       }
 
-      // የመጣያ ጊዜ ሲያልቅ፡ የወረደውን ማንሳት አይቻልም፣ ከጨዋታ ውጪ ይሆናል
       function handleDiscardTimeout() {
         stopDiscardTimer();
         isEliminated = true;
@@ -956,12 +949,10 @@
         return (rankSym[c.rank] || c.rank) + (suitSym[c.suit] || "");
       }
 
-      // በእጅ ውስጥ ያሉ Runs እና Sets በራስ-ሰር መለየትና ማደራጀት
       function detectRunsAndSets(cards) {
         const usedIds = new Set();
         const groups = [];
 
-        // 1. Sets (3 ወይም 4 ተመሳሳይ rank)
         const byRank = {};
         cards.forEach(function (c) {
           if (!byRank[c.rank]) byRank[c.rank] = [];
@@ -982,7 +973,6 @@
           }
         });
 
-        // 2. Runs (3+ ተከታታይ rank በተመሳሳይ suit)
         SUITS.forEach(function (suit) {
           const suitCards = cards
             .filter(function (c) { return c.suit === suit && !usedIds.has(c.id); })
@@ -1174,7 +1164,6 @@
         setText("selectedSummary", "የተመረጠ: " + chosen.length);
       }
 
-      // በተራ አንዴ ብቻ መሳብ (አንዴ ከሳበ በኋላ ድጋሚ መሳብ አይቻልም)
       window.drawOneCard = function () {
         if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
         if (hasDrawnThisTurn) {
@@ -1194,7 +1183,6 @@
         renderAll();
       };
 
-      // ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት
       window.openMeld41 = function () {
         if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
         if (isStarterOpeningDiscard && !has14StarterCards()) {
@@ -1250,7 +1238,6 @@
         renderAll();
       };
 
-      // የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት፤ ከዚያ በኋላ 41 ሳይሞላ መጣል አይቻልም
       window.discardCard = function () {
         if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
         if (isStarterOpeningDiscard) {
