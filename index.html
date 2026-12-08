@@ -119,6 +119,11 @@
       border: 1px solid var(--gold-soft);
     }
 
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .screen {
       display: none;
       flex: 1;
@@ -265,6 +270,20 @@
       font-size: 11px;
       color: var(--gold);
       padding: 0 4px;
+    }
+
+    .timer-badge {
+      background: rgba(24, 24, 32, 0.95);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-weight: 800;
+    }
+
+    .timer-badge.danger {
+      border-color: var(--red);
+      color: #fca5a5;
     }
 
     .board {
@@ -528,7 +547,10 @@
       <div class="table-wrap">
         <div class="status-bar">
           <span id="deckInfo">2 ተጫዋቾች (52 ካርድ) | አስጀማሪ: 14</span>
-          <span id="openStatus">መክፈቻ: አልተከፈተም (41+)</span>
+          <div class="row-flex">
+            <span id="openStatus">መክፈቻ: አልተከፈተም (41+)</span>
+            <span class="timer-badge" id="discardTimerBadge">⏱ መጣያ: 30s</span>
+          </div>
         </div>
 
         <div class="board">
@@ -554,10 +576,10 @@
           <div class="dock-top">
             <span class="selected-info" id="selectedSummary">የተመረጠ: 0</span>
             <div class="row-flex">
-              <button class="ghost" onclick="drawOneCard()">ስብ</button>
-              <button onclick="openMeld41()">ክፈት (41+)</button>
-              <button class="ghost" onclick="layOffCard()">ጨምር</button>
-              <button onclick="discardCard()">ጣል / አሸንፍ</button>
+              <button class="ghost" id="btnDraw" onclick="drawOneCard()">ስብ</button>
+              <button id="btnOpen" onclick="openMeld41()">ክፈት (41+)</button>
+              <button class="ghost" id="btnLayOff" onclick="layOffCard()">ጨምር</button>
+              <button id="btnDiscard" onclick="discardCard()">ጣል / አሸንፍ</button>
             </div>
           </div>
           <div class="fan-hand" id="handRow"></div>
@@ -585,6 +607,7 @@
       const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
+      const DISCARD_TIMEOUT_SEC = 30;
 
       let playerCount = 2;
       let rooms = [];
@@ -597,16 +620,71 @@
       let selectedIds = new Set();
       let hasOpened = false;
       let totalOpenedPoints = 0;
+      let isEliminated = false;
+
+      // የመጣያ ጊዜ ቆጣሪ (Discard Timer)
+      let discardSecondsLeft = DISCARD_TIMEOUT_SEC;
+      let discardTimerActive = false;
 
       setInterval(function () {
         waitTimer = waitTimer > 0 ? waitTimer - 1 : 60;
-        const el = document.getElementById("waitSeconds");
-        if (el) el.textContent = String(waitTimer);
+        const waitEl = document.getElementById("waitSeconds");
+        if (waitEl) waitEl.textContent = String(waitTimer);
+
+        if (discardTimerActive && !isEliminated) {
+          discardSecondsLeft = Math.max(0, discardSecondsLeft - 1);
+          renderDiscardTimer();
+          if (discardSecondsLeft === 0) {
+            handleDiscardTimeout();
+          }
+        }
       }, 1000);
 
       function setText(id, text) {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
+      }
+
+      function renderDiscardTimer() {
+        const badge = document.getElementById("discardTimerBadge");
+        if (!badge) return;
+        if (isEliminated) {
+          badge.textContent = "⛔ ከጨዋታ ውጪ";
+          badge.classList.add("danger");
+          return;
+        }
+        badge.textContent = "⏱ መጣያ: " + discardSecondsLeft + "s";
+        badge.classList.toggle("danger", discardSecondsLeft <= 7);
+      }
+
+      function startDiscardTimer() {
+        discardSecondsLeft = DISCARD_TIMEOUT_SEC;
+        discardTimerActive = true;
+        renderDiscardTimer();
+      }
+
+      function stopDiscardTimer() {
+        discardTimerActive = false;
+        renderDiscardTimer();
+      }
+
+      function syncActionButtons() {
+        const disabled = isEliminated;
+        ["btnDraw", "btnOpen", "btnLayOff", "btnDiscard"].forEach(function (id) {
+          const btn = document.getElementById(id);
+          if (btn) btn.disabled = disabled;
+        });
+      }
+
+      // የመጣያ ጊዜ ሲያልቅ፡ የወረደውን ማንሳት አይቻልም፣ ከጨዋታ ውጪ ይሆናል
+      function handleDiscardTimeout() {
+        stopDiscardTimer();
+        isEliminated = true;
+        selectedIds.clear();
+        syncActionButtons();
+        setText("openStatus", "⛔ የመጣያ ጊዜ አልቋል — ከጨዋታ ውጪ ሆነዋል (የወረደ ካርድ አይመለስም)");
+        renderAll();
+        alert("የመጣያ ጊዜ ስላለቀ ከጨዋታ ውጪ ሆነዋል። የወረዱ ካርዶች መልሶ ማንሳት አይቻልም።");
       }
 
       window.showScreen = function (id) {
@@ -736,9 +814,12 @@
         selectedIds.clear();
         hasOpened = false;
         totalOpenedPoints = 0;
+        isEliminated = false;
 
         setText("deckInfo", playerCount + " ተጫዋቾች (" + (playerCount === 2 ? 52 : 104) + " ካርድ) | አስጀማሪ: " + myHand.length);
         setText("openStatus", "መክፈቻ: አልተከፈተም (41+)");
+        syncActionButtons();
+        startDiscardTimer();
         renderAll();
       };
 
@@ -780,6 +861,10 @@
       }
 
       function updateSelectedPointsText() {
+        if (isEliminated) {
+          setText("selectedSummary", "ከጨዋታ ውጪ ሆነዋል");
+          return;
+        }
         const chosen = getSelectedCards();
         if (chosen.length === 1 && chosen[0].rank === 1) {
           setText("selectedSummary", "1 ካርድ (A = 1 ነጥብ)");
@@ -790,36 +875,59 @@
           return;
         }
         const res = evaluateMeld(chosen);
-        setText("selectedSummary", res.valid ? res.type.toUpperCase() + " — " + res.points + " ነጥብ" : "የተመረጠ: " + chosen.length);
+        if (res.valid) {
+          const projectedTotal = totalOpenedPoints + res.points;
+          setText(
+            "selectedSummary",
+            res.type.toUpperCase() + " — " + res.points + " ነጥብ (ድምር: " + projectedTotal + "/41)"
+          );
+          return;
+        }
+        setText("selectedSummary", "የተመረጠ: " + chosen.length);
       }
 
       window.drawOneCard = function () {
+        if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
         if (!drawPile.length) {
           alert("DECK አልቋል።");
           return;
         }
         myHand.push(drawPile.pop());
+        startDiscardTimer();
         renderAll();
       };
 
+      // በቅደም ተከተል (ለምሳሌ 789 ከዚያ KKK ወይም 1234 ከዚያ 789) ማውረድ እና 41+ ሲሞላ መክፈት
       window.openMeld41 = function () {
+        if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
         const chosen = getSelectedCards();
         const check = evaluateMeld(chosen);
         if (!check.valid) return alert(check.error);
-        if (!hasOpened && check.points < 41) {
-          return alert("ለመክፈት ቢያንስ 41 ነጥብ ያስፈልጋል (የተመረጠው: " + check.points + ")።");
-        }
+
+        const nextTotal = totalOpenedPoints + check.points;
         tableMelds.push({ id: Math.random().toString(36).slice(2, 8), type: check.type, cards: chosen });
-        hasOpened = true;
-        totalOpenedPoints += check.points;
+        totalOpenedPoints = nextTotal;
         myHand = myHand.filter(function (c) { return !selectedIds.has(c.id); });
         selectedIds.clear();
-        setText("openStatus", "ተከፍቷል ✅ (" + totalOpenedPoints + " ነጥብ)");
+
+        if (totalOpenedPoints >= 41) {
+          hasOpened = true;
+          setText("openStatus", "ተከፍቷል ✅ (" + totalOpenedPoints + " ነጥብ)");
+          startDiscardTimer();
+        } else {
+          hasOpened = false;
+          const remaining = 41 - totalOpenedPoints;
+          setText(
+            "openStatus",
+            "የወረደ: " + totalOpenedPoints + " ነጥብ (41 ለመሙላት +" + remaining + " ያስፈልጋል — ገና መጣል አይቻልም)"
+          );
+        }
         renderAll();
       };
 
       window.layOffCard = function () {
-        if (!hasOpened) return alert("መጀመሪያ 41 ነጥብ አሳይተው ይክፈቱ።");
+        if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
+        if (!hasOpened) return alert("መጀመሪያ 41 ነጥብ አሳይተው ይክፈቱ (የወረደ ነጥብ: " + totalOpenedPoints + "/41)።");
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return alert("1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
@@ -838,13 +946,21 @@
         renderAll();
       };
 
+      // 41 ሳይሞላ መጣል አይቻልም
       window.discardCard = function () {
+        if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
+        if (!hasOpened || totalOpenedPoints < 41) {
+          return alert(
+            "41 ነጥብ ሳይሞላ መጣል አይቻልም! (አሁን የወረደው ነጥብ: " + totalOpenedPoints + "/41)"
+          );
+        }
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return alert("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
         discardPile.push(card);
         myHand = myHand.filter(function (c) { return c.id !== card.id; });
         selectedIds.clear();
+        stopDiscardTimer();
         renderAll();
         if (myHand.length === 0) {
           alert("🎉 አሸንፈዋል! የመጨረሻውን ካርድ ወደ መሬት ጥለዋል።");
@@ -909,6 +1025,7 @@
             ? "translateY(-11px) rotate(" + angle + "deg)"
             : "translateY(" + arcY + "px) rotate(" + angle + "deg)";
           el.onclick = function () {
+            if (isEliminated) return;
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else selectedIds.add(c.id);
             renderHand();
@@ -923,6 +1040,7 @@
         renderMelds();
         renderHand();
         updateSelectedPointsText();
+        renderDiscardTimer();
       }
 
       window.dealNewGame();
