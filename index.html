@@ -16,7 +16,8 @@
       --gold-soft: rgba(212, 175, 55, 0.24);
       --text-main: #f8fafc;
       --text-muted: #a1a1aa;
-      --red: #ef4444;
+      --red: #dc2626;
+      --ink: #0f172a;
       --green: #22c55e;
     }
 
@@ -25,6 +26,8 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     html, body {
@@ -32,7 +35,8 @@
       min-height: 100%;
       background: var(--bg-main);
       color: var(--text-main);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
     }
 
     .app-shell {
@@ -50,8 +54,8 @@
         padding: 14px 22px;
       }
       .hand-card {
-        width: 50px !important;
-        height: 74px !important;
+        width: 56px !important;
+        height: 82px !important;
       }
     }
 
@@ -71,6 +75,7 @@
       font-size: 14px;
       font-weight: 900;
       color: var(--gold-bright);
+      letter-spacing: 0.3px;
     }
 
     .player-pill {
@@ -371,10 +376,10 @@
 
     .board {
       flex: 1;
-      min-height: 170px;
+      min-height: 176px;
       border: 2px solid var(--gold);
       border-radius: 18px;
-      padding: 10px;
+      padding: 12px;
       background: radial-gradient(circle at center, #261e09 0%, #101015 88%);
       display: flex;
       flex-direction: column;
@@ -386,7 +391,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 20px;
+      gap: 24px;
       flex-wrap: wrap;
     }
 
@@ -401,21 +406,22 @@
     .deck-combo {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
 
     .turned-card {
-      width: 34px;
-      height: 52px;
-      border-radius: 6px;
-      background: #fffbeb;
-      color: #09090b;
+      width: 40px;
+      height: 58px;
+      border-radius: 8px;
+      background: linear-gradient(165deg, #ffffff 0%, #fef9e7 100%);
+      color: var(--ink);
       border: 2px solid var(--gold-bright);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(212, 175, 55, 0.35);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3px;
-      font-size: 10px;
+      padding: 4px;
+      font-size: 11px;
       font-weight: 900;
     }
 
@@ -423,46 +429,65 @@
       color: var(--red);
     }
 
+    .turned-center {
+      font-size: 16px;
+      line-height: 1;
+      text-align: center;
+    }
+
     .dir-pill {
       background: #09090b;
       color: var(--gold-bright);
       border: 1px solid var(--gold);
       border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 10px;
+      padding: 2px 10px;
+      font-size: 11px;
       font-weight: 800;
+      letter-spacing: 0.2px;
     }
 
     .pile-back {
-      width: 46px;
-      height: 66px;
-      border-radius: 7px;
+      width: 50px;
+      height: 72px;
+      border-radius: 8px;
       border: 2px solid var(--gold);
-      background: linear-gradient(135deg, #1d1606, #3c2e0a);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(250, 204, 21, 0.12) 0px,
+          rgba(250, 204, 21, 0.12) 2px,
+          transparent 2px,
+          transparent 7px
+        ),
+        linear-gradient(145deg, #1b1405 0%, #3a2b09 100%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
       color: var(--gold-bright);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 13px;
+      font-size: 14px;
     }
 
     .pile-empty {
-      width: 46px;
-      height: 66px;
-      border-radius: 7px;
-      border: 1px dashed var(--gold-soft);
+      width: 50px;
+      height: 72px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(253, 224, 71, 0.45);
+      background: rgba(9, 9, 12, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 10px;
+      font-weight: 700;
       color: var(--text-muted);
     }
 
     .pile-lbl {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--gold);
+      letter-spacing: 0.3px;
     }
 
     .melds-area {
@@ -470,17 +495,17 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      max-height: 92px;
+      max-height: 96px;
       overflow-y: auto;
     }
 
     .meld-chip {
-      background: rgba(8, 8, 10, 0.82);
+      background: rgba(8, 8, 10, 0.85);
       border: 1px solid var(--gold-soft);
-      border-radius: 8px;
-      padding: 4px 6px;
+      border-radius: 10px;
+      padding: 5px 7px;
       display: flex;
-      gap: 3px;
+      gap: 4px;
       align-items: center;
     }
 
@@ -495,10 +520,10 @@
     }
 
     .hint-tag {
-      background: rgba(212, 175, 55, 0.14);
+      background: rgba(212, 175, 55, 0.16);
       border: 1px solid var(--gold-soft);
-      border-radius: 7px;
-      padding: 2px 7px;
+      border-radius: 8px;
+      padding: 3px 8px;
       font-size: 10px;
       font-weight: 800;
       color: var(--gold-bright);
@@ -529,24 +554,26 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 78px;
+      min-height: 86px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-top: 12px;
+      padding-top: 14px;
+      padding-bottom: 2px;
       overflow: hidden;
     }
 
     .card {
-      border-radius: 7px;
-      background: #fffbeb;
-      color: #09090b;
-      border: 2px solid var(--gold);
+      border-radius: 8px;
+      background: linear-gradient(165deg, #ffffff 0%, #fef9e7 100%);
+      color: var(--ink);
+      border: 2px solid #c8a228;
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 4px;
-      font-weight: 800;
+      padding: 4px 5px;
+      font-weight: 900;
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
@@ -555,48 +582,70 @@
     }
 
     .card.joker-card {
-      border-color: var(--gold-bright);
-      background: linear-gradient(160deg, #fffbeb 0%, #fef08a 100%);
+      border: 2px solid #eab308;
+      background: linear-gradient(165deg, #fffbeb 0%, #fef08a 100%);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
     }
 
     .hand-card {
-      width: 42px;
-      height: 64px;
-      margin-left: -14px;
+      width: 48px;
+      height: 72px;
+      margin-left: -13px;
       flex-shrink: 1;
       min-width: 0;
       cursor: pointer;
-      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.55);
     }
 
     .hand-card:first-child {
       margin-left: 0;
-      box-shadow: none;
     }
 
     .hand-card.selected {
-      transform: translateY(-11px) scale(1.04);
+      transform: translateY(-12px) scale(1.05);
       border-color: var(--gold-bright);
-      box-shadow: 0 0 12px rgba(253, 224, 71, 0.8);
+      box-shadow: 0 8px 16px rgba(253, 224, 71, 0.55);
       z-index: 5;
     }
 
     .card.mini {
-      width: 30px;
-      height: 44px;
+      width: 34px;
+      height: 48px;
       font-size: 10px;
-      padding: 2px;
+      padding: 3px;
+      border-radius: 6px;
     }
 
     .card-top {
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+
+    .card-center {
+      font-size: 18px;
+      line-height: 1;
+      text-align: center;
+      pointer-events: none;
     }
 
     .card-bottom {
       font-size: 12px;
       align-self: flex-end;
       line-height: 1;
+      white-space: nowrap;
+    }
+
+    .card.mini .card-top {
+      font-size: 10px;
+    }
+
+    .card.mini .card-center {
+      font-size: 14px;
+    }
+
+    .card.mini .card-bottom {
+      font-size: 10px;
     }
   </style>
 </head>
@@ -717,7 +766,11 @@
           <div class="piles">
             <div class="pile" onclick="drawOneCard()">
               <div class="deck-combo">
-                <div class="turned-card" id="turnedJokerCard">A♠</div>
+                <div class="turned-card" id="turnedJokerCard">
+                  <span>A♠</span>
+                  <span class="turned-center">♠</span>
+                  <span>♠</span>
+                </div>
                 <div class="pile-back" id="deckCount">0</div>
               </div>
               <div class="pile-lbl">DECK (ስብ)</div>
@@ -1578,9 +1631,17 @@
         } catch (e) {}
       };
 
+      function cardRankText(c) {
+        return rankSym[c.rank] || String(c.rank);
+      }
+
+      function cardSuitText(c) {
+        return suitSym[c.suit] || "";
+      }
+
       function cardLabel(c) {
         if (isJokerCard(c)) return "🃏 JOKER";
-        return (rankSym[c.rank] || c.rank) + (suitSym[c.suit] || "");
+        return cardRankText(c) + cardSuitText(c);
       }
 
       function cardPointValue(rank, isAceLowRun) {
@@ -1594,14 +1655,11 @@
           return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ (AA ጥምረት አይሆንም)።" };
         }
 
-        const jokers = cards.filter(isJokerCard);
         const naturals = cards.filter(function (c) { return !isJokerCard(c); });
-
         if (!naturals.length) {
           return { valid: false, points: 0, error: "በጆከር ብቻ ጥምረት መስራት አይቻልም።" };
         }
 
-        // Check SET (same rank, up to 4 cards total including jokers)
         const targetRank = naturals[0].rank;
         const allSameRank = naturals.every(function (c) { return c.rank === targetRank; });
         if (allSameRank && cards.length <= 4) {
@@ -1611,7 +1669,6 @@
           return { valid: true, type: "set", points: pts };
         }
 
-        // Check RUN (same suit, consecutive ranks with jokers filling gaps)
         const targetSuit = naturals[0].suit;
         const allSameSuit = naturals.every(function (c) { return c.suit === targetSuit; });
         if (allSameSuit) {
@@ -1998,6 +2055,27 @@
         });
       }
 
+      function renderMiniCardEl(c, extraClass) {
+        const isJ = isJokerCard(c);
+        const isRed = !isJ && (c.suit === "hearts" || c.suit === "diamonds");
+        const mini = document.createElement("div");
+        mini.className = "card mini " + (isRed ? "red " : "") + (isJ ? "joker-card " : "") + (extraClass || "");
+        if (isJ) {
+          mini.innerHTML =
+            '<div class="card-top">JOKER</div>' +
+            '<div class="card-center">🃏</div>' +
+            '<div class="card-bottom">🃏</div>';
+        } else {
+          const rTxt = cardRankText(c);
+          const sTxt = cardSuitText(c);
+          mini.innerHTML =
+            '<div class="card-top">' + rTxt + "</div>" +
+            '<div class="card-center">' + sTxt + "</div>" +
+            '<div class="card-bottom">' + rTxt + "</div>";
+        }
+        return mini;
+      }
+
       function renderPiles() {
         const drawArr = gameState && Array.isArray(gameState.draw_pile) ? gameState.draw_pile : [];
         const discArr = gameState && Array.isArray(gameState.discard_pile) ? gameState.discard_pile : [];
@@ -2010,9 +2088,13 @@
         if (turnedEl) {
           const tSuit = cfg.turnedCard.suit || "spades";
           const tRank = rankSym[cfg.turnedCard.rank] || cfg.turnedCard.rank;
+          const sTxt = suitSym[tSuit] || "";
           const isRed = tSuit === "hearts" || tSuit === "diamonds";
           turnedEl.className = "turned-card " + (isRed ? "red" : "");
-          turnedEl.innerHTML = "<span>" + tRank + (suitSym[tSuit] || "") + "</span><span>" + (suitSym[tSuit] || "") + "</span>";
+          turnedEl.innerHTML =
+            "<span>" + tRank + "</span>" +
+            '<span class="turned-center">' + sTxt + "</span>" +
+            "<span>" + sTxt + "</span>";
         }
 
         const maxP = currentRoom ? currentRoom.max_players : playerCount;
@@ -2035,9 +2117,9 @@
           return;
         }
         const top = discArr[discArr.length - 1];
-        const isRed = top.suit === "hearts" || top.suit === "diamonds";
-        slot.className = "card mini " + (isRed ? "red" : "") + (isJokerCard(top) ? " joker-card" : "");
-        slot.textContent = cardLabel(top);
+        const freshMini = renderMiniCardEl(top, "");
+        slot.replaceWith(freshMini);
+        freshMini.id = "discardTop";
       }
 
       function renderMelds() {
@@ -2053,11 +2135,7 @@
           const chip = document.createElement("div");
           chip.className = "meld-chip";
           (m.cards || []).forEach(function (c) {
-            const isRed = c.suit === "hearts" || c.suit === "diamonds";
-            const mini = document.createElement("div");
-            mini.className = "card mini " + (isRed ? "red" : "") + (isJokerCard(c) ? " joker-card" : "");
-            mini.textContent = cardLabel(c);
-            chip.appendChild(mini);
+            chip.appendChild(renderMiniCardEl(c, ""));
           });
           box.appendChild(chip);
         });
@@ -2069,20 +2147,32 @@
         row.innerHTML = "";
         const total = myHand.length;
         myHand.forEach(function (c, idx) {
-          const isRed = c.suit === "hearts" || c.suit === "diamonds";
-          const isSel = selectedIds.has(c.id);
           const isJ = isJokerCard(c);
+          const isRed = !isJ && (c.suit === "hearts" || c.suit === "diamonds");
+          const isSel = selectedIds.has(c.id);
           const mid = (total - 1) / 2;
           const angle = (idx - mid) * 2.2;
           const arcY = Math.abs(idx - mid) * 1.4;
 
           const el = document.createElement("div");
-          el.className = "card hand-card " + (isRed ? "red" : "") + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
-          const label = cardLabel(c);
-          const bottomSym = isJ ? "🃏" : (suitSym[c.suit] || "");
-          el.innerHTML = '<div class="card-top">' + label + '</div><div class="card-bottom">' + bottomSym + "</div>";
+          el.className = "card hand-card " + (isRed ? "red " : "") + (isJ ? "joker-card " : "") + (isSel ? "selected" : "");
+
+          if (isJ) {
+            el.innerHTML =
+              '<div class="card-top">JOKER</div>' +
+              '<div class="card-center">🃏</div>' +
+              '<div class="card-bottom">🃏</div>';
+          } else {
+            const rTxt = cardRankText(c);
+            const sTxt = cardSuitText(c);
+            el.innerHTML =
+              '<div class="card-top">' + rTxt + "</div>" +
+              '<div class="card-center">' + sTxt + "</div>" +
+              '<div class="card-bottom">' + rTxt + "</div>";
+          }
+
           el.style.transform = isSel
-            ? "translateY(-11px) rotate(" + angle + "deg)"
+            ? "translateY(-12px) rotate(" + angle + "deg)"
             : "translateY(" + arcY + "px) rotate(" + angle + "deg)";
           el.onclick = function () {
             if (isEliminated) return;
