@@ -211,6 +211,17 @@
       font-size: 12px;
     }
 
+    .room-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .room-sub {
+      font-size: 11px;
+      color: var(--gold);
+    }
+
     /* Waiting Lobby Screen */
     .wait-card {
       margin: auto;
@@ -494,7 +505,7 @@
       <div class="home-grid">
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">♦ Available Games</span>
+            <span class="panel-title" id="waitingRoomsTitle">♦ የሚጠብቁ የጨዋታ ቦታዎች (0)</span>
             <button class="ghost" onclick="refreshRooms()">↻ Refresh</button>
           </div>
           <div id="availableRoomsList">
@@ -572,7 +583,7 @@
           <div class="row-flex">
             <span id="drawTurnStatus">መሳብ: አልተሳበም (1x)</span>
             <span id="openStatus">መክፈቻ: አልተከፈተም (41+)</span>
-            <span class="timer-badge" id="discardTimerBadge">⏱ መጣያ: 30s</span>
+            <span class="timer-badge" id="discardTimerBadge">⏱ መጣያ: 60s</span>
           </div>
         </div>
 
@@ -632,10 +643,14 @@
       const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
-      const DISCARD_TIMEOUT_SEC = 30;
+      const DISCARD_TIMEOUT_SEC = 60;
 
       let playerCount = 2;
-      let rooms = [];
+      // የሚጠብቁ ክፍሎች (joined / maxPlayers)
+      let rooms = [
+        { code: "GOLD21", count: 2, joined: 1, isPrivate: false },
+        { code: "KING44", count: 4, joined: 2, isPrivate: false }
+      ];
       let waitTimer = 60;
 
       let drawPile = [];
@@ -647,10 +662,13 @@
       let totalOpenedPoints = 0;
       let isEliminated = false;
 
+      // 14 ካርድ የተሰጠው አስጀማሪ ተጫዋች መጀመሪያ 1 ካርድ ጥሎ ጨዋታውን ይጀምራል
+      let isStarterOpeningDiscard = true;
+
       // በተራ አንዴ ብቻ ለመሳብ (Single draw per turn)
       let hasDrawnThisTurn = false;
 
-      // የመጣያ ጊዜ ቆጣሪ (Discard Timer)
+      // የመጣያ ጊዜ ቆጣሪ (60 ሰከንድ)
       let discardSecondsLeft = DISCARD_TIMEOUT_SEC;
       let discardTimerActive = false;
 
@@ -678,6 +696,10 @@
           setText("drawTurnStatus", "መሳብ: ተዘግቷል");
           return;
         }
+        if (isStarterOpeningDiscard && !hasDrawnThisTurn) {
+          setText("drawTurnStatus", "መጀመሪያ: 14 ካርድ ይዘዋል (1 ይጣሉ ወይም ይክፈቱ)");
+          return;
+        }
         setText(
           "drawTurnStatus",
           hasDrawnThisTurn ? "መሳብ: ተሳብቷል ✅ (አንዴ ብቻ)" : "መሳብ: አልተሳበም (1x)"
@@ -693,7 +715,7 @@
           return;
         }
         badge.textContent = "⏱ መጣያ: " + discardSecondsLeft + "s";
-        badge.classList.toggle("danger", discardSecondsLeft <= 7);
+        badge.classList.toggle("danger", discardSecondsLeft <= 10);
       }
 
       function startDiscardTimer() {
@@ -733,6 +755,7 @@
         });
         const target = document.getElementById(id);
         if (target) target.classList.add("active");
+        if (id === "homeScreen") renderRooms();
       };
 
       window.goFullscreen = function () {
@@ -757,18 +780,25 @@
 
       function renderRooms() {
         const wrap = document.getElementById("availableRoomsList");
+        const publicRooms = rooms.filter(function (r) {
+          return !r.isPrivate && r.joined < r.count;
+        });
+        setText("waitingRoomsTitle", "♦ የሚጠብቁ የጨዋታ ቦታዎች (" + publicRooms.length + ")");
         if (!wrap) return;
-        const publicRooms = rooms.filter(function (r) { return !r.isPrivate; });
         if (!publicRooms.length) {
-          wrap.innerHTML = '<div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ ወይም በኮድ ይቀላቀሉ</div>';
+          wrap.innerHTML = '<div class="empty-box">♠ ♥ አሁን የሚጠብቅ ክፍል የለም — አዲስ ክፍል ይፍጠሩ</div>';
           return;
         }
         wrap.innerHTML = "";
         publicRooms.forEach(function (r) {
           const item = document.createElement("div");
           item.className = "list-item";
+          const needed = r.count - r.joined;
           item.innerHTML =
-            "<span><b>" + r.code + "</b> • " + r.count + "P</span>" +
+            '<div class="room-meta">' +
+              "<span><b>#" + r.code + "</b> • " + r.joined + "/" + r.count + " ተጫዋቾች</span>" +
+              '<span class="room-sub">ተጨማሪ ' + needed + " ተጫዋች እየጠበቀ ነው</span>" +
+            "</div>" +
             '<button onclick="joinSpecificRoom(\'' + r.code + "')\">Join</button>";
           wrap.appendChild(item);
         });
@@ -785,24 +815,30 @@
 
       window.createPublicGame = function () {
         const code = makeCode();
-        rooms.unshift({ code: code, count: playerCount, isPrivate: false });
+        rooms.unshift({ code: code, count: playerCount, joined: 1, isPrivate: false });
         renderRooms();
         waitTimer = 60;
-        setText("waitRoomInfo", "Public Room #" + code + " (" + playerCount + " ተጫዋቾች)");
+        setText("waitRoomInfo", "Public Room #" + code + " (1/" + playerCount + " ተጫዋች — ተጨማሪ ይጠበቃሉ)");
         window.showScreen("waitScreen");
       };
 
       window.createPrivateGame = function () {
         const code = makeCode();
-        rooms.unshift({ code: code, count: playerCount, isPrivate: true });
+        rooms.unshift({ code: code, count: playerCount, joined: 1, isPrivate: true });
         waitTimer = 60;
         setText("roomStatusText", "የግል ክፍል ኮድ: " + code);
-        setText("waitRoomInfo", "Private Room #" + code + " (" + playerCount + " ተጫዋቾች)");
+        setText("waitRoomInfo", "Private Room #" + code + " (1/" + playerCount + " ተጫዋች)");
         window.showScreen("waitScreen");
       };
 
       window.joinSpecificRoom = function (code) {
-        setText("roomStatusText", "የተቀላቀሉት ክፍል: " + code);
+        const room = rooms.find(function (r) { return r.code === code; });
+        if (room) {
+          playerCount = room.count;
+          room.joined = Math.min(room.count, room.joined + 1);
+          renderRooms();
+        }
+        setText("roomStatusText", "የተቀላቀሉት ክፍል: #" + code);
         window.dealNewGame();
         window.showScreen("tableScreen");
       };
@@ -893,7 +929,6 @@
               if (c.rank === prev.rank + 1) {
                 currentRun.push(c);
               } else if (c.rank === prev.rank) {
-                // ተመሳሳይ ካርድ በተመሳሳይ suit (በ104 ካርድ) ካለ አንድ ቀጣይ run ሊሆን ይችላል
                 if (currentRun.length >= 3) {
                   currentRun.forEach(function (x) { usedIds.add(x.id); });
                   const evalRes = evaluateMeld(currentRun);
@@ -995,6 +1030,7 @@
         hasOpened = false;
         totalOpenedPoints = 0;
         isEliminated = false;
+        isStarterOpeningDiscard = true;
         hasDrawnThisTurn = false;
 
         autoArrangeHand(true);
@@ -1080,6 +1116,7 @@
           return;
         }
         myHand.push(drawPile.pop());
+        isStarterOpeningDiscard = false;
         hasDrawnThisTurn = true;
         autoArrangeHand(true);
         syncDrawStatusText();
@@ -1098,6 +1135,7 @@
         const nextTotal = totalOpenedPoints + check.points;
         tableMelds.push({ id: Math.random().toString(36).slice(2, 8), type: check.type, cards: chosen });
         totalOpenedPoints = nextTotal;
+        isStarterOpeningDiscard = false;
         myHand = myHand.filter(function (c) { return !selectedIds.has(c.id); });
         selectedIds.clear();
 
@@ -1113,6 +1151,7 @@
             "የወረደ: " + totalOpenedPoints + " ነጥብ (41 ለመሙላት +" + remaining + " ያስፈልጋል — ገና መጣል አይቻልም)"
           );
         }
+        syncDrawStatusText();
         autoArrangeHand(true);
         renderAll();
       };
@@ -1139,10 +1178,10 @@
         renderAll();
       };
 
-      // 41 ሳይሞላ መጣል አይቻልም፤ ሲጥል የመሳብ ተራ ይታደሳል
+      // 14 የተሰጠው አስጀማሪ ጨዋታውን ለማስጀመር 1 ካርድ ይጥላል፤ ከዚያ በኋላ ግን 41 ሳይሞላ መጣል አይቻልም
       window.discardCard = function () {
         if (isEliminated) return alert("ከጨዋታ ውጪ ሆነዋል።");
-        if (!hasOpened || totalOpenedPoints < 41) {
+        if (!isStarterOpeningDiscard && (!hasOpened || totalOpenedPoints < 41)) {
           return alert(
             "41 ነጥብ ሳይሞላ መጣል አይቻልም! (አሁን የወረደው ነጥብ: " + totalOpenedPoints + "/41)"
           );
@@ -1153,6 +1192,7 @@
         discardPile.push(card);
         myHand = myHand.filter(function (c) { return c.id !== card.id; });
         selectedIds.clear();
+        isStarterOpeningDiscard = false;
         hasDrawnThisTurn = false;
         stopDiscardTimer();
         autoArrangeHand(true);
@@ -1242,6 +1282,7 @@
         syncActionButtons();
       }
 
+      renderRooms();
       window.dealNewGame();
     })();
   </script>
