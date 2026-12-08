@@ -5,7 +5,291 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>41 የካርድ ጨዋታ — Black & Gold</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script>
+  <style>
+    :root {
+      --bg-dark: #08080a;
+      --gold: #d4af37;
+      --gold-bright: #fde047;
+      --gold-soft: rgba(212, 175, 55, 0.25);
+      --text-main: #f8fafc;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .game-shell {
+      width: 100vw;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px;
+      gap: 8px;
+      background: radial-gradient(circle at 50% 35%, #221b08 0%, #0d0d10 55%, #060608 100%);
+    }
+
+    @media (orientation: landscape) {
+      .game-shell {
+        padding: 8px 22px;
+      }
+      .table-board {
+        flex-direction: row !important;
+        padding: 12px 20px !important;
+        gap: 18px;
+      }
+      .hand-card {
+        width: 68px !important;
+        height: 96px !important;
+      }
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(18, 18, 22, 0.94);
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    select {
+      background: #18181f;
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-soft);
+      padding: 6px 8px;
+    }
+
+    button {
+      background: linear-gradient(135deg, #b48a1e, #facc15);
+      color: #09090b;
+      border: none;
+      padding: 7px 11px;
+    }
+
+    button.ghost {
+      background: #18181f;
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-soft);
+    }
+
+    .info-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--gold);
+      padding: 0 4px;
+    }
+
+    .table-board {
+      flex: 1;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 12px;
+      background: radial-gradient(circle at center, #261e09 0%, #101014 85%);
+      overflow: auto;
+    }
+
+    .melds-container {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .meld-box {
+      background: rgba(8, 8, 10, 0.75);
+      border: 1px solid var(--gold-soft);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .meld-label {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .meld-cards {
+      display: flex;
+      gap: 4px;
+    }
+
+    .hand-panel {
+      background: rgba(18, 18, 22, 0.96);
+      border: 1px solid var(--gold-soft);
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+
+    .hand-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .selected-points {
+      font-size: 12px;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .hand-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 92px;
+      overflow-x: auto;
+      padding-top: 10px;
+      padding-bottom: 4px;
+    }
+
+    .card {
+      width: 56px;
+      height: 80px;
+      border-radius: 8px;
+      background: #fffbeb;
+      color: #09090b;
+      border: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card.red {
+      color: var(--red);
+    }
+
+    .hand-card {
+      cursor: pointer;
+    }
+
+    .hand-card.selected {
+      transform: translateY(-10px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.75);
+    }
+
+    .card.mini {
+      width: 38px;
+      height: 54px;
+      font-size: 11px;
+      padding: 3px;
+    }
+
+    .card-top {
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .card-bottom {
+      font-size: 14px;
+      align-self: flex-end;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="top-bar">
+      <div class="title">👑 41 ካርድ — GOLD EDITION</div>
+      <div class="controls">
+        <select id="playerCountSelect" onchange="dealNewGame()">
+          <option value="2">2 ተጫዋቾች (52 ካርድ)</option>
+          <option value="3">3 ተጫዋቾች (104 ካርድ)</option>
+          <option value="4">4 ተጫዋቾች (104 ካርድ)</option>
+          <option value="5">5 ተጫዋቾች (104 ካርድ)</option>
+        </select>
+        <button class="ghost" onclick="setRoomMode('private')">የግል ክፍል</button>
+        <button class="ghost" onclick="setRoomMode('random')">Random Match</button>
+        <button onclick="goFullscreen()">ሙሉ ስክሪን</button>
+      </div>
+    </div>
+
+    <div class="info-strip">
+      <span id="roomInfo">ክፍል: ዝግጁ</span>
+      <span id="deckInfo">ካርድ: አስጀማሪ 14 | ሌሎች 13</span>
+      <span id="openStatus">መክፈቻ: ገና አልተከፈተም (41+ ያስፈልጋል)</span>
+    </div>
+
+    <div class="table-board">
+      <div class="melds-container" id="meldsContainer">
+        <div class="meld-box">
+          <div class="meld-label">41 ነጥብ አሟልተው Set ወይም Run እዚህ ያስቀምጡ (KKK, 1234, 789, JQK)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hand-panel">
+      <div class="hand-actions">
+        <span class="selected-points" id="selectedSummary">የተመረጠ ነጥብ: 0</span>
+        <div class="controls">
+          <button class="ghost" onclick="drawOneCard()">ካርድ ስብ</button>
+          <button onclick="openMeld41()">ክፈት (41+)</button>
+          <button class="ghost" onclick="layOffCard()">በተከፈተ ላይ ጨምር</button>
+          <button onclick="discardCard()">ጣል / አሸንፍ</button>
+        </div>
+      </div>
+      <div class="hand-row" id="handRow"></div>
+    </div>
+  </div>
+
+  <script>
     (function () {
       const tg = window.Telegram && window.Telegram.WebApp;
       if (tg) {
@@ -309,220 +593,7 @@
       window.dealNewGame();
     })();
   </script>
+</body>
+</html>
 
-    
-
-
-
-
-
-  
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const SUITS = ["spades", "hearts", "diamonds", "clubs"];
-    const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-    const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
-    const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
-
-    let drawPile = [];
-    let discardPile = [];
-    let tableMelds = []; // { id, type: 'set'|'run', cards: [] }
-    let myHand = [];
-    let selectedIds = new Set();
-    let hasOpened = false;
-    let totalOpenedPoints = 0;
-
-    function goFullscreen() {
-      if (tg?.requestFullscreen) tg.requestFullscreen();
-      else if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }
-    }
-
-    function setRoomMode(mode) {
-      if (mode === "private") {
-        const code = Math.random().toString(36).substring(2, 7).toUpperCase();
-        document.getElementById("roomInfo").textContent = `የግል ክፍል ኮድ: ${code}`;
-      } else {
-        document.getElementById("roomInfo").textContent = "Random Match: ተጫዋቾችን በመፈለግ ላይ...";
-      }
-    }
-
-    function buildDeck(playerCount) {
-      const decks = playerCount === 2 ? 1 : 2;
-      const cards = [];
-      for (let d = 0; d < decks; d++) {
-        for (const suit of SUITS) {
-          for (const rank of RANKS) {
-            cards.push({ id: `${d}-${suit}-${rank}-${Math.random().toString(36).slice(2, 6)}`, suit, rank });
-          }
-        }
-      }
-      for (let i = cards.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [cards[i], cards[j]] = [cards[j], cards[i]];
-      }
-      return cards;
-    }
-
-    function dealNewGame() {
-      const count = Number(document.getElementById("playerCountSelect").value);
-      const deck = buildDeck(count);
-
-      // አስጀማሪው 14 ካርድ፣ ቀሪ ተጫዋቾች እያንዳንዳቸው 13 ካርድ
-      myHand = deck.splice(0, 14);
-      for (let p = 1; p < count; p++) {
-        deck.splice(0, 13);
-      }
-
-      drawPile = deck;
-      discardPile = [];
-      tableMelds = [];
-      selectedIds.clear();
-      hasOpened = false;
-      totalOpenedPoints = 0;
-
-      document.getElementById("deckInfo").textContent =
-        `${count} ተጫዋቾች (${count === 2 ? 52 : 104} ካርድ) | አስጀማሪ: ${myHand.length} ካርድ`;
-      document.getElementById("openStatus").textContent =
-        "መክፈቻ: ገና አልተከፈተም (41+ ያስፈልጋል)";
-      renderAll();
-    }
-
-    // ነጥብ ማስላት: A በ A-2-3 ወይም ብቻውን = 1፤ በሌላ = 11፤ J/Q/K = 10፤ 2-10 = ቁጥሩ
-    function evaluateMeld(cards) {
-      if (!Array.isArray(cards) || cards.length < 3) {
-        return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ (AA ጥምረት አይሆንም)።" };
-      }
-
-      // Set ማረጋገጫ (3 ወይም 4 ተመሳሳይ rank)
-      const firstRank = cards[0].rank;
-      if (cards.every((c) => c.rank === firstRank) && cards.length <= 4) {
-        const pts = cards.reduce((acc, c) => acc + (c.rank === 1 ? 11 : c.rank >= 11 ? 10 : c.rank), 0);
-        return { valid: true, type: "set", points: pts };
-      }
-
-      // Run ማረጋገጫ (ተመሳሳይ suit እና ተከታታይ rank)
-      const firstSuit = cards[0].suit;
-      if (cards.every((c) => c.suit === firstSuit)) {
-        const sorted = [...cards].sort((a, b) => a.rank - b.rank);
-        let consecutive = true;
-        for (let i = 1; i < sorted.length; i++) {
-          if (sorted[i].rank !== sorted[i - 1].rank + 1) {
-            consecutive = false;
-            break;
-          }
-        }
-        if (consecutive) {
-          const isAceLowRun = sorted[0].rank === 1 && sorted[1]?.rank === 2;
-          const pts = sorted.reduce((acc, c) => {
-            if (c.rank === 1) return acc + (isAceLowRun ? 1 : 11);
-            return acc + (c.rank >= 11 ? 10 : c.rank);
-          }, 0);
-          return { valid: true, type: "run", points: pts };
-        }
-      }
-
-      return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
-    }
-
-    function getSelectedCards() {
-      return myHand.filter((c) => selectedIds.has(c.id));
-    }
-
-    function updateSelectedPointsText() {
-      const chosen = getSelectedCards();
-      if (chosen.length === 1 && chosen[0].rank === 1) {
-        document.getElementById("selectedSummary").textContent =
-          "የተመረጠ: 1 ካርድ (A ብቻውን = 1 ነጥብ)";
-        return;
-      }
-      if (chosen.length === 2 && chosen.every((c) => c.rank === 1)) {
-        document.getElementById("selectedSummary").textContent =
-          "የተመረጠ: AA = 2 ነጥብ (ጥምረት አይደለም)";
-        return;
-      }
-      const res = evaluateMeld(chosen);
-      document.getElementById("selectedSummary").textContent = res.valid
-        ? `ትክክለኛ ${res.type.toUpperCase()} — ነጥብ: ${res.points}`
-        : `የተመረጡ ካርዶች: ${chosen.length}`;
-    }
-
-    function drawOneCard() {
-      if (!drawPile.length) {
-        alert("የመሳቢያ ካርዶች አልቀዋል።");
-        return;
-      }
-      myHand.push(drawPile.pop());
-      renderAll();
-    }
-
-    function openMeld41() {
-      const chosen = getSelectedCards();
-      const check = evaluateMeld(chosen);
-      if (!check.valid) {
-        alert(check.error);
-        return;
-      }
-
-      if (!hasOpened && check.points < 41) {
-        alert(`ለመክፈት ቢያንስ 41 ነጥብ ያስፈልጋል (የተመረጠው: ${check.points})።`);
-        return;
-      }
-
-      tableMelds.push({
-        id: Math.random().toString(36).slice(2, 8),
-        type: check.type,
-        cards: chosen,
-      });
-
-      hasOpened = true;
-      totalOpenedPoints += check.points;
-      myHand = myHand.filter((c) => !selectedIds.has(c.id));
-      selectedIds.clear();
-
-      document.getElementById("openStatus").textContent =
-        `ተከፍቷል ✅ (ጠቅላላ ነጥብ: ${totalOpenedPoints})`;
-      renderAll();
-    }
-
-    function layOffCard() {
-      if (!hasOpened) {
-        alert("በተከፈቱ ካርዶች ላይ ለማከል መጀመሪያ 41 ነጥብ አሳይተው መክፈት አለብዎት።");
-        return;
-      }
-      const chosen = getSelectedCards();
-      if (chosen.length !== 1) {
-        alert("ለመጨመር 1 ካርድ ብቻ ይምረጡ።");
-        return;
-      }
-      const card = chosen[0];
-      let added = false;
-
-      for (let i = 0; i < tableMelds.length; i++) {
-        const candidate = [...tableMelds[i].cards, card];
-        if (evaluateMeld(candidate).valid) {
-          tableMelds[i].cards = candidate;
-          added = true;
-          break;
-        }
-      }
-
-      if (!added) {
-        alert("ይህ ካርድ በጠረጴዛ ላይ ካሉ ጥምረቶች ጋር አይጣጣምም።");
-        return;
-      }
-
-      myHand = myHand.filter((c) => c.id !== card.id);
-      selectedIds.clear();
-      renderAll();
-    }
-
-    // የመጨረሻውን 1 ካርድ ወደ መሬት ሲጥል ማሸነፍ
-    function discardCard() {
-      const chosen = getSelectedCards();
-      if (chosen.length !==
+      
