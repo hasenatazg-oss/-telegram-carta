@@ -678,9 +678,9 @@
               <div class="pile-back" id="deckCount">0</div>
               <div class="pile-lbl">DECK (ስብ)</div>
             </div>
-            <div class="pile">
+            <div class="pile" onclick="drawFromDiscard()">
               <div class="pile-empty" id="discardTop">ባዶ</div>
-              <div class="pile-lbl">DISCARD</div>
+              <div class="pile-lbl">DISCARD (አንሳ)</div>
             </div>
           </div>
 
@@ -785,6 +785,7 @@
       let selectedIds = new Set();
       let hasOpened = false;
       let totalOpenedPoints = 0;
+      let pickedDiscardThisTurn = false;
       let isEliminated = false;
       let discardSecondsLeft = DISCARD_TIMEOUT_SEC;
       let roomChannel = null;
@@ -815,6 +816,13 @@
 
       function has14StarterCards() {
         return Boolean(gameState && gameState.is_opening_phase && isMyTurn() && myHand.length === 14);
+      }
+
+      function mustOpen41BeforeDiscard() {
+        if (gameState && gameState.is_opening_phase) {
+          return !has14StarterCards();
+        }
+        return pickedDiscardThisTurn && (!hasOpened || totalOpenedPoints < 41);
       }
 
       function getNextTurnPlayerKey(currentKey) {
@@ -867,6 +875,7 @@
 
       async function handleMyTurnTimeout() {
         isEliminated = true;
+        pickedDiscardThisTurn = false;
         selectedIds.clear();
         const nextKey = getNextTurnPlayerKey(myPlayerKey);
 
@@ -947,9 +956,13 @@
           if (gameState.is_opening_phase && myHand.length === 14) {
             setText("drawTurnStatus", "የእርስዎ ተራ ነው (14 ካርድ): ጨዋታውን ይጀምሩ (1 ይጣሉ ወይም ይክፈቱ)");
           } else if (gameState.has_drawn_this_turn) {
-            setText("drawTurnStatus", "የእርስዎ ተራ ነው (ተሳብቷል ✅ — አሁን ይክፈቱ/ይጣሉ)");
+            if (pickedDiscardThisTurn && (!hasOpened || totalOpenedPoints < 41)) {
+              setText("drawTurnStatus", "የተጣለውን አንስተዋል — 41+ ከፍተው ይጣሉ");
+            } else {
+              setText("drawTurnStatus", "የእርስዎ ተራ ነው (ተሳብቷል ✅ — አሁን ይክፈቱ/ይጣሉ)");
+            }
           } else {
-            setText("drawTurnStatus", "የእርስዎ ተራ ነው (አንዴ ይሳቡ)");
+            setText("drawTurnStatus", "የእርስዎ ተራ ነው (ከ DECK ይሳቡ ወይም DISCARD ያንሱ)");
           }
         } else {
           setText("drawTurnStatus", "የ " + turnName + " ተራ ነው — እየተጠበቀ ነው...");
@@ -1430,6 +1443,7 @@
           myHand = me ? me.hand : [];
           hasOpened = false;
           totalOpenedPoints = 0;
+          pickedDiscardThisTurn = false;
           isEliminated = false;
           selectedIds.clear();
           window.showScreen("tableScreen");
@@ -1457,6 +1471,7 @@
 
           currentRoom.status = "playing";
           gameState = initialState;
+          pickedDiscardThisTurn = false;
           await loadRoomPlayers(currentRoom.id);
           selectedIds.clear();
           window.showScreen("tableScreen");
@@ -1689,10 +1704,29 @@
         const pile = Array.isArray(gameState.draw_pile) ? gameState.draw_pile.slice() : [];
         if (!pile.length) return alert("DECK አልቋል።");
 
+        pickedDiscardThisTurn = false;
         const drawn = pile.pop();
         const nextHand = myHand.concat([drawn]);
         await persistHandAndState(nextHand, null, {
           draw_pile: pile,
+          has_drawn_this_turn: true,
+          is_opening_phase: false
+        });
+      };
+
+      window.drawFromDiscard = async function () {
+        if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (!gameState || gameState.has_drawn_this_turn) {
+          return alert("በተራዎ አንዴ ብቻ መውሰድ ይችላሉ!");
+        }
+        const disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
+        if (!disc.length) return alert("DISCARD ባዶ ነው።");
+
+        const picked = disc.pop();
+        pickedDiscardThisTurn = true;
+        const nextHand = myHand.concat([picked]);
+        await persistHandAndState(nextHand, null, {
+          discard_pile: disc,
           has_drawn_this_turn: true,
           is_opening_phase: false
         });
@@ -1748,12 +1782,11 @@
 
       window.discardCard = async function () {
         if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
-        if (gameState && gameState.is_opening_phase) {
-          if (!has14StarterCards()) {
+        if (mustOpen41BeforeDiscard()) {
+          if (gameState && gameState.is_opening_phase && !has14StarterCards()) {
             return alert("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
           }
-        } else if (!hasOpened || totalOpenedPoints < 41) {
-          return alert("41 ነጥብ ሳይሞላ መጣል አይቻልም! (የወረደው: " + totalOpenedPoints + "/41)");
+          return alert("የተጣለውን ካርድ ስላነሱ 41 ነጥብ ሳይሞላ መጣል አይቻልም! (የወረደው: " + totalOpenedPoints + "/41)");
         }
 
         const chosen = getSelectedCards();
@@ -1762,6 +1795,7 @@
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([card]);
         selectedIds.clear();
+        pickedDiscardThisTurn = false;
 
         const won = nextHand.length === 0;
         const nextTurnKey = won ? gameState.current_turn_key : getNextTurnPlayerKey(myPlayerKey);
