@@ -718,15 +718,18 @@
         );
       }
 
+      // 1. የሎቢ ቆጣሪ - ራሱን ችሎ ሎቢ ላይ ብቻ ይቆጥራል
       setInterval(function () {
-        if (lobbyCountdownActive) {
+        if (lobbyCountdownActive && currentScreen === "waitScreen") {
           waitTimer = waitTimer > 0 ? waitTimer - 1 : 60;
+          const waitEl = document.getElementById("waitSeconds");
+          if (waitEl) waitEl.textContent = String(waitTimer);
         }
-        const waitEl = document.getElementById("waitSeconds");
-        if (waitEl) waitEl.textContent = String(waitTimer);
         renderLobbyWaitingSummary();
+      }, 1000);
 
-        // ቆጣሪው የሚሰራው በጠረጴዛው ገጽ (tableScreen) ላይ ብቻ ሲሆን ነው
+      // 2. የመጣያ ጊዜ ቆጣሪ - ጠረጴዛው ላይ ብቻ በይፋ የሚቆጥር
+      setInterval(function () {
         if (currentScreen === "tableScreen" && discardTimerActive && !isEliminated) {
           discardSecondsLeft = Math.max(0, discardSecondsLeft - 1);
           renderDiscardTimer();
@@ -804,11 +807,13 @@
         });
         const target = document.getElementById(id);
         if (target) target.classList.add("active");
+        
+        if (id !== "tableScreen") {
+          stopDiscardTimer();
+        }
+        
         if (id === "homeScreen") {
-          stopDiscardTimer();
           renderRooms();
-        } else if (id === "waitScreen") {
-          stopDiscardTimer();
         } else if (id === "tableScreen" && !isEliminated) {
           startDiscardTimer();
         }
