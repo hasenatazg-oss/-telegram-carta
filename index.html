@@ -386,7 +386,8 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 24px;
+      gap: 20px;
+      flex-wrap: wrap;
     }
 
     .pile {
@@ -395,6 +396,41 @@
       align-items: center;
       gap: 4px;
       cursor: pointer;
+    }
+
+    .deck-combo {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .turned-card {
+      width: 34px;
+      height: 52px;
+      border-radius: 6px;
+      background: #fffbeb;
+      color: #09090b;
+      border: 2px solid var(--gold-bright);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .turned-card.red {
+      color: var(--red);
+    }
+
+    .dir-pill {
+      background: #09090b;
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 10px;
+      font-weight: 800;
     }
 
     .pile-back {
@@ -516,6 +552,11 @@
 
     .card.red {
       color: var(--red);
+    }
+
+    .card.joker-card {
+      border-color: var(--gold-bright);
+      background: linear-gradient(160deg, #fffbeb 0%, #fef08a 100%);
     }
 
     .hand-card {
@@ -662,7 +703,7 @@
     <div id="tableScreen" class="screen">
       <div class="table-wrap">
         <div class="status-bar">
-          <span id="deckInfo">2 ተጫዋቾች (52 ካርድ) | አስጀማሪ: 14</span>
+          <span id="deckInfo">2 ተጫዋቾች (52 ካርድ) | ጆከር: -</span>
           <div class="row-flex">
             <span id="drawTurnStatus">ተራ እየጠበቀ ነው...</span>
             <span id="openStatus">መክፈቻ: አልተከፈተም (41+)</span>
@@ -675,8 +716,12 @@
         <div class="board">
           <div class="piles">
             <div class="pile" onclick="drawOneCard()">
-              <div class="pile-back" id="deckCount">0</div>
+              <div class="deck-combo">
+                <div class="turned-card" id="turnedJokerCard">A♠</div>
+                <div class="pile-back" id="deckCount">0</div>
+              </div>
               <div class="pile-lbl">DECK (ስብ)</div>
+              <div class="dir-pill" id="jokerDirectionBadge">ላይ</div>
             </div>
             <div class="pile" onclick="drawFromDiscard()">
               <div class="pile-empty" id="discardTop">ባዶ</div>
@@ -686,7 +731,7 @@
 
           <div class="melds-area" id="meldsContainer">
             <div class="meld-chip">
-              <span style="font-size:11px; color:var(--gold);">41+ Set / Run (KKK, 1234, 789, JQK)</span>
+              <span style="font-size:11px; color:var(--gold);">41+ Set / Run (KKK, 1234, 789, JQK + Joker)</span>
             </div>
           </div>
         </div>
@@ -767,6 +812,7 @@
 
       const SUITS = ["spades", "hearts", "diamonds", "clubs"];
       const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+      const DIRECTIONS = ["ላይ", "ታች", "ጎን"];
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
@@ -809,6 +855,43 @@
 
       refreshBadge();
 
+      function isBlackSuit(suit) {
+        return suit === "spades" || suit === "clubs";
+      }
+
+      function getDesignatedJokerRank(turnedCard, dirLabel) {
+        if (!turnedCard) return 2;
+        const r = Number(turnedCard.rank || 1);
+        if (dirLabel === "ላይ") {
+          return r === 13 ? 1 : r + 1;
+        }
+        if (dirLabel === "ታች") {
+          return r === 1 ? 13 : r - 1;
+        }
+        return r;
+      }
+
+      function getJokerConfig() {
+        const turned = gameState && gameState.turned_card ? gameState.turned_card : { suit: "spades", rank: 1 };
+        const dir = gameState && gameState.joker_direction ? gameState.joker_direction : "ላይ";
+        const jokerRank = getDesignatedJokerRank(turned, dir);
+        const wantBlack = isBlackSuit(turned.suit || "spades");
+        return {
+          turnedCard: turned,
+          direction: dir,
+          jokerRank: jokerRank,
+          wantBlack: wantBlack,
+          colorLabel: wantBlack ? "ጥቁር" : "ቀይ",
+          rankLabel: rankSym[jokerRank] || String(jokerRank)
+        };
+      }
+
+      function isJokerCard(card) {
+        if (!card) return false;
+        const cfg = getJokerConfig();
+        return Number(card.rank) === cfg.jokerRank && isBlackSuit(card.suit) === cfg.wantBlack;
+      }
+
       function isMyTurn() {
         if (!gameState || isEliminated) return false;
         return gameState.current_turn_key === myPlayerKey;
@@ -816,6 +899,13 @@
 
       function has14StarterCards() {
         return Boolean(gameState && gameState.is_opening_phase && isMyTurn() && myHand.length === 14);
+      }
+
+      function mustDrawBeforeDiscard() {
+        if (!isMyTurn()) return true;
+        if (myHand.length <= 13) return true;
+        if (gameState && !gameState.is_opening_phase && !gameState.has_drawn_this_turn) return true;
+        return false;
       }
 
       function mustOpen41BeforeDiscard() {
@@ -953,7 +1043,9 @@
         const turnName = turnPlayer ? turnPlayer.display_name : "ተጫዋች";
 
         if (isMyTurn()) {
-          if (gameState.is_opening_phase && myHand.length === 14) {
+          if (myHand.length <= 13 && !gameState.has_drawn_this_turn) {
+            setText("drawTurnStatus", "የእርስዎ ተራ ነው (" + myHand.length + " ካርድ): ግዴታ መጀመሪያ ይሳቡ");
+          } else if (gameState.is_opening_phase && myHand.length === 14) {
             setText("drawTurnStatus", "የእርስዎ ተራ ነው (14 ካርድ): ጨዋታውን ይጀምሩ (1 ይጣሉ ወይም ይክፈቱ)");
           } else if (gameState.has_drawn_this_turn) {
             if (pickedDiscardThisTurn && (!hasOpened || totalOpenedPoints < 41)) {
@@ -1408,6 +1500,26 @@
         const deck = buildDeck(currentRoom.max_players);
         const starterIndex = 0;
         const starterKey = players[starterIndex].player_key;
+        const turnedCard = deck.pop() || { suit: "spades", rank: 1 };
+        const jokerDirection = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
+
+        const initialState = {
+          room_id: currentRoom.id,
+          current_turn_key: starterKey,
+          is_opening_phase: true,
+          has_drawn_this_turn: false,
+          draw_pile: deck,
+          discard_pile: [],
+          table_melds: [],
+          turned_card: turnedCard,
+          joker_direction: jokerDirection,
+          turn_started_at: new Date().toISOString(),
+          turn_duration_sec: DISCARD_TIMEOUT_SEC,
+          winner_name: null,
+          updated_at: new Date().toISOString()
+        };
+
+        gameState = initialState;
 
         const updatedPlayers = players.map(function (p, idx) {
           const dealCount = idx === starterIndex ? 14 : 13;
@@ -1421,19 +1533,7 @@
           });
         });
 
-        const initialState = {
-          room_id: currentRoom.id,
-          current_turn_key: starterKey,
-          is_opening_phase: true,
-          has_drawn_this_turn: false,
-          draw_pile: deck,
-          discard_pile: [],
-          table_melds: [],
-          turn_started_at: new Date().toISOString(),
-          turn_duration_sec: DISCARD_TIMEOUT_SEC,
-          winner_name: null,
-          updated_at: new Date().toISOString()
-        };
+        initialState.draw_pile = deck;
 
         if (!sb || !onlineReady) {
           roomPlayers = updatedPlayers;
@@ -1479,69 +1579,113 @@
       };
 
       function cardLabel(c) {
+        if (isJokerCard(c)) return "🃏 JOKER";
         return (rankSym[c.rank] || c.rank) + (suitSym[c.suit] || "");
+      }
+
+      function cardPointValue(rank, isAceLowRun) {
+        if (rank === 1) return isAceLowRun ? 1 : 11;
+        if (rank >= 11) return 10;
+        return rank;
       }
 
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) {
           return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ (AA ጥምረት አይሆንም)።" };
         }
-        const firstRank = cards[0].rank;
-        if (cards.every(function (c) { return c.rank === firstRank; }) && cards.length <= 4) {
-          const pts = cards.reduce(function (acc, c) {
-            return acc + (c.rank === 1 ? 11 : c.rank >= 11 ? 10 : c.rank);
+
+        const jokers = cards.filter(isJokerCard);
+        const naturals = cards.filter(function (c) { return !isJokerCard(c); });
+
+        if (!naturals.length) {
+          return { valid: false, points: 0, error: "በጆከር ብቻ ጥምረት መስራት አይቻልም።" };
+        }
+
+        // Check SET (same rank, up to 4 cards total including jokers)
+        const targetRank = naturals[0].rank;
+        const allSameRank = naturals.every(function (c) { return c.rank === targetRank; });
+        if (allSameRank && cards.length <= 4) {
+          const pts = cards.reduce(function (acc) {
+            return acc + cardPointValue(targetRank, false);
           }, 0);
           return { valid: true, type: "set", points: pts };
         }
-        const firstSuit = cards[0].suit;
-        if (cards.every(function (c) { return c.suit === firstSuit; })) {
-          const sorted = cards.slice().sort(function (a, b) { return a.rank - b.rank; });
-          let consecutive = true;
-          for (let i = 1; i < sorted.length; i++) {
-            if (sorted[i].rank !== sorted[i - 1].rank + 1) {
-              consecutive = false;
+
+        // Check RUN (same suit, consecutive ranks with jokers filling gaps)
+        const targetSuit = naturals[0].suit;
+        const allSameSuit = naturals.every(function (c) { return c.suit === targetSuit; });
+        if (allSameSuit) {
+          const sortedNat = naturals.slice().sort(function (a, b) { return a.rank - b.rank; });
+          let hasDupRank = false;
+          for (let i = 1; i < sortedNat.length; i++) {
+            if (sortedNat[i].rank === sortedNat[i - 1].rank) {
+              hasDupRank = true;
               break;
             }
           }
-          if (consecutive) {
-            const isAceLowRun = sorted[0].rank === 1 && sorted[1] && sorted[1].rank === 2;
-            const pts = sorted.reduce(function (acc, c) {
-              if (c.rank === 1) return acc + (isAceLowRun ? 1 : 11);
-              return acc + (c.rank >= 11 ? 10 : c.rank);
-            }, 0);
-            return { valid: true, type: "run", points: pts };
+          if (!hasDupRank) {
+            const totalLen = cards.length;
+            const minStart = Math.max(1, sortedNat[sortedNat.length - 1].rank - totalLen + 1);
+            const maxStart = Math.min(13 - totalLen + 1, sortedNat[0].rank);
+
+            for (let start = minStart; start <= maxStart; start++) {
+              let fits = true;
+              for (let j = 0; j < sortedNat.length; j++) {
+                const r = sortedNat[j].rank;
+                if (r < start || r >= start + totalLen) {
+                  fits = false;
+                  break;
+                }
+              }
+              if (fits) {
+                const isAceLowRun = start === 1;
+                let pts = 0;
+                for (let step = 0; step < totalLen; step++) {
+                  pts += cardPointValue(start + step, isAceLowRun);
+                }
+                return { valid: true, type: "run", points: pts };
+              }
+            }
           }
         }
+
         return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
       }
 
       function detectRunsAndSets(cards) {
         const usedIds = new Set();
         const groups = [];
+        const jokersPool = cards.filter(function (c) { return isJokerCard(c) && !usedIds.has(c.id); });
 
         const byRank = {};
         cards.forEach(function (c) {
+          if (isJokerCard(c)) return;
           if (!byRank[c.rank]) byRank[c.rank] = [];
           byRank[c.rank].push(c);
         });
 
         Object.keys(byRank).forEach(function (rk) {
           const pool = byRank[rk].filter(function (c) { return !usedIds.has(c.id); });
-          if (pool.length >= 3) {
-            const setCards = pool.slice(0, Math.min(4, pool.length));
-            setCards.forEach(function (c) { usedIds.add(c.id); });
-            const evalRes = evaluateMeld(setCards);
-            groups.push({
-              type: "SET",
-              cards: setCards,
-              points: evalRes.valid ? evalRes.points : 0
-            });
+          const availJokers = jokersPool.filter(function (j) { return !usedIds.has(j.id); });
+          if (pool.length >= 2 && pool.length + availJokers.length >= 3) {
+            const takeNat = pool.slice(0, Math.min(4, pool.length));
+            const needJ = Math.max(0, Math.min(4 - takeNat.length, Math.max(3 - takeNat.length, availJokers.length)));
+            const combo = takeNat.concat(availJokers.slice(0, needJ));
+            const evalRes = evaluateMeld(combo);
+            if (evalRes.valid) {
+              combo.forEach(function (c) { usedIds.add(c.id); });
+              groups.push({
+                type: "SET",
+                cards: combo,
+                points: evalRes.points
+              });
+            }
           }
         });
 
         SUITS.forEach(function (suit) {
           const suitCards = cards
-            .filter(function (c) { return c.suit === suit && !usedIds.has(c.id); })
+            .filter(function (c) { return c.suit === suit && !isJokerCard(c) && !usedIds.has(c.id); })
             .sort(function (a, b) { return a.rank - b.rank; });
 
           let currentRun = [];
@@ -1551,29 +1695,34 @@
               currentRun.push(c);
             } else {
               const prev = currentRun[currentRun.length - 1];
-              if (c.rank === prev.rank + 1) {
+              const gap = c.rank - prev.rank - 1;
+              const availJokers = jokersPool.filter(function (j) { return !usedIds.has(j.id); });
+              if (gap === 0) {
+                currentRun.push(c);
+              } else if (gap > 0 && gap <= availJokers.length) {
+                for (let g = 0; g < gap; g++) {
+                  currentRun.push(availJokers[g]);
+                }
                 currentRun.push(c);
               } else {
-                if (currentRun.length >= 3) {
+                if (currentRun.length >= 3 && evaluateMeld(currentRun).valid) {
                   currentRun.forEach(function (x) { usedIds.add(x.id); });
-                  const evalRes = evaluateMeld(currentRun);
                   groups.push({
                     type: "RUN",
                     cards: currentRun.slice(),
-                    points: evalRes.valid ? evalRes.points : 0
+                    points: evaluateMeld(currentRun).points
                   });
                 }
                 currentRun = [c];
               }
             }
           }
-          if (currentRun.length >= 3) {
+          if (currentRun.length >= 3 && evaluateMeld(currentRun).valid) {
             currentRun.forEach(function (x) { usedIds.add(x.id); });
-            const evalRes = evaluateMeld(currentRun);
             groups.push({
               type: "RUN",
               cards: currentRun.slice(),
-              points: evalRes.valid ? evalRes.points : 0
+              points: evaluateMeld(currentRun).points
             });
           }
         });
@@ -1581,6 +1730,9 @@
         const leftovers = cards
           .filter(function (c) { return !usedIds.has(c.id); })
           .sort(function (a, b) {
+            const ja = isJokerCard(a) ? 1 : 0;
+            const jb = isJokerCard(b) ? 1 : 0;
+            if (ja !== jb) return ja - jb;
             if (a.rank !== b.rank) return a.rank - b.rank;
             return SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
           });
@@ -1640,6 +1792,10 @@
           return;
         }
         const chosen = getSelectedCards();
+        if (chosen.length === 1 && isJokerCard(chosen[0])) {
+          setText("selectedSummary", "1 ካርድ (🃏 JOKER)");
+          return;
+        }
         if (chosen.length === 1 && chosen[0].rank === 1) {
           setText("selectedSummary", "1 ካርድ (A = 1 ነጥብ)");
           return;
@@ -1734,6 +1890,9 @@
 
       window.openMeld41 = async function () {
         if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (mustDrawBeforeDiscard()) {
+          return alert("እጅዎ ላይ " + myHand.length + " ካርድ ስላለ ግዴታ መጀመሪያ ይሳቡ!");
+        }
         if (gameState && gameState.is_opening_phase && !has14StarterCards()) {
           return alert("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
         }
@@ -1782,6 +1941,9 @@
 
       window.discardCard = async function () {
         if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (mustDrawBeforeDiscard()) {
+          return alert("እጅዎ ላይ " + myHand.length + " ካርድ ስላለ መጣል አይችሉም — ግዴታ መጀመሪያ ይሳቡ!");
+        }
         if (mustOpen41BeforeDiscard()) {
           if (gameState && gameState.is_opening_phase && !has14StarterCards()) {
             return alert("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
@@ -1839,12 +2001,24 @@
       function renderPiles() {
         const drawArr = gameState && Array.isArray(gameState.draw_pile) ? gameState.draw_pile : [];
         const discArr = gameState && Array.isArray(gameState.discard_pile) ? gameState.discard_pile : [];
+        const cfg = getJokerConfig();
 
         setText("deckCount", String(drawArr.length));
+        setText("jokerDirectionBadge", cfg.direction);
+
+        const turnedEl = document.getElementById("turnedJokerCard");
+        if (turnedEl) {
+          const tSuit = cfg.turnedCard.suit || "spades";
+          const tRank = rankSym[cfg.turnedCard.rank] || cfg.turnedCard.rank;
+          const isRed = tSuit === "hearts" || tSuit === "diamonds";
+          turnedEl.className = "turned-card " + (isRed ? "red" : "");
+          turnedEl.innerHTML = "<span>" + tRank + (suitSym[tSuit] || "") + "</span><span>" + (suitSym[tSuit] || "") + "</span>";
+        }
+
         const maxP = currentRoom ? currentRoom.max_players : playerCount;
         setText(
           "deckInfo",
-          maxP + " ተጫዋቾች (" + (maxP === 2 ? 52 : 104) + " ካርድ) | የእኔ ካርድ: " + myHand.length
+          maxP + " ተጫዋቾች (" + (maxP === 2 ? 52 : 104) + " ካርድ) | ጆከር: " + cfg.colorLabel + " " + cfg.rankLabel + " (" + cfg.direction + ")"
         );
         setText(
           "openStatus",
@@ -1862,7 +2036,7 @@
         }
         const top = discArr[discArr.length - 1];
         const isRed = top.suit === "hearts" || top.suit === "diamonds";
-        slot.className = "card mini " + (isRed ? "red" : "");
+        slot.className = "card mini " + (isRed ? "red" : "") + (isJokerCard(top) ? " joker-card" : "");
         slot.textContent = cardLabel(top);
       }
 
@@ -1872,7 +2046,7 @@
         const melds = gameState && Array.isArray(gameState.table_melds) ? gameState.table_melds : [];
         box.innerHTML = "";
         if (!melds.length) {
-          box.innerHTML = '<div class="meld-chip"><span style="font-size:11px; color:var(--gold);">41+ Set / Run (KKK, 1234, 789, JQK)</span></div>';
+          box.innerHTML = '<div class="meld-chip"><span style="font-size:11px; color:var(--gold);">41+ Set / Run (KKK, 1234, 789, JQK + Joker)</span></div>';
           return;
         }
         melds.forEach(function (m) {
@@ -1881,7 +2055,7 @@
           (m.cards || []).forEach(function (c) {
             const isRed = c.suit === "hearts" || c.suit === "diamonds";
             const mini = document.createElement("div");
-            mini.className = "card mini " + (isRed ? "red" : "");
+            mini.className = "card mini " + (isRed ? "red" : "") + (isJokerCard(c) ? " joker-card" : "");
             mini.textContent = cardLabel(c);
             chip.appendChild(mini);
           });
@@ -1897,14 +2071,16 @@
         myHand.forEach(function (c, idx) {
           const isRed = c.suit === "hearts" || c.suit === "diamonds";
           const isSel = selectedIds.has(c.id);
+          const isJ = isJokerCard(c);
           const mid = (total - 1) / 2;
           const angle = (idx - mid) * 2.2;
           const arcY = Math.abs(idx - mid) * 1.4;
 
           const el = document.createElement("div");
-          el.className = "card hand-card " + (isRed ? "red" : "") + (isSel ? " selected" : "");
+          el.className = "card hand-card " + (isRed ? "red" : "") + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
           const label = cardLabel(c);
-          el.innerHTML = '<div class="card-top">' + label + '</div><div class="card-bottom">' + (suitSym[c.suit] || "") + "</div>";
+          const bottomSym = isJ ? "🃏" : (suitSym[c.suit] || "");
+          el.innerHTML = '<div class="card-top">' + label + '</div><div class="card-bottom">' + bottomSym + "</div>";
           el.style.transform = isSel
             ? "translateY(-11px) rotate(" + angle + "deg)"
             : "translateY(" + arcY + "px) rotate(" + angle + "deg)";
