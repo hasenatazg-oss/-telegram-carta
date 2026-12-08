@@ -11,12 +11,9 @@
             --card-bg: #16130d;
             --gold: #e5b84b;
             --gold-bright: #ffd966;
-            --gold-dark: #9c7419;
             --border-gold: rgba(229, 184, 75, 0.35);
             --text-light: #f8f5ec;
             --text-muted: #b8ad94;
-            --danger: #e63946;
-            --success: #2a9d8f;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body {
@@ -62,10 +59,7 @@
             justify-content: center;
             padding: 20px 16px;
         }
-        .crown-title {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+        .crown-title { text-align: center; margin-bottom: 20px; }
         .crown-title h1 {
             font-size: 28px;
             letter-spacing: 2px;
@@ -114,10 +108,7 @@
             cursor: pointer;
             font-size: 12px;
         }
-        .count-pill.active {
-            background: var(--gold);
-            color: #111;
-        }
+        .count-pill.active { background: var(--gold); color: #111; }
         .btn-gold {
             width: 100%;
             padding: 13px;
@@ -256,12 +247,11 @@
             font-size: 12px;
             cursor: pointer;
         }
-        .meld-chip:hover { border-color: var(--gold-bright); }
 
         /* Playing Cards */
         .card {
-            width: 50px;
-            height: 74px;
+            width: 48px;
+            height: 70px;
             background: #fffdf7;
             border-radius: 7px;
             display: flex;
@@ -269,7 +259,7 @@
             justify-content: space-between;
             padding: 4px 5px;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
             box-shadow: 0 3px 8px rgba(0,0,0,0.55);
             transition: transform 0.14s;
         }
@@ -278,6 +268,7 @@
         .card.back {
             background: repeating-linear-gradient(45deg, #2b210c, #2b210c 8px, #6e5114 8px, #6e5114 16px);
             border: 1.5px solid var(--gold);
+            color: transparent !important;
         }
         .card.selected {
             transform: translateY(-10px);
@@ -300,7 +291,7 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         /* Chat Box */
@@ -423,8 +414,9 @@
     <div class="opponents-grid" id="opponents-area"></div>
 
     <div class="center-piles">
+        <!-- የተዘጋ ክምር፦ ሁልጊዜ የተገለበጠ (back) ብቻ ይታያል፣ ቁጥሩ በፍጹም አይታይም -->
         <div class="pile-box" onclick="humanDrawDeck()">
-            <div class="card back"></div>
+            <div class="card back" id="draw-pile-card" aria-hidden="true"></div>
             <span id="label-draw-pile">Draw Pile</span>
         </div>
         <div class="pile-box" onclick="humanDrawDiscard()">
@@ -434,7 +426,7 @@
     </div>
 
     <div class="table-melds-box">
-        <div class="table-melds-title" id="label-table-melds">Table Melds (Click a meld to add 1 selected card after opening 41)</div>
+        <div class="table-melds-title" id="label-table-melds">Table Melds</div>
         <div class="melds-list" id="table-melds-list"></div>
     </div>
 
@@ -487,7 +479,7 @@
             drawPile: "የተዘጋ ክምር (ስብ)",
             discardPile: "የተጣለ ክምር (አንሳ)",
             tableMelds: "በጠረጴዛ ላይ የወረዱ ካርዶች (41 ከከፈቱ በኋላ 1 ካርድ ለመጨመር ይንኩ)",
-            myCards: "የእርስዎ ካርዶች",
+            myCards: (cnt) => `የእርስዎ ካርዶች (${cnt})`,
             locked: "ሁኔታ፦ አልከፈተም (<41)",
             opened: "ሁኔታ፦ 41 ከፍቷል ✅",
             openMeldBtn: "ክፈት / አውርድ (41+)",
@@ -498,7 +490,7 @@
             invalidCode: "እባክዎ የ6 ቁምፊ የክፍል ኮድ ያስገቡ።",
             firstTurnDiscard: (name) => `${name} (14 ካርድ ወስዷል) ሳይስብ 1 ካርድ ይጥል!`,
             turnDrawOrDiscard: (name) => `${name} ተራ ነው፦ 1 ካርድ ይሳቡ ወይም ያውርዱ/ይጣሉ።`,
-            mustDrawFirst: "መጀመሪያ 1 ካርድ ይሳቡ ወይም ያውርዱ!",
+            mustDrawFirst: "መጀመሪያ 1 ካርድ ይሳቡ!",
             need41ForDiscardPile: "የተጣለውን ካርድ ለመውሰድ በእጅዎ 41 ወይም ከዚያ በላይ ነጥብ የሚያሟላ ቡድን ያስፈልጋል!",
             invalidGroup: "የተመረጡት ካርዶች ትክክለኛ ቡድን (3+ ተመሳሳይ ቁጥር ወይም ተከታታይ አንድ ምልክት) አይደሉም!",
             firstOpenNeeds41: (pts) => `የመጀመሪያ መክፈቻ ቢያንስ 41 ነጥብ ይፈልጋል! የእርስዎ ድምር፦ ${pts} ነጥብ።`,
@@ -518,7 +510,7 @@
             drawPile: "Draw Pile",
             discardPile: "Discard Pile",
             tableMelds: "Table Melds (Tap a meld to add 1 selected card after opening 41)",
-            myCards: "My Cards",
+            myCards: (cnt) => `My Cards (${cnt})`,
             locked: "Status: Locked (<41)",
             opened: "Status: Opened 41 ✅",
             openMeldBtn: "Open / Meld (41+)",
@@ -562,488 +554,5 @@
         document.getElementById("label-draw-pile").innerText = t("drawPile");
         document.getElementById("label-discard-pile").innerText = t("discardPile");
         document.getElementById("label-table-melds").innerText = t("tableMelds");
-        document.getElementById("my-hand-title").innerText = t("myCards");
-        document.getElementById("btn-open-meld").innerText = t("openMeldBtn");
-        document.getElementById("btn-discard").innerText = t("discardBtn");
-        document.getElementById("chat-input").placeholder = t("chatPlaceholder");
-        document.getElementById("btn-send-chat").innerText = t("sendBtn");
-    }
-
-    function setPlayerCount(n) {
-        selectedPlayerCount = n;
-        document.querySelectorAll(".count-pill").forEach((el, idx) => {
-            el.classList.toggle("active", idx + 2 === n);
-        });
-    }
-
-    function createPrivateRoom() {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        let code = "";
-        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-        document.getElementById("room-code-input").value = code;
-        document.getElementById("room-status-badge").innerText = t("roomCreated", code);
-        setTimeout(() => startMatch(selectedPlayerCount, code), 700);
-    }
-
-    function joinPrivateRoom() {
-        const code = document.getElementById("room-code-input").value.trim().toUpperCase();
-        if (code.length < 4) {
-            document.getElementById("room-status-badge").innerText = t("invalidCode");
-            return;
-        }
-        startMatch(selectedPlayerCount, code);
-    }
-
-    function startQuickMatch() {
-        startMatch(selectedPlayerCount, "QUICK");
-    }
-
-    function logoutPlayer() {
-        playerName = playerName === "Abel" ? "Guest" : "Abel";
-        applyTexts();
-    }
-
-    function returnToLobby() {
-        gameState.active = false;
-        clearTimeout(botTimer);
-        document.getElementById("game-screen").style.display = "none";
-        document.getElementById("action-bar").style.display = "none";
-        document.getElementById("back-lobby-btn").style.display = "none";
-        document.getElementById("lobby-screen").style.display = "flex";
-    }
-
-    /* CARD RULES & POINTS */
-    const SUITS = ["♠", "♥", "♦", "♣"];
-    const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-
-    function cardPoints(card) {
-        if (card.rankStr === "A") return 11;
-        if (["J", "Q", "K"].includes(card.rankStr)) return 10;
-        return card.numVal;
-    }
-
-    function buildDeck(numPlayers) {
-        const decksCount = numPlayers >= 4 ? 2 : 1;
-        let d = [];
-        for (let k = 0; k < decksCount; k++) {
-            for (let s of SUITS) {
-                for (let i = 0; i < RANKS.length; i++) {
-                    d.push({
-                        id: `${k}-${s}-${RANKS[i]}-${Math.random().toString(36).slice(2, 6)}`,
-                        suit: s,
-                        rankStr: RANKS[i],
-                        numVal: i + 1,
-                        color: (s === "♥" || s === "♦") ? "red" : "black",
-                        pts: (RANKS[i] === "A") ? 11 : (["J", "Q", "K"].includes(RANKS[i]) ? 10 : (i + 1))
-                    });
-                }
-            }
-        }
-        return d.sort(() => Math.random() - 0.5);
-    }
-
-    function validateMeld(cards) {
-        if (!Array.isArray(cards) || cards.length < 3) return { valid: false };
-        // Check Set (3 or 4 same rank)
-        const sameRank = cards.every(c => c.rankStr === cards[0].rankStr);
-        if (sameRank && cards.length <= 4) {
-            const pts = cards.reduce((acc, c) => acc + c.pts, 0);
-            return { valid: true, type: "set", pts, cards: [...cards] };
-        }
-        // Check Run (3+ consecutive same suit, Ace low = 1)
-        const sameSuit = cards.every(c => c.suit === cards[0].suit);
-        if (sameSuit) {
-            const sorted = [...cards].sort((a, b) => a.numVal - b.numVal);
-            for (let i = 1; i < sorted.length; i++) {
-                if (sorted[i].numVal !== sorted[i - 1].numVal + 1) return { valid: false };
-            }
-            const pts = sorted.reduce((acc, c) => acc + c.pts, 0);
-            return { valid: true, type: "run", pts, cards: sorted };
-        }
-        return { valid: false };
-    }
-
-    function canAddCardToMeld(meld, card) {
-        const combined = [...meld.cards, card];
-        return validateMeld(combined);
-    }
-
-    function canForm41FromHand(hand) {
-        // Check if any combination of 3+ cards in hand is a valid meld with >= 41 pts
-        const n = hand.length;
-        let maxPts = 0;
-        function dfs(idx, chosen) {
-            if (chosen.length >= 3) {
-                const res = validateMeld(chosen);
-                if (res.valid && res.pts > maxPts) maxPts = res.pts;
-            }
-            if (idx === n || chosen.length >= 7) return;
-            dfs(idx + 1, [...chosen, hand[idx]]);
-            dfs(idx + 1, chosen);
-        }
-        dfs(0, []);
-        return maxPts >= 41;
-    }
-
-    /* GAME STATE */
-    let gameState = {
-        active: false,
-        room: "QUICK",
-        deck: [],
-        discardPile: [],
-        players: [],
-        turnIndex: 0,
-        isOpeningTurnOfFirstPlayer: true,
-        hasDrawnThisTurn: false,
-        tableMelds: [],
-        selectedCardIds: [],
-        winnerName: null
-    };
-    let botTimer = null;
-
-    function startMatch(count, roomCode) {
-        clearTimeout(botTimer);
-        currentRoomCode = roomCode;
-        const deck = buildDeck(count);
-        const players = [];
-        const botNames = ["Dawit", "Sara", "Kaleb", "Hana"];
-
-        for (let i = 0; i < count; i++) {
-            const isHuman = i === 0;
-            // First player gets 14 cards, others get 13 cards
-            const handCount = i === 0 ? 14 : 13;
-            players.push({
-                id: i,
-                name: isHuman ? playerName : botNames[i - 1],
-                isHuman,
-                hand: deck.splice(0, handCount),
-                opened41: false
-            });
-        }
-
-        const firstDiscard = deck.pop();
-        gameState = {
-            active: true,
-            room: roomCode,
-            deck,
-            discardPile: [firstDiscard],
-            players,
-            turnIndex: 0,
-            isOpeningTurnOfFirstPlayer: true,
-            hasDrawnThisTurn: true, // First player with 14 cards must discard 1 without drawing
-            tableMelds: [],
-            selectedCardIds: [],
-            winnerName: null
-        };
-
-        document.getElementById("lobby-screen").style.display = "none";
-        document.getElementById("game-screen").style.display = "flex";
-        document.getElementById("action-bar").style.display = "flex";
-        document.getElementById("back-lobby-btn").style.display = "inline-block";
-
-        document.getElementById("chat-messages").innerHTML = "";
-        addChatMessage("System", `Room ${roomCode} (${count} Players) started!`);
-
-        setStatus(t("firstTurnDiscard", players[0].name));
-        renderGame();
-    }
-
-    function setStatus(msg) {
-        document.getElementById("game-status").innerText = msg;
-    }
-
-    function addChatMessage(sender, text) {
-        const box = document.getElementById("chat-messages");
-        const div = document.createElement("div");
-        div.innerHTML = `<strong style="color:var(--gold)">${sender}:</strong> ${text}`;
-        box.appendChild(div);
-        box.scrollTop = box.scrollHeight;
-    }
-
-    function sendChat() {
-        const input = document.getElementById("chat-input");
-        const msg = input.value.trim();
-        if (!msg) return;
-        addChatMessage(playerName, msg);
-        input.value = "";
-    }
-
-    function drawFromDeckForPlayer(pIdx) {
-        if (gameState.deck.length === 0) {
-            if (gameState.discardPile.length > 1) {
-                const top = gameState.discardPile.pop();
-                gameState.deck = gameState.discardPile.sort(() => Math.random() - 0.5);
-                gameState.discardPile = [top];
-            } else {
-                gameState.deck = buildDeck(gameState.players.length);
-            }
-        }
-        gameState.players[pIdx].hand.push(gameState.deck.pop());
-        gameState.hasDrawnThisTurn = true;
-    }
-
-    function humanDrawDeck() {
-        if (!gameState.active || gameState.winnerName || gameState.turnIndex !== 0) return;
-        if (gameState.hasDrawnThisTurn) return;
-        drawFromDeckForPlayer(0);
-        setStatus(t("turnDrawOrDiscard", playerName));
-        renderGame();
-    }
-
-    function humanDrawDiscard() {
-        if (!gameState.active || gameState.winnerName || gameState.turnIndex !== 0) return;
-        if (gameState.hasDrawnThisTurn || gameState.discardPile.length === 0) return;
-        const me = gameState.players[0];
-        if (!canForm41FromHand(me.hand)) {
-            setStatus(t("need41ForDiscardPile"));
-            return;
-        }
-        me.hand.push(gameState.discardPile.pop());
-        gameState.hasDrawnThisTurn = true;
-        setStatus(t("turnDrawOrDiscard", playerName));
-        renderGame();
-    }
-
-    function toggleSelectCard(cardId) {
-        if (!gameState.active || gameState.winnerName) return;
-        const idx = gameState.selectedCardIds.indexOf(cardId);
-        if (idx > -1) gameState.selectedCardIds.splice(idx, 1);
-        else gameState.selectedCardIds.push(cardId);
-        renderGame();
-    }
-
-    function sortMyHand() {
-        const me = gameState.players[0];
-        me.hand.sort((a, b) => a.suit.localeCompare(b.suit) || a.numVal - b.numVal);
-        renderGame();
-    }
-
-    function humanOpenOrMeld() {
-        if (!gameState.active || gameState.winnerName || gameState.turnIndex !== 0) return;
-        const me = gameState.players[0];
-        const chosen = me.hand.filter(c => gameState.selectedCardIds.includes(c.id));
-        const check = validateMeld(chosen);
-        if (!check.valid) {
-            setStatus(t("invalidGroup"));
-            return;
-        }
-        if (!me.opened41 && check.pts < 41) {
-            setStatus(t("firstOpenNeeds41", check.pts));
-            return;
-        }
-
-        me.opened41 = true;
-        gameState.tableMelds.push({
-            id: `meld-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            ownerName: me.name,
-            ...check
-        });
-        me.hand = me.hand.filter(c => !gameState.selectedCardIds.includes(c.id));
-        gameState.selectedCardIds = [];
-
-        if (me.hand.length === 0) {
-            finishGameWithWinner(me.name);
-            return;
-        }
-        renderGame();
-    }
-
-    function humanLayoffToMeld(meldIdx) {
-        if (!gameState.active || gameState.winnerName || gameState.turnIndex !== 0) return;
-        const me = gameState.players[0];
-        if (!me.opened41) {
-            setStatus(t("mustOpen41ToLayoff"));
-            return;
-        }
-        if (gameState.selectedCardIds.length !== 1) {
-            setStatus(t("invalidLayoff"));
-            return;
-        }
-        const card = me.hand.find(c => c.id === gameState.selectedCardIds[0]);
-        const targetMeld = gameState.tableMelds[meldIdx];
-        const updated = canAddCardToMeld(targetMeld, card);
-        if (!updated.valid) {
-            setStatus(t("invalidLayoff"));
-            return;
-        }
-
-        gameState.tableMelds[meldIdx] = {
-            ...targetMeld,
-            cards: updated.cards,
-            pts: updated.pts
-        };
-        me.hand = me.hand.filter(c => c.id !== card.id);
-        gameState.selectedCardIds = [];
-
-        if (me.hand.length === 0) {
-            finishGameWithWinner(me.name);
-            return;
-        }
-        renderGame();
-    }
-
-    function humanDiscard() {
-        if (!gameState.active || gameState.winnerName || gameState.turnIndex !== 0) return;
-        if (!gameState.hasDrawnThisTurn) {
-            setStatus(t("mustDrawFirst"));
-            return;
-        }
-        if (gameState.selectedCardIds.length !== 1) return;
-
-        const me = gameState.players[0];
-        const cardIdx = me.hand.findIndex(c => c.id === gameState.selectedCardIds[0]);
-        if (cardIdx === -1) return;
-
-        const [discarded] = me.hand.splice(cardIdx, 1);
-        gameState.discardPile.push(discarded);
-        gameState.selectedCardIds = [];
-        gameState.isOpeningTurnOfFirstPlayer = false;
-
-        // Winning rule: organize all cards and discard the final card -> immediate WINNER
-        if (me.hand.length === 0) {
-            finishGameWithWinner(me.name);
-            return;
-        }
-
-        advanceTurn();
-    }
-
-    function advanceTurn() {
-        gameState.turnIndex = (gameState.turnIndex + 1) % gameState.players.length;
-        gameState.hasDrawnThisTurn = false;
-        const nextPlayer = gameState.players[gameState.turnIndex];
-
-        if (nextPlayer.isHuman) {
-            setStatus(t("turnDrawOrDiscard", nextPlayer.name));
-            renderGame();
-        } else {
-            setStatus(t("turnDrawOrDiscard", nextPlayer.name));
-            renderGame();
-            botTimer = setTimeout(() => runBotTurn(gameState.turnIndex), 900);
-        }
-    }
-
-    function runBotTurn(botIdx) {
-        if (!gameState.active || gameState.winnerName) return;
-        const bot = gameState.players[botIdx];
-
-        drawFromDeckForPlayer(botIdx);
-
-        // Simple bot meld check if >= 41 pts when not opened
-        if (!bot.opened41 && canForm41FromHand(bot.hand)) {
-            // Find a valid 41+ meld
-            const n = bot.hand.length;
-            let foundMeld = null;
-            function search(i, arr) {
-                if (foundMeld) return;
-                if (arr.length >= 3) {
-                    const v = validateMeld(arr);
-                    if (v.valid && v.pts >= 41) { foundMeld = v; return; }
-                }
-                if (i === n || arr.length >= 6) return;
-                search(i + 1, [...arr, bot.hand[i]]);
-                search(i + 1, arr);
-            }
-            search(0, []);
-            if (foundMeld) {
-                bot.opened41 = true;
-                const usedIds = new Set(foundMeld.cards.map(c => c.id));
-                bot.hand = bot.hand.filter(c => !usedIds.has(c.id));
-                gameState.tableMelds.push({
-                    id: `meld-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-                    ownerName: bot.name,
-                    ...foundMeld
-                });
-                addChatMessage(bot.name, lang === "am" ? "41 ነጥብ ከፈትኩ!" : "Opened 41!");
-            }
-        }
-
-        if (bot.hand.length === 0) {
-            finishGameWithWinner(bot.name);
-            return;
-        }
-
-        const dropIdx = Math.floor(Math.random() * bot.hand.length);
-        const [dropped] = bot.hand.splice(dropIdx, 1);
-        gameState.discardPile.push(dropped);
-
-        if (bot.hand.length === 0) {
-            finishGameWithWinner(bot.name);
-            return;
-        }
-
-        advanceTurn();
-    }
-
-    function finishGameWithWinner(winnerName) {
-        gameState.winnerName = winnerName;
-        setStatus(t("winMsg", winnerName));
-        addChatMessage("🏆 WINNER", `${winnerName} wins!`);
-        renderGame();
-    }
-
-    function renderGame() {
-        document.getElementById("room-info-text").innerText = `Room: ${gameState.room}`;
-        document.getElementById("deck-info-text").innerText = `Deck: ${gameState.deck.length}`;
-
-        // Opponents
-        const oppArea = document.getElementById("opponents-area");
-        oppArea.innerHTML = "";
-        gameState.players.forEach((p, idx) => {
-            if (p.isHuman) return;
-            const isTurn = idx === gameState.turnIndex && !gameState.winnerName;
-            oppArea.innerHTML += `
-                <div class="opp-card ${isTurn ? "active-turn" : ""}">
-                    <div class="opp-header">
-                        <span>${p.name}</span>
-                        <span>${p.hand.length} 🃏</span>
-                    </div>
-                    <span class="${p.opened41 ? "badge-41" : "badge-locked"}">
-                        ${p.opened41 ? (lang === "am" ? "41 ከፍቷል" : "Opened 41") : (lang === "am" ? "አልከፈተም" : "Locked")}
-                    </span>
-                </div>`;
-        });
-
-        // Top discard card
-        const topDiscard = gameState.discardPile[gameState.discardPile.length - 1];
-        const discardEl = document.getElementById("discard-top-card");
-        if (topDiscard) {
-            discardEl.className = `card ${topDiscard.color}`;
-            discardEl.innerHTML = `<span>${topDiscard.rankStr}</span><span style="text-align:center;font-size:18px">${topDiscard.suit}</span><span style="align-self:flex-end">${topDiscard.rankStr}</span>`;
-        } else {
-            discardEl.className = "card";
-            discardEl.innerHTML = "";
-        }
-
-        // Table Melds
-        const meldsEl = document.getElementById("table-melds-list");
-        meldsEl.innerHTML = gameState.tableMelds.map((m, mIdx) => `
-            <div class="meld-chip" onclick="humanLayoffToMeld(${mIdx})">
-                <strong>${m.ownerName}:</strong> ${m.cards.map(c => c.rankStr + c.suit).join(" ")} (${m.pts}pt)
-            </div>
-        `).join("");
-
-        // My hand
-        const me = gameState.players[0];
-        document.getElementById("my-open-status").innerText = me.opened41 ? t("opened") : t("locked");
-        const handEl = document.getElementById("my-hand-cards");
-        handEl.innerHTML = "";
-        me.hand.forEach(card => {
-            const sel = gameState.selectedCardIds.includes(card.id) ? "selected" : "";
-            handEl.innerHTML += `
-                <div class="card ${card.color} ${sel}" onclick="toggleSelectCard('${card.id}')">
-                    <span>${card.rankStr}</span>
-                    <span style="text-align:center;font-size:18px">${card.suit}</span>
-                    <span style="align-self:flex-end">${card.rankStr}</span>
-                </div>`;
-        });
-
-        const isMyTurn = gameState.active && !gameState.winnerName && gameState.turnIndex === 0;
-        document.getElementById("btn-open-meld").disabled = !(isMyTurn && gameState.selectedCardIds.length >= 3);
-        document.getElementById("btn-discard").disabled = !(isMyTurn && gameState.hasDrawnThisTurn && gameState.selectedCardIds.length === 1);
-    }
-
-    applyTexts();
-</script>
-</body>
-</html>
+        document.getElementById("my-open-status").innerText = t("locked");
+        document.getElementById("btn-open
