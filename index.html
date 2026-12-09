@@ -722,15 +722,15 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 112px;
+      min-height: 104px;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 24px 8px 12px;
+      padding: 14px 10px;
       overflow: visible;
     }
 
-    /* Reference Image #2 Card Styling & Proportions */
+    /* Equal 4-Corner Proportions & Balanced Fan */
     .card {
       position: relative;
       border-radius: 6px;
@@ -765,6 +765,7 @@
       flex-shrink: 1;
       min-width: 0;
       cursor: pointer;
+      transform-origin: center center;
     }
 
     .hand-card:first-child {
@@ -773,8 +774,8 @@
 
     .hand-card.selected {
       border: 1.5px solid var(--gold-star);
-      box-shadow: 0 10px 18px rgba(253, 224, 71, 0.72);
-      z-index: 10;
+      box-shadow: 0 8px 18px rgba(253, 224, 71, 0.72);
+      z-index: 30 !important;
     }
 
     .card.discard-top-card {
@@ -801,12 +802,12 @@
     }
 
     .corner-tl {
-      top: 2px;
+      top: 2.5px;
       left: 2.5px;
     }
 
     .corner-br {
-      bottom: 2px;
+      bottom: 2.5px;
       right: 2.5px;
       transform: rotate(180deg);
     }
@@ -907,8 +908,8 @@
 
     .joker-badge-star {
       position: absolute;
-      top: 2px;
-      right: 2px;
+      top: 2.5px;
+      right: 2.5px;
       color: var(--gold-star);
       font-size: 9px;
       line-height: 1;
@@ -3351,17 +3352,17 @@
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angle = norm * 16;
-          const dropY = Math.pow(norm, 2) * 14;
+          const angle = norm * 9;
+          const dropY = Math.pow(norm, 2) * 5;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
           el.innerHTML = buildCardInnerHTML(c);
 
-          const baseY = dropY - 12;
-          el.style.zIndex = String(isSel ? 20 + idx : idx + 1);
+          const baseY = dropY - 4;
+          el.style.zIndex = String(isSel ? 30 + idx : idx + 1);
           el.style.transform = isSel
-            ? "translateY(" + (baseY - 14).toFixed(1) + "px) scale(1.05) rotate(" + angle.toFixed(1) + "deg)"
+            ? "translateY(" + (baseY - 12).toFixed(1) + "px) scale(1.04) rotate(" + angle.toFixed(1) + "deg)"
             : "translateY(" + baseY.toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg)";
           el.onclick = function () {
             if (isEliminated) return;
