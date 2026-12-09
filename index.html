@@ -17,8 +17,8 @@
       --gold-soft: rgba(212, 175, 55, 0.28);
       --text-main: #f8fafc;
       --text-muted: #bbf7d0;
-      --suit-red: #dc2626;
-      --suit-black: #111827;
+      --suit-red: #d91c24;
+      --suit-black: #0b111e;
       --green: #22c55e;
       --danger: #ef4444;
     }
@@ -60,8 +60,8 @@
         padding: 14px 22px;
       }
       .hand-card {
-        width: 58px !important;
-        height: 86px !important;
+        width: 60px !important;
+        height: 88px !important;
       }
     }
 
@@ -458,7 +458,6 @@
       color: #fca5a5;
     }
 
-    /* Suit-patterned green felt board matching reference images */
     .board {
       flex: 1;
       min-height: 270px;
@@ -650,7 +649,6 @@
       letter-spacing: 0.4px;
     }
 
-    /* Melds area directly on table felt without bulky box */
     .melds-area {
       display: flex;
       flex-wrap: wrap;
@@ -724,23 +722,24 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 108px;
+      min-height: 114px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 22px 8px 10px;
+      padding: 24px 8px 12px;
       overflow: visible;
     }
 
+    /* High-clarity crisp playing card design */
     .card {
       position: relative;
-      border-radius: 6px;
-      background: #ffffff;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdf9 100%);
       color: var(--suit-black);
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42);
+      border: 1.3px solid #94a3b8;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
       overflow: hidden;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
       font-weight: 900;
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
     }
@@ -760,9 +759,9 @@
     }
 
     .hand-card {
-      width: 52px;
-      height: 78px;
-      margin-left: -13px;
+      width: 55px;
+      height: 82px;
+      margin-left: -12px;
       flex-shrink: 1;
       min-width: 0;
       cursor: pointer;
@@ -773,14 +772,14 @@
     }
 
     .hand-card.selected {
-      border: 1.5px solid var(--gold-star);
-      box-shadow: 0 10px 18px rgba(253, 224, 71, 0.72);
+      border: 2px solid var(--gold-star);
+      box-shadow: 0 10px 18px rgba(253, 224, 71, 0.75);
       z-index: 10;
     }
 
     .card.discard-top-card {
-      width: 52px;
-      height: 76px;
+      width: 54px;
+      height: 78px;
       border: 1.5px solid #e2e8f0;
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
     }
@@ -796,57 +795,69 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      line-height: 0.92;
-      z-index: 2;
+      line-height: 0.96;
+      z-index: 4;
       pointer-events: none;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 3px;
+      padding: 1px 2px;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.95);
     }
 
     .corner-tl {
       top: 2px;
-      left: 2.5px;
+      left: 2px;
     }
 
     .corner-br {
       bottom: 2px;
-      right: 2.5px;
+      right: 2px;
       transform: rotate(180deg);
     }
 
     .c-rank {
-      font-size: 10px;
+      font-size: 11.5px;
       font-weight: 900;
-      letter-spacing: -0.6px;
+      letter-spacing: -0.3px;
+      text-shadow: 0 0 1px currentColor;
     }
 
     .c-suit {
-      font-size: 9px;
+      font-size: 9.5px;
       line-height: 0.95;
+      margin-top: 0.5px;
+    }
+
+    .hand-card .c-rank {
+      font-size: 12px;
     }
 
     .card.mini .corner-tl {
       top: 1.5px;
       left: 1.5px;
+      padding: 0.5px 1.5px;
     }
 
     .card.mini .corner-br {
       bottom: 1.5px;
       right: 1.5px;
+      padding: 0.5px 1.5px;
     }
 
     .card.mini .c-rank {
-      font-size: 7.5px;
+      font-size: 8.5px;
     }
 
     .card.mini .c-suit {
-      font-size: 6.5px;
+      font-size: 7px;
     }
 
     .pip-field {
       position: absolute;
-      top: 7px;
-      bottom: 7px;
-      left: 11px;
-      right: 11px;
+      top: 8px;
+      bottom: 8px;
+      left: 12px;
+      right: 12px;
       pointer-events: none;
     }
 
@@ -866,7 +877,7 @@
     }
 
     .pip-dot.ace-pip {
-      font-size: 20px;
+      font-size: 21px;
     }
 
     .pip-dot.flip {
@@ -883,12 +894,13 @@
 
     .court-frame {
       position: absolute;
-      top: 6px;
-      bottom: 6px;
-      left: 11px;
-      right: 11px;
-      border: 1px solid #94a3b8;
-      background: #f8fafc;
+      top: 7px;
+      bottom: 7px;
+      left: 13px;
+      right: 13px;
+      border: 1.2px solid #cbd5e1;
+      border-radius: 3px;
+      background: #fffdf8;
       overflow: hidden;
       pointer-events: none;
     }
@@ -896,8 +908,8 @@
     .card.mini .court-frame {
       top: 4px;
       bottom: 4px;
-      left: 8px;
-      right: 8px;
+      left: 9px;
+      right: 9px;
     }
 
     .court-frame svg {
@@ -911,10 +923,10 @@
       top: 2px;
       right: 2px;
       color: var(--gold-star);
-      font-size: 9px;
+      font-size: 10px;
       line-height: 1;
-      z-index: 3;
-      text-shadow: 0 0 3px rgba(161, 98, 7, 0.75);
+      z-index: 4;
+      text-shadow: 0 0 4px rgba(161, 98, 7, 0.8);
       pointer-events: none;
     }
 
@@ -929,7 +941,7 @@
 
     .gold-star-center {
       color: var(--gold-star);
-      font-size: 22px;
+      font-size: 23px;
       line-height: 1;
       text-shadow: 0 1px 4px rgba(161, 98, 7, 0.65);
     }
@@ -938,7 +950,6 @@
       font-size: 15px;
     }
 
-    /* End-of-game & Rematch Overlay matching reference screen */
     .end-overlay {
       position: fixed;
       inset: 0;
@@ -1219,7 +1230,7 @@
       </div>
     </div>
 
-    <!-- End of Game & Rematch Screen matching reference image -->
+    <!-- End of Game & Rematch Screen -->
     <div id="endOverlay" class="end-overlay">
       <div class="end-title" id="endTitleText">You Lost</div>
       <div class="end-subtitle" id="endSubtitleText">Winner's melds</div>
@@ -1836,7 +1847,6 @@
           requesterName: myDisplayName
         });
 
-        // In 2-player local/demo mode, show incoming prompt simulation only if no remote opponent channel is connected
         if (!onlineReady && roomPlayers.length <= 2) {
           renderEndGameOverlay();
           return;
@@ -3163,9 +3173,9 @@
 
       function buildClassicCourtSVG(rank, suit) {
         const red = isRedSuit(suit);
-        const primary = red ? "#b91c1c" : "#1e293b";
-        const tunic = red ? "#991b1b" : "#1e3a8a";
-        const sash = "#d97706";
+        const primary = red ? "#d91c24" : "#0f172a";
+        const tunic = red ? "#b91c1c" : "#1d4ed8";
+        const sash = "#eab308";
         const gold = "#facc15";
         const skin = "#fde68a";
         const sSym = cardSuitText({ suit: suit });
@@ -3196,10 +3206,10 @@
             hairOrBeard +
             crownShape +
             '<rect x="29" y="13" width="18" height="15" rx="4" fill="' + skin + '" stroke="#78350f" stroke-width="0.9"/>' +
-            '<circle cx="34" cy="19" r="1.2" fill="#111827"/>' +
-            '<circle cx="42" cy="19" r="1.2" fill="#111827"/>' +
+            '<circle cx="34" cy="19" r="1.2" fill="#0f172a"/>' +
+            '<circle cx="42" cy="19" r="1.2" fill="#0f172a"/>' +
             '<path d="M35,24 Q38,26 41,24" stroke="#78350f" stroke-width="1" fill="none"/>' +
-            '<path d="M16,58 L20,30 L56,30 L60,58 Z" fill="' + tunic + '" stroke="#111827" stroke-width="1"/>' +
+            '<path d="M16,58 L20,30 L56,30 L60,58 Z" fill="' + tunic + '" stroke="#0f172a" stroke-width="1"/>' +
             '<path d="M22,30 L54,56 L47,58 L19,35 Z" fill="' + sash + '"/>' +
             '<path d="M54,30 L22,56 L29,58 L57,35 Z" fill="' + gold + '" opacity="0.85"/>' +
             '<rect x="17" y="53" width="42" height="5" fill="' + gold + '" stroke="#78350f" stroke-width="0.8"/>' +
@@ -3209,7 +3219,7 @@
 
         return (
           '<svg viewBox="0 0 76 116" preserveAspectRatio="none">' +
-            '<rect x="0" y="0" width="76" height="116" fill="#fffdf7"/>' +
+            '<rect x="0" y="0" width="76" height="116" fill="#fffdf8"/>' +
             halfFigure +
             '<g transform="translate(76,116) rotate(180)">' + halfFigure + '</g>' +
             '<line x1="0" y1="58" x2="76" y2="58" stroke="#94a3b8" stroke-width="1.2"/>' +
