@@ -462,17 +462,17 @@
 
     .opp-arc-row {
       width: 100%;
-      min-height: 54px;
+      min-height: 58px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding-top: 2px;
-      overflow: hidden;
+      padding-top: 3px;
+      overflow: visible;
     }
 
     .opp-back-card {
-      width: 30px;
-      height: 46px;
+      width: 31px;
+      height: 47px;
       border-radius: 6px;
       border: 1.5px solid #ffffff;
       background:
@@ -484,10 +484,11 @@
           transparent 6px
         ),
         linear-gradient(155deg, #dc2626 0%, #991b1b 100%);
-      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.45);
-      margin-left: -10px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
+      margin-left: -11px;
       flex-shrink: 1;
       min-width: 0;
+      transition: transform 0.14s ease;
     }
 
     .opp-back-card:first-child {
@@ -669,8 +670,9 @@
     .dock {
       background: rgba(11, 41, 23, 0.96);
       border: 1px solid var(--gold-soft);
-      border-radius: 14px;
-      padding: 8px 10px;
+      border-radius: 16px;
+      padding: 10px 10px 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
     .dock-top {
@@ -690,13 +692,12 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 86px;
+      min-height: 96px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-top: 14px;
-      padding-bottom: 2px;
-      overflow: hidden;
+      padding: 18px 8px 6px;
+      overflow: visible;
     }
 
     .card {
@@ -711,7 +712,7 @@
       justify-content: space-between;
       padding: 4px 5px;
       font-weight: 900;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
     }
 
     .card.red {
@@ -729,8 +730,8 @@
     }
 
     .hand-card {
-      width: 48px;
-      height: 72px;
+      width: 49px;
+      height: 74px;
       margin-left: -13px;
       flex-shrink: 1;
       min-width: 0;
@@ -742,10 +743,9 @@
     }
 
     .hand-card.selected {
-      transform: translateY(-12px) scale(1.05);
       border-color: var(--gold-star);
-      box-shadow: 0 8px 16px rgba(253, 224, 71, 0.7);
-      z-index: 5;
+      box-shadow: 0 10px 18px rgba(253, 224, 71, 0.72);
+      z-index: 10;
     }
 
     .card.discard-top-card {
@@ -1300,8 +1300,6 @@
         return Boolean(gameState && gameState.is_opening_phase && isMyTurn() && myHand.length === 14);
       }
 
-      // 14 ካርድ ያለው ተጫዋች ሳይስብ በቀጥታ መጣል/መክፈት ይችላል።
-      // 13 ወይም ከዚያ በታች ካርድ ሲኖረው ብቻ መጀመሪያ መሳብ (ወይም ማንሳት) አለበት።
       function mustDrawBeforeDiscard() {
         if (!isMyTurn()) return true;
         if (myHand.length >= 14) return false;
@@ -2560,11 +2558,13 @@
         const maxVisual = Math.min(countToShow, 15);
         for (let i = 0; i < maxVisual; i++) {
           const mid = (maxVisual - 1) / 2;
-          const angle = (i - mid) * 2.5;
-          const dropY = Math.abs(i - mid) * 1.4;
+          const norm = mid > 0 ? (i - mid) / mid : 0;
+          const angle = norm * 16;
+          const dropY = Math.pow(norm, 2) * 8;
           const cardEl = document.createElement("div");
           cardEl.className = "opp-back-card";
-          cardEl.style.transform = "translateY(" + dropY + "px) rotate(" + angle + "deg)";
+          cardEl.style.zIndex = String(i + 1);
+          cardEl.style.transform = "translateY(" + dropY.toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg)";
           arcRow.appendChild(cardEl);
         }
       }
@@ -2694,16 +2694,19 @@
           const isSel = selectedIds.has(c.id);
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
-          const angle = (idx - mid) * 2.2;
-          const arcY = Math.abs(idx - mid) * 1.4;
+          const norm = mid > 0 ? (idx - mid) / mid : 0;
+          const angle = norm * 14;
+          const arcY = Math.pow(norm, 2) * 9;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
           el.innerHTML = buildCardInnerHTML(c);
 
+          const baseY = arcY - 6;
+          el.style.zIndex = String(isSel ? 20 + idx : idx + 1);
           el.style.transform = isSel
-            ? "translateY(-12px) rotate(" + angle + "deg)"
-            : "translateY(" + arcY + "px) rotate(" + angle + "deg)";
+            ? "translateY(" + (baseY - 13).toFixed(1) + "px) scale(1.05) rotate(" + angle.toFixed(1) + "deg)"
+            : "translateY(" + baseY.toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg)";
           el.onclick = function () {
             if (isEliminated) return;
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
