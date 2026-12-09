@@ -1332,6 +1332,17 @@
         );
       }
 
+      function broadcastTableUpdate(payloadObj) {
+        if (!roomChannel || !sb || !onlineReady) return;
+        try {
+          roomChannel.send({
+            type: "broadcast",
+            event: "table_move",
+            payload: Object.assign({ from: myPlayerKey, at: Date.now() }, payloadObj || {})
+          });
+        } catch (e) {}
+      }
+
       setInterval(async function () {
         if (privateCodeData) {
           renderPrivateInviteBox();
@@ -1355,11 +1366,10 @@
           }
         }
 
-        // Fast background sync when in a room/table so opponent discards & moves appear promptly
         if (sb && onlineReady && currentRoom && (currentScreen === "tableScreen" || currentScreen === "waitScreen")) {
           await silentBackgroundSync();
         }
-      }, 2000);
+      }, 1500);
 
       async function silentBackgroundSync() {
         if (!sb || !onlineReady || !currentRoom || isSyncingNow) return;
@@ -1372,18 +1382,11 @@
 
           const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
           if (gData) {
-            const prevUpdated = gameState ? gameState.updated_at : null;
-            const prevDiscLen = gameState && Array.isArray(gameState.discard_pile) ? gameState.discard_pile.length : -1;
-            const nextDiscLen = Array.isArray(gData.discard_pile) ? gData.discard_pile.length : 0;
             gameState = gData;
-
             if (currentRoom.status === "playing" && currentScreen !== "tableScreen") {
               window.showScreen("tableScreen");
-            } else if (prevUpdated !== gData.updated_at || prevDiscLen !== nextDiscLen) {
-              renderAll();
             } else {
-              renderPlayersStrip();
-              renderOpponentTopArc();
+              renderAll();
             }
           } else if (currentScreen === "waitScreen") {
             renderWaitingRoom();
@@ -1417,6 +1420,7 @@
               })
               .eq("room_id", currentRoom.id);
 
+            broadcastTableUpdate({ reason: "timeout" });
             await syncAllFromServer();
             return;
           } catch (e) {}
@@ -1624,7 +1628,23 @@
             sb.removeChannel(roomChannel);
           }
           roomChannel = sb
-            .channel("room-" + roomId)
+            .channel("room-" + roomId, { config: { broadcast: { self: false } } })
+            .on("broadcast", { event: "table_move" }, async function (msg) {
+              const p = msg && msg.payload ? msg.payload : {};
+              if (p.discard_pile && gameState) {
+                gameState = Object.assign({}, gameState, {
+                  discard_pile: p.discard_pile,
+                  draw_pile: Array.isArray(p.draw_pile) ? p.draw_pile : gameState.draw_pile,
+                  current_turn_key: p.current_turn_key || gameState.current_turn_key,
+                  has_drawn_this_turn: Boolean(p.has_drawn_this_turn),
+                  is_opening_phase: false,
+                  turn_started_at: p.turn_started_at || new Date().toISOString()
+                });
+                renderPiles();
+                syncDrawStatusText();
+              }
+              await window.syncAllFromServer();
+            })
             .on(
               "postgres_changes",
               { event: "*", schema: "public", table: "rooms", filter: "id=eq." + roomId },
@@ -2324,6 +2344,7 @@
             const gUpdate = Object.assign({}, nextGameFields, { updated_at: new Date().toISOString() });
             await sb.from("game_state").update(gUpdate).eq("room_id", currentRoom.id);
             gameState = Object.assign({}, gameState, gUpdate);
+            broadcastTableUpdate(gUpdate);
           }
 
           await loadRoomPlayers(currentRoom.id);
