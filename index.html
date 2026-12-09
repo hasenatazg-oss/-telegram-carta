@@ -1274,7 +1274,7 @@
         const turned = normalizeTurnedCard(gameState && gameState.turned_card);
         const dir = gameState && gameState.joker_direction ? String(gameState.joker_direction) : "ላይ";
         const jokerRank = getDesignatedJokerRank(turned, dir);
-        const wantBlack = isBlackSuit(turned.suit);
+        const wantBlack = !isBlackSuit(turned.suit);
         return {
           turnedCard: turned,
           direction: dir,
