@@ -204,6 +204,58 @@
       gap: 6px;
     }
 
+    .private-invite-box {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .private-invite-box.active {
+      display: flex;
+    }
+
+    .private-invite-box.expired {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .invite-code-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .invite-code-val {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--gold-bright);
+      background: #071b0f;
+      border: 1px solid var(--gold-soft);
+      border-radius: 8px;
+      padding: 5px 10px;
+    }
+
+    .invite-ttl-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #09090b;
+      background: var(--gold-bright);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    .invite-ttl-pill.expired {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
     .empty-box {
       border: 1px dashed var(--gold-soft);
       border-radius: 12px;
@@ -390,7 +442,6 @@
       gap: 10px;
     }
 
-    /* Top Opponent Arc Section */
     .opponents-top-zone {
       display: flex;
       flex-direction: column;
@@ -771,6 +822,24 @@
             <button style="flex:1;" onclick="createGameRoom(false)">+ Create Game</button>
             <button class="ghost" style="flex:1;" onclick="createGameRoom(true)">🔒 Create Private Game</button>
           </div>
+
+          <!-- 60s Private Game Code Sender Box -->
+          <div id="privateInviteBox" class="private-invite-box">
+            <div class="invite-code-banner">
+              <div class="row-flex">
+                <span style="font-size:11px; color:var(--gold-bright); font-weight:800;">🔒 Private Code:</span>
+                <span class="invite-code-val" id="privateInviteCodeVal">------</span>
+              </div>
+              <span class="invite-ttl-pill" id="privateCodeTtlBadge">60s ቀሪ</span>
+            </div>
+            <div class="row-flex">
+              <input id="recipientTargetInput" type="text" placeholder="ለሚልኩለት ሰው @username ወይም ማስታወሻ" style="flex:1;" />
+              <button onclick="sendPrivateCodeToSelected()">✈ ኮድ ላክ</button>
+              <button class="ghost" onclick="copyPrivateInviteCode()">📋 ቅዳ</button>
+              <button class="ghost" id="btnRenewPrivateCode" onclick="renewPrivateCode60s()">↻ አድስ (60s)</button>
+            </div>
+            <div id="privateInviteHint" style="font-size:11px; color:var(--gold);"></div>
+          </div>
         </div>
 
         <div class="panel">
@@ -837,7 +906,6 @@
         <div class="players-strip" id="playersStrip"></div>
 
         <div class="board">
-          <!-- Top Opponent Cards Arc (Like Reference Image) -->
           <div class="opponents-top-zone">
             <div class="opp-label-row" id="opponentTopLabel">ተቃራኒ ተጫዋች</div>
             <div class="opp-arc-row" id="opponentArcRow"></div>
@@ -952,6 +1020,7 @@
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
+      const PRIVATE_CODE_TTL_SEC = 60;
 
       let playerCount = 2;
       let publicRooms = [];
@@ -959,6 +1028,7 @@
       let roomPlayers = [];
       let gameState = null;
 
+      let privateCodeData = null; // { code, expiresAt }
       let waitTimer = 60;
       let lobbyCountdownActive = false;
       let currentScreen = "homeScreen";
@@ -990,6 +1060,126 @@
       }
 
       refreshBadge();
+
+      function getPrivateCodeRemainingSec() {
+        if (!privateCodeData || !privateCodeData.expiresAt) return 0;
+        return Math.max(0, Math.ceil((privateCodeData.expiresAt - Date.now()) / 1000));
+      }
+
+      function setPrivateCodeWith60s(code, roomObj) {
+        privateCodeData = {
+          code: code,
+          room: roomObj || null,
+          expiresAt: Date.now() + PRIVATE_CODE_TTL_SEC * 1000
+        };
+        renderPrivateInviteBox();
+      }
+
+      function renderPrivateInviteBox() {
+        const box = document.getElementById("privateInviteBox");
+        const ttlBadge = document.getElementById("privateCodeTtlBadge");
+        const hintEl = document.getElementById("privateInviteHint");
+        if (!box || !ttlBadge) return;
+
+        if (!privateCodeData) {
+          box.classList.remove("active", "expired");
+          return;
+        }
+
+        box.classList.add("active");
+        setText("privateInviteCodeVal", privateCodeData.code);
+        const rem = getPrivateCodeRemainingSec();
+
+        if (rem > 0) {
+          box.classList.remove("expired");
+          ttlBadge.classList.remove("expired");
+          ttlBadge.textContent = rem + "s ቀሪ";
+          if (hintEl && !hintEl.textContent) {
+            hintEl.textContent = "ኮዱ ለ60 ሰከንድ ይቆያል — ለመረጡት ሰው ይላኩ።";
+          }
+        } else {
+          box.classList.add("expired");
+          ttlBadge.classList.add("expired");
+          ttlBadge.textContent = "ጊዜው አልፏል (0s)";
+          if (hintEl) {
+            hintEl.textContent = "⚠ የ60 ሰከንድ ኮድ ጊዜው አልፏል — «አድስ (60s)» ይጫኑ።";
+          }
+        }
+      }
+
+      window.renewPrivateCode60s = async function () {
+        if (!privateCodeData) return;
+        const newCode = makeCode();
+        if (sb && onlineReady && privateCodeData.room && privateCodeData.room.id) {
+          try {
+            await sb.from("rooms").update({ code: newCode }).eq("id", privateCodeData.room.id);
+            privateCodeData.room.code = newCode;
+            if (currentRoom && currentRoom.id === privateCodeData.room.id) {
+              currentRoom.code = newCode;
+            }
+          } catch (e) {}
+        }
+        setPrivateCodeWith60s(newCode, privateCodeData.room);
+        setText("privateInviteHint", "✅ አዲስ የ60 ሰከንድ Private Code ተፈጥሯል: " + newCode);
+        renderWaitingRoom();
+      };
+
+      window.copyPrivateInviteCode = async function () {
+        if (!privateCodeData) return;
+        const rem = getPrivateCodeRemainingSec();
+        if (rem <= 0) {
+          return alert("የ60 ሰከንድ ኮድ ጊዜው አልፏል! «አድስ (60s)» ይጫኑ።");
+        }
+        const txt = privateCodeData.code;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+          }
+        } catch (e) {}
+        setText("privateInviteHint", "📋 ኮዱ (" + txt + ") ተቀድቷል — ለመረጡት ሰው ይላኩ (" + rem + "s ቀሪ)።");
+      };
+
+      window.sendPrivateCodeToSelected = async function () {
+        if (!privateCodeData) return;
+        const rem = getPrivateCodeRemainingSec();
+        if (rem <= 0) {
+          return alert("የ60 ሰከንድ ኮድ ጊዜው አልፏል! መጀመሪያ «አድስ (60s)» ይጫኑ።");
+        }
+        const targetInp = document.getElementById("recipientTargetInput");
+        const targetText = targetInp ? targetInp.value.trim() : "";
+        const msg =
+          "🔒 CONQUER 41 Private Game Code: " +
+          privateCodeData.code +
+          " (ለ " +
+          rem +
+          "s ብቻ የሚሰራ)" +
+          (targetText ? " — ለ " + targetText : "");
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(privateCodeData.code);
+          }
+        } catch (e) {}
+
+        if (tg && typeof tg.openTelegramLink === "function") {
+          try {
+            const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent("https://hasenatazg-oss.github.io/-telegram-carta/") + "&text=" + encodeURIComponent(msg);
+            tg.openTelegramLink(shareUrl);
+            setText("privateInviteHint", "✈ ኮዱ (" + privateCodeData.code + ") ለመላክ ተዘጋጅቷል (" + rem + "s ቀሪ)።");
+            return;
+          } catch (e) {}
+        }
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "CONQUER 41 Private Code", text: msg });
+            setText("privateInviteHint", "✈ ኮዱ (" + privateCodeData.code + ") ተልኳል (" + rem + "s ቀሪ)።");
+            return;
+          } catch (e) {}
+        }
+
+        setText("privateInviteHint", "📋 ኮዱ (" + privateCodeData.code + ") ተቀድቷል — ለመረጡት ሰው በቻት ይላኩ (" + rem + "s ቀሪ)።");
+      };
 
       function isBlackSuit(suit) {
         return suit === "spades" || suit === "clubs";
@@ -1080,6 +1270,10 @@
       }
 
       setInterval(function () {
+        if (privateCodeData) {
+          renderPrivateInviteBox();
+        }
+
         if (lobbyCountdownActive && currentScreen === "waitScreen") {
           waitTimer = waitTimer > 0 ? waitTimer - 1 : 60;
           setText("waitSeconds", String(waitTimer));
@@ -1204,7 +1398,10 @@
         });
         const target = document.getElementById(id);
         if (target) target.classList.add("active");
-        if (id === "homeScreen") fetchPublicRooms();
+        if (id === "homeScreen") {
+          fetchPublicRooms();
+          renderPrivateInviteBox();
+        }
         if (id === "waitScreen") renderWaitingRoom();
         if (id === "tableScreen") renderAll();
       };
@@ -1267,7 +1464,7 @@
 
         if (!wrap) return;
         if (!waiting.length) {
-          wrap.innerHTML = '<div class="empty-box">♠ ♥ አሁን የሚጠብቅ ክፍል የለም — አዲስ ክፍል ይፍጠሩ</div>';
+          wrap.innerHTML = '<div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ ወይም በኮድ ይቀላቀሉ</div>';
           return;
         }
 
@@ -1289,13 +1486,18 @@
       function renderWaitingRoom() {
         if (!currentRoom) return;
         const needed = Math.max(0, currentRoom.max_players - roomPlayers.length);
+        const remCodeSec = currentRoom.is_private ? getPrivateCodeRemainingSec() : 0;
+        const codeStatusSuffix = currentRoom.is_private
+          ? (remCodeSec > 0 ? " • ኮድ: " + remCodeSec + "s ቀሪ" : " • ኮድ ጊዜው አልፏል")
+          : "";
         setText(
           "waitRoomInfo",
           (currentRoom.is_private ? "Private Room #" : "Public Room #") +
             currentRoom.code +
             " (" +
             currentRoom.max_players +
-            " ተጫዋቾች)"
+            " ተጫዋቾች)" +
+            codeStatusSuffix
         );
         setText(
           "waitPlayersCountText",
@@ -1432,6 +1634,9 @@
           if (!isPrivate) {
             publicRooms.unshift(localRoom);
             renderRooms();
+          } else {
+            setPrivateCodeWith60s(code, localRoom);
+            setText("roomStatusText", "የግል ክፍል ኮድ (60s): " + code);
           }
           roomPlayers = [{
             room_id: localRoom.id,
@@ -1476,7 +1681,10 @@
           });
 
           currentRoom = room;
-          if (isPrivate) setText("roomStatusText", "የግል ክፍል ኮድ: " + code);
+          if (isPrivate) {
+            setPrivateCodeWith60s(code, room);
+            setText("roomStatusText", "የግል ክፍል ኮድ (60s): " + code);
+          }
           await loadRoomPlayers(room.id);
           subscribeToRoom(room.id);
           renderWaitingRoom();
@@ -1490,6 +1698,11 @@
         const code = (rawCode || "").trim().toUpperCase();
         if (!code) {
           setText("roomStatusText", "እባክዎ የክፍል ኮድ ያስገቡ።");
+          return;
+        }
+
+        if (privateCodeData && privateCodeData.code === code && getPrivateCodeRemainingSec() <= 0) {
+          setText("roomStatusText", "የዚህ Private ኮድ የ60 ሰከንድ ጊዜ አልፏል።");
           return;
         }
 
@@ -1543,6 +1756,14 @@
           if (error || !room) {
             setText("roomStatusText", "ክፍሉ አልተገኘም።");
             return;
+          }
+
+          if (room.is_private && room.created_at) {
+            const ageSec = Math.floor((Date.now() - new Date(room.created_at).getTime()) / 1000);
+            if (ageSec > PRIVATE_CODE_TTL_SEC && room.status === "waiting") {
+              setText("roomStatusText", "የPrivate ኮድ የ60 ሰከንድ ጊዜ አልፏል።");
+              return;
+            }
           }
 
           const { data: existingPlayers } = await sb
