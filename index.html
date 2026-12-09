@@ -470,7 +470,6 @@
       overflow: hidden;
     }
 
-    /* Red Card Backs for Opponent */
     .opp-back-card {
       width: 30px;
       height: 46px;
@@ -517,7 +516,6 @@
       gap: 6px;
     }
 
-    /* Turned Card - White Front */
     .turned-card {
       width: 40px;
       height: 58px;
@@ -558,7 +556,6 @@
       font-weight: 800;
     }
 
-    /* Red Card Back for Deck */
     .pile-back {
       width: 50px;
       height: 72px;
@@ -702,7 +699,6 @@
       overflow: hidden;
     }
 
-    /* White Front Playing Cards */
     .card {
       position: relative;
       border-radius: 8px;
@@ -726,7 +722,6 @@
       color: var(--suit-black);
     }
 
-    /* Designated Joker with Golden Stars on Center & Edges */
     .card.joker-card {
       border: 2px solid var(--gold-star);
       background: radial-gradient(circle at center, #fefce8 0%, #ffffff 72%);
@@ -751,6 +746,13 @@
       border-color: var(--gold-star);
       box-shadow: 0 8px 16px rgba(253, 224, 71, 0.7);
       z-index: 5;
+    }
+
+    .card.discard-top-card {
+      width: 50px;
+      height: 72px;
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
     }
 
     .card.mini {
@@ -787,7 +789,6 @@
       justify-content: space-between;
     }
 
-    /* Golden Star Styling for Joker */
     .gold-star-edge {
       color: var(--gold-star);
       font-size: 10px;
@@ -1089,6 +1090,7 @@
       let discardSecondsLeft = DISCARD_TIMEOUT_SEC;
       let roomChannel = null;
       let lobbyChannel = null;
+      let isSyncingNow = false;
 
       function setText(id, text) {
         const el = document.getElementById(id);
@@ -1330,7 +1332,7 @@
         );
       }
 
-      setInterval(function () {
+      setInterval(async function () {
         if (privateCodeData) {
           renderPrivateInviteBox();
         }
@@ -1352,7 +1354,43 @@
             handleMyTurnTimeout();
           }
         }
-      }, 1000);
+
+        // Fast background sync when in a room/table so opponent discards & moves appear promptly
+        if (sb && onlineReady && currentRoom && (currentScreen === "tableScreen" || currentScreen === "waitScreen")) {
+          await silentBackgroundSync();
+        }
+      }, 2000);
+
+      async function silentBackgroundSync() {
+        if (!sb || !onlineReady || !currentRoom || isSyncingNow) return;
+        isSyncingNow = true;
+        try {
+          const { data: rData } = await sb.from("rooms").select("*").eq("id", currentRoom.id).single();
+          if (rData) currentRoom = rData;
+
+          await loadRoomPlayers(currentRoom.id);
+
+          const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
+          if (gData) {
+            const prevUpdated = gameState ? gameState.updated_at : null;
+            const prevDiscLen = gameState && Array.isArray(gameState.discard_pile) ? gameState.discard_pile.length : -1;
+            const nextDiscLen = Array.isArray(gData.discard_pile) ? gData.discard_pile.length : 0;
+            gameState = gData;
+
+            if (currentRoom.status === "playing" && currentScreen !== "tableScreen") {
+              window.showScreen("tableScreen");
+            } else if (prevUpdated !== gData.updated_at || prevDiscLen !== nextDiscLen) {
+              renderAll();
+            } else {
+              renderPlayersStrip();
+              renderOpponentTopArc();
+            }
+          } else if (currentScreen === "waitScreen") {
+            renderWaitingRoom();
+          }
+        } catch (e) {}
+        isSyncingNow = false;
+      }
 
       async function handleMyTurnTimeout() {
         isEliminated = true;
@@ -1464,7 +1502,10 @@
           renderPrivateInviteBox();
         }
         if (id === "waitScreen") renderWaitingRoom();
-        if (id === "tableScreen") renderAll();
+        if (id === "tableScreen") {
+          window.syncAllFromServer();
+          renderAll();
+        }
       };
 
       window.goFullscreen = function () {
@@ -1587,9 +1628,9 @@
             .on(
               "postgres_changes",
               { event: "*", schema: "public", table: "rooms", filter: "id=eq." + roomId },
-              function (payload) {
+              async function (payload) {
                 if (payload.new) currentRoom = payload.new;
-                renderWaitingRoom();
+                await window.syncAllFromServer();
               }
             )
             .on(
@@ -1607,6 +1648,8 @@
               async function (payload) {
                 if (payload.new) gameState = payload.new;
                 await loadRoomPlayers(roomId);
+                const { data: freshGame } = await sb.from("game_state").select("*").eq("room_id", roomId).single();
+                if (freshGame) gameState = freshGame;
                 if (currentRoom && currentRoom.status === "playing" && currentScreen !== "tableScreen") {
                   window.showScreen("tableScreen");
                 } else {
@@ -2530,14 +2573,21 @@
         const slot = document.getElementById("discardTop");
         if (!slot) return;
         if (!discArr.length) {
-          slot.className = "pile-empty";
-          slot.textContent = "ባዶ";
+          const emptyDiv = document.createElement("div");
+          emptyDiv.id = "discardTop";
+          emptyDiv.className = "pile-empty";
+          emptyDiv.textContent = "ባዶ";
+          slot.replaceWith(emptyDiv);
           return;
         }
         const top = discArr[discArr.length - 1];
-        const freshMini = renderMiniCardEl(top, "");
-        slot.replaceWith(freshMini);
-        freshMini.id = "discardTop";
+        const isJ = isJokerCard(top);
+        const colorCls = isRedSuit(top.suit) ? "red" : "black";
+        const topCardEl = document.createElement("div");
+        topCardEl.id = "discardTop";
+        topCardEl.className = "card discard-top-card " + colorCls + (isJ ? " joker-card" : "");
+        topCardEl.innerHTML = buildCardInnerHTML(top);
+        slot.replaceWith(topCardEl);
       }
 
       function renderMelds() {
