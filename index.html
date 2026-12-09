@@ -1248,9 +1248,19 @@
         return suit === "spades" || suit === "clubs";
       }
 
+      function normalizeTurnedCard(rawCard) {
+        if (!rawCard) return { suit: "spades", rank: 1 };
+        const parsed = typeof rawCard === "string" ? (function () {
+          try { return JSON.parse(rawCard); } catch (e) { return { suit: "spades", rank: 1 }; }
+        })() : rawCard;
+        return {
+          suit: parsed && parsed.suit ? String(parsed.suit) : "spades",
+          rank: parsed && parsed.rank ? Number(parsed.rank) : 1
+        };
+      }
+
       function getDesignatedJokerRank(turnedCard, dirLabel) {
-        if (!turnedCard) return 2;
-        const r = Number(turnedCard.rank || 1);
+        const r = Number((turnedCard && turnedCard.rank) || 1);
         if (dirLabel === "ላይ") {
           return r === 13 ? 1 : r + 1;
         }
@@ -1261,10 +1271,10 @@
       }
 
       function getJokerConfig() {
-        const turned = gameState && gameState.turned_card ? gameState.turned_card : { suit: "spades", rank: 1 };
-        const dir = gameState && gameState.joker_direction ? gameState.joker_direction : "ላይ";
+        const turned = normalizeTurnedCard(gameState && gameState.turned_card);
+        const dir = gameState && gameState.joker_direction ? String(gameState.joker_direction) : "ላይ";
         const jokerRank = getDesignatedJokerRank(turned, dir);
-        const wantBlack = isBlackSuit(turned.suit || "spades");
+        const wantBlack = isBlackSuit(turned.suit);
         return {
           turnedCard: turned,
           direction: dir,
@@ -1338,9 +1348,32 @@
           roomChannel.send({
             type: "broadcast",
             event: "table_move",
-            payload: Object.assign({ from: myPlayerKey, at: Date.now() }, payloadObj || {})
+            payload: Object.assign(
+              {
+                from: myPlayerKey,
+                at: Date.now(),
+                turned_card: gameState ? normalizeTurnedCard(gameState.turned_card) : null,
+                joker_direction: gameState ? gameState.joker_direction : null
+              },
+              payloadObj || {}
+            )
           });
         } catch (e) {}
+      }
+
+      function applyIncomingGameState(nextState) {
+        if (!nextState) return;
+        const prevTurned = gameState ? normalizeTurnedCard(gameState.turned_card) : null;
+        const prevDir = gameState ? gameState.joker_direction : null;
+        const incomingTurned = nextState.turned_card
+          ? normalizeTurnedCard(nextState.turned_card)
+          : prevTurned;
+        const incomingDir = nextState.joker_direction || prevDir || "ላይ";
+
+        gameState = Object.assign({}, gameState || {}, nextState, {
+          turned_card: incomingTurned,
+          joker_direction: incomingDir
+        });
       }
 
       setInterval(async function () {
@@ -1382,7 +1415,7 @@
 
           const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
           if (gData) {
-            gameState = gData;
+            applyIncomingGameState(gData);
             if (currentRoom.status === "playing" && currentScreen !== "tableScreen") {
               window.showScreen("tableScreen");
             } else {
@@ -1631,18 +1664,17 @@
             .channel("room-" + roomId, { config: { broadcast: { self: false } } })
             .on("broadcast", { event: "table_move" }, async function (msg) {
               const p = msg && msg.payload ? msg.payload : {};
-              if (p.discard_pile && gameState) {
-                gameState = Object.assign({}, gameState, {
-                  discard_pile: p.discard_pile,
-                  draw_pile: Array.isArray(p.draw_pile) ? p.draw_pile : gameState.draw_pile,
-                  current_turn_key: p.current_turn_key || gameState.current_turn_key,
-                  has_drawn_this_turn: Boolean(p.has_drawn_this_turn),
-                  is_opening_phase: false,
-                  turn_started_at: p.turn_started_at || new Date().toISOString()
-                });
-                renderPiles();
-                syncDrawStatusText();
-              }
+              applyIncomingGameState({
+                discard_pile: p.discard_pile || (gameState ? gameState.discard_pile : []),
+                draw_pile: Array.isArray(p.draw_pile) ? p.draw_pile : (gameState ? gameState.draw_pile : []),
+                current_turn_key: p.current_turn_key || (gameState ? gameState.current_turn_key : null),
+                has_drawn_this_turn: Boolean(p.has_drawn_this_turn),
+                is_opening_phase: false,
+                turned_card: p.turned_card || (gameState ? gameState.turned_card : null),
+                joker_direction: p.joker_direction || (gameState ? gameState.joker_direction : null),
+                turn_started_at: p.turn_started_at || new Date().toISOString()
+              });
+              renderAll();
               await window.syncAllFromServer();
             })
             .on(
@@ -1666,10 +1698,10 @@
               "postgres_changes",
               { event: "*", schema: "public", table: "game_state", filter: "room_id=eq." + roomId },
               async function (payload) {
-                if (payload.new) gameState = payload.new;
+                if (payload.new) applyIncomingGameState(payload.new);
                 await loadRoomPlayers(roomId);
                 const { data: freshGame } = await sb.from("game_state").select("*").eq("room_id", roomId).single();
-                if (freshGame) gameState = freshGame;
+                if (freshGame) applyIncomingGameState(freshGame);
                 if (currentRoom && currentRoom.status === "playing" && currentScreen !== "tableScreen") {
                   window.showScreen("tableScreen");
                 } else {
@@ -1732,7 +1764,7 @@
             if (rData) currentRoom = rData;
             await loadRoomPlayers(currentRoom.id);
             const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
-            if (gData) gameState = gData;
+            if (gData) applyIncomingGameState(gData);
             renderWaitingRoom();
             renderAll();
           }
@@ -1926,7 +1958,7 @@
           currentRoom = room;
           await loadRoomPlayers(room.id);
           const { data: gState } = await sb.from("game_state").select("*").eq("room_id", room.id).single();
-          if (gState) gameState = gState;
+          if (gState) applyIncomingGameState(gState);
 
           subscribeToRoom(room.id);
           if (room.status === "playing" && gState) {
@@ -1995,7 +2027,8 @@
         const deck = buildDeck(currentRoom.max_players);
         const starterIndex = 0;
         const starterKey = players[starterIndex].player_key;
-        const turnedCard = deck.pop() || { suit: "spades", rank: 1 };
+        const rawTurned = deck.pop() || { suit: "spades", rank: 1 };
+        const turnedCard = normalizeTurnedCard(rawTurned);
         const jokerDirection = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
 
         const initialState = {
@@ -2068,6 +2101,15 @@
           gameState = initialState;
           pickedDiscardThisTurn = false;
           await loadRoomPlayers(currentRoom.id);
+          const { data: persistedGame } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
+          if (persistedGame) applyIncomingGameState(persistedGame);
+          broadcastTableUpdate({
+            turned_card: gameState.turned_card,
+            joker_direction: gameState.joker_direction,
+            current_turn_key: gameState.current_turn_key,
+            draw_pile: gameState.draw_pile,
+            discard_pile: gameState.discard_pile
+          });
           selectedIds.clear();
           window.showScreen("tableScreen");
         } catch (e) {}
@@ -2341,9 +2383,17 @@
             .eq("player_key", myPlayerKey);
 
           if (nextGameFields && gameState) {
-            const gUpdate = Object.assign({}, nextGameFields, { updated_at: new Date().toISOString() });
+            const gUpdate = Object.assign(
+              {},
+              nextGameFields,
+              {
+                turned_card: normalizeTurnedCard(gameState.turned_card),
+                joker_direction: gameState.joker_direction || "ላይ",
+                updated_at: new Date().toISOString()
+              }
+            );
             await sb.from("game_state").update(gUpdate).eq("room_id", currentRoom.id);
-            gameState = Object.assign({}, gameState, gUpdate);
+            applyIncomingGameState(gUpdate);
             broadcastTableUpdate(gUpdate);
           }
 
