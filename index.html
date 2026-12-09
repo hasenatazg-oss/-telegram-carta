@@ -1300,16 +1300,21 @@
         return Boolean(gameState && gameState.is_opening_phase && isMyTurn() && myHand.length === 14);
       }
 
+      // 14 ካርድ ያለው ተጫዋች ሳይስብ በቀጥታ መጣል/መክፈት ይችላል።
+      // 13 ወይም ከዚያ በታች ካርድ ሲኖረው ብቻ መጀመሪያ መሳብ (ወይም ማንሳት) አለበት።
       function mustDrawBeforeDiscard() {
         if (!isMyTurn()) return true;
-        if (myHand.length <= 13) return true;
-        if (gameState && !gameState.is_opening_phase && !gameState.has_drawn_this_turn) return true;
-        return false;
+        if (myHand.length >= 14) return false;
+        if (gameState && gameState.has_drawn_this_turn) return false;
+        return myHand.length < 14;
       }
 
       function mustOpen41BeforeDiscard() {
-        if (gameState && gameState.is_opening_phase) {
-          return !has14StarterCards();
+        if (gameState && gameState.is_opening_phase && myHand.length >= 14) {
+          return false;
+        }
+        if (gameState && gameState.is_opening_phase && !has14StarterCards()) {
+          return true;
         }
         return pickedDiscardThisTurn && (!hasOpened || totalOpenedPoints < 41);
       }
@@ -1475,7 +1480,7 @@
 
       function syncActionButtons() {
         const canAct = isMyTurn() && !isEliminated && !(gameState && gameState.winner_name);
-        const alreadyDrawn = Boolean(gameState && gameState.has_drawn_this_turn);
+        const alreadyDrawn = Boolean(gameState && gameState.has_drawn_this_turn) || myHand.length >= 14;
 
         const btnDraw = document.getElementById("btnDraw");
         const btnOpen = document.getElementById("btnOpen");
@@ -1509,18 +1514,14 @@
         const turnName = turnPlayer ? turnPlayer.display_name : "ተጫዋች";
 
         if (isMyTurn()) {
-          if (myHand.length <= 13 && !gameState.has_drawn_this_turn) {
-            setText("drawTurnStatus", "የእርስዎ ተራ ነው (" + myHand.length + " ካርድ): ግዴታ መጀመሪያ ይሳቡ");
-          } else if (gameState.is_opening_phase && myHand.length === 14) {
-            setText("drawTurnStatus", "የእርስዎ ተራ ነው (14 ካርድ): ጨዋታውን ይጀምሩ (1 ይጣሉ ወይም ይክፈቱ)");
-          } else if (gameState.has_drawn_this_turn) {
-            if (pickedDiscardThisTurn && (!hasOpened || totalOpenedPoints < 41)) {
-              setText("drawTurnStatus", "የተጣለውን አንስተዋል — 41+ ከፍተው ይጣሉ");
-            } else {
-              setText("drawTurnStatus", "የእርስዎ ተራ ነው (ተሳብቷል ✅ — አሁን ይክፈቱ/ይጣሉ)");
-            }
+          if (myHand.length >= 14) {
+            setText("drawTurnStatus", "የእርስዎ ተራ ነው (" + myHand.length + " ካርድ): 1 ካርድ ይጣሉ ወይም 41+ ይክፈቱ");
+          } else if (!gameState.has_drawn_this_turn) {
+            setText("drawTurnStatus", "የእርስዎ ተራ ነው (" + myHand.length + " ካርድ): መጀመሪያ ከ DECK ይሳቡ ወይም DISCARD ያንሱ");
+          } else if (pickedDiscardThisTurn && (!hasOpened || totalOpenedPoints < 41)) {
+            setText("drawTurnStatus", "የተጣለውን አንስተዋል — 41+ ከፍተው ይጣሉ");
           } else {
-            setText("drawTurnStatus", "የእርስዎ ተራ ነው (ከ DECK ይሳቡ ወይም DISCARD ያንሱ)");
+            setText("drawTurnStatus", "የእርስዎ ተራ ነው (ተሳብቷል ✅ — አሁን ይክፈቱ/ይጣሉ)");
           }
         } else {
           setText("drawTurnStatus", "የ " + turnName + " ተራ ነው — እየተጠበቀ ነው...");
@@ -2404,6 +2405,9 @@
 
       window.drawOneCard = async function () {
         if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (myHand.length >= 14) {
+          return alert("እጅዎ ላይ " + myHand.length + " ካርድ ስላለ መሳብ አያስፈልግም — 1 ካርድ ይጣሉ!");
+        }
         if (!gameState || gameState.has_drawn_this_turn) {
           return alert("በተራዎ አንዴ ብቻ መሳብ ይችላሉ!");
         }
@@ -2422,6 +2426,9 @@
 
       window.drawFromDiscard = async function () {
         if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (myHand.length >= 14) {
+          return alert("እጅዎ ላይ " + myHand.length + " ካርድ ስላለ መውሰድ አያስፈልግም — 1 ካርድ ይጣሉ!");
+        }
         if (!gameState || gameState.has_drawn_this_turn) {
           return alert("በተራዎ አንዴ ብቻ መውሰድ ይችላሉ!");
         }
@@ -2443,7 +2450,7 @@
         if (mustDrawBeforeDiscard()) {
           return alert("እጅዎ ላይ " + myHand.length + " ካርድ ስላለ ግዴታ መጀመሪያ ይሳቡ!");
         }
-        if (gameState && gameState.is_opening_phase && !has14StarterCards()) {
+        if (gameState && gameState.is_opening_phase && !has14StarterCards() && myHand.length < 14) {
           return alert("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
         }
         const chosen = getSelectedCards();
@@ -2495,9 +2502,6 @@
           return alert("እጅዎ ላይ " + myHand.length + " ካርድ ስላለ መጣል አይችሉም — ግዴታ መጀመሪያ ይሳቡ!");
         }
         if (mustOpen41BeforeDiscard()) {
-          if (gameState && gameState.is_opening_phase && !has14StarterCards()) {
-            return alert("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
-          }
           return alert("የተጣለውን ካርድ ስላነሱ 41 ነጥብ ሳይሞላ መጣል አይቻልም! (የወረደው: " + totalOpenedPoints + "/41)");
         }
 
