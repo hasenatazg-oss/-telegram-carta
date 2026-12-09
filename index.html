@@ -430,7 +430,7 @@
 
     .board {
       flex: 1;
-      min-height: 255px;
+      min-height: 265px;
       border: 2.5px solid var(--gold);
       border-radius: 22px;
       padding: 10px 12px 14px;
@@ -448,7 +448,7 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      min-height: 68px;
+      min-height: 76px;
     }
 
     .opp-label-row {
@@ -462,11 +462,11 @@
 
     .opp-arc-row {
       width: 100%;
-      min-height: 58px;
+      min-height: 64px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding-top: 3px;
+      padding-top: 2px;
       overflow: visible;
     }
 
@@ -671,7 +671,7 @@
       background: rgba(11, 41, 23, 0.96);
       border: 1px solid var(--gold-soft);
       border-radius: 16px;
-      padding: 10px 10px 12px;
+      padding: 10px 10px 14px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
@@ -692,11 +692,11 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 96px;
+      min-height: 108px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 18px 8px 6px;
+      padding: 24px 8px 12px;
       overflow: visible;
     }
 
@@ -2533,6 +2533,7 @@
         }
       };
 
+      // ከላይ ያሉ የተቃራኒ ካርዶች U-shape ቅርጽ (ዳርና ዳር ወደ ላይ ከፍ ያሉ፣ መሃል ወደ ታች የጎበጡ)
       function renderOpponentTopArc() {
         const arcRow = document.getElementById("opponentArcRow");
         const topLabel = document.getElementById("opponentTopLabel");
@@ -2559,8 +2560,9 @@
         for (let i = 0; i < maxVisual; i++) {
           const mid = (maxVisual - 1) / 2;
           const norm = mid > 0 ? (i - mid) / mid : 0;
-          const angle = norm * 16;
-          const dropY = Math.pow(norm, 2) * 8;
+          // U-shape: ግራ ወደ ታች ይዞራል (-deg)፣ ቀኝ ወደ ላይ ይዞራል (+deg)፣ መሃል ወደ ታች ይወርዳል
+          const angle = -norm * 18;
+          const dropY = (1 - Math.pow(norm, 2)) * 12;
           const cardEl = document.createElement("div");
           cardEl.className = "opp-back-card";
           cardEl.style.zIndex = String(i + 1);
@@ -2684,6 +2686,7 @@
         });
       }
 
+      // ከታች ያሉ የተጫዋቹ ካርዶች ቀስተ ደመና (Rainbow ∩) ቅርጽ — መሃል ከፍ ያሉ፣ ዳርና ዳር ወደ ታች የወረዱ
       function renderHand() {
         const row = document.getElementById("handRow");
         if (!row) return;
@@ -2695,17 +2698,18 @@
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angle = norm * 14;
-          const arcY = Math.pow(norm, 2) * 9;
+          // Rainbow fan: ግራ ወደ ግራ ይዘነበላል (-deg)፣ ቀኝ ወደ ቀኝ ይዘነበላል (+deg)፣ ዳርና ዳር ወደ ታች ይወርዳሉ
+          const angle = norm * 16;
+          const dropY = Math.pow(norm, 2) * 14;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
           el.innerHTML = buildCardInnerHTML(c);
 
-          const baseY = arcY - 6;
+          const baseY = dropY - 12;
           el.style.zIndex = String(isSel ? 20 + idx : idx + 1);
           el.style.transform = isSel
-            ? "translateY(" + (baseY - 13).toFixed(1) + "px) scale(1.05) rotate(" + angle.toFixed(1) + "deg)"
+            ? "translateY(" + (baseY - 14).toFixed(1) + "px) scale(1.05) rotate(" + angle.toFixed(1) + "deg)"
             : "translateY(" + baseY.toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg)";
           el.onclick = function () {
             if (isEliminated) return;
