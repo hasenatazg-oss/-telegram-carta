@@ -823,7 +823,7 @@
             <button class="ghost" style="flex:1;" onclick="createGameRoom(true)">🔒 Create Private Game</button>
           </div>
 
-          <!-- 60s Private Game Code Sender Box -->
+          <!-- Simple 60s Private Code Box -->
           <div id="privateInviteBox" class="private-invite-box">
             <div class="invite-code-banner">
               <div class="row-flex">
@@ -833,9 +833,8 @@
               <span class="invite-ttl-pill" id="privateCodeTtlBadge">60s ቀሪ</span>
             </div>
             <div class="row-flex">
-              <input id="recipientTargetInput" type="text" placeholder="ለሚልኩለት ሰው @username ወይም ማስታወሻ" style="flex:1;" />
-              <button onclick="sendPrivateCodeToSelected()">✈ ኮድ ላክ</button>
-              <button class="ghost" onclick="copyPrivateInviteCode()">📋 ቅዳ</button>
+              <button style="flex:1;" onclick="sendPrivateCodeToSelected()">✈ ኮድ ላክ</button>
+              <button class="ghost" style="flex:1;" onclick="copyPrivateInviteCode()">📋 ቅዳ</button>
               <button class="ghost" id="btnRenewPrivateCode" onclick="renewPrivateCode60s()">↻ አድስ (60s)</button>
             </div>
             <div id="privateInviteHint" style="font-size:11px; color:var(--gold);"></div>
@@ -1021,6 +1020,7 @@
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
       const PRIVATE_CODE_TTL_SEC = 60;
+      const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
 
       let playerCount = 2;
       let publicRooms = [];
@@ -1028,7 +1028,7 @@
       let roomPlayers = [];
       let gameState = null;
 
-      let privateCodeData = null; // { code, expiresAt }
+      let privateCodeData = null; // { code, room, expiresAt }
       let waitTimer = 60;
       let lobbyCountdownActive = false;
       let currentScreen = "homeScreen";
@@ -1060,6 +1060,10 @@
       }
 
       refreshBadge();
+
+      function buildDirectJoinLink(code) {
+        return APP_BASE_URL + "?join=" + encodeURIComponent(code);
+      }
 
       function getPrivateCodeRemainingSec() {
         if (!privateCodeData || !privateCodeData.expiresAt) return 0;
@@ -1095,7 +1099,7 @@
           ttlBadge.classList.remove("expired");
           ttlBadge.textContent = rem + "s ቀሪ";
           if (hintEl && !hintEl.textContent) {
-            hintEl.textContent = "ኮዱ ለ60 ሰከንድ ይቆያል — ለመረጡት ሰው ይላኩ።";
+            hintEl.textContent = "ኮዱ ሲላክ የተላከለት ሰው Join ሲል በቀጥታ ወደ ክፍልዎ ይገባል።";
           }
         } else {
           box.classList.add("expired");
@@ -1120,7 +1124,7 @@
           } catch (e) {}
         }
         setPrivateCodeWith60s(newCode, privateCodeData.room);
-        setText("privateInviteHint", "✅ አዲስ የ60 ሰከንድ Private Code ተፈጥሯል: " + newCode);
+        setText("privateInviteHint", "✅ አዲስ የ60s ኮድ: " + newCode + " — ሲቀላቀሉ በቀጥታ ይገባሉ።");
         renderWaitingRoom();
       };
 
@@ -1130,13 +1134,13 @@
         if (rem <= 0) {
           return alert("የ60 ሰከንድ ኮድ ጊዜው አልፏል! «አድስ (60s)» ይጫኑ።");
         }
-        const txt = privateCodeData.code;
+        const directLink = buildDirectJoinLink(privateCodeData.code);
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(txt);
+            await navigator.clipboard.writeText(privateCodeData.code + " | " + directLink);
           }
         } catch (e) {}
-        setText("privateInviteHint", "📋 ኮዱ (" + txt + ") ተቀድቷል — ለመረጡት ሰው ይላኩ (" + rem + "s ቀሪ)።");
+        setText("privateInviteHint", "📋 ኮዱ (" + privateCodeData.code + ") ተቀድቷል (" + rem + "s ቀሪ)።");
       };
 
       window.sendPrivateCodeToSelected = async function () {
@@ -1145,40 +1149,46 @@
         if (rem <= 0) {
           return alert("የ60 ሰከንድ ኮድ ጊዜው አልፏል! መጀመሪያ «አድስ (60s)» ይጫኑ።");
         }
-        const targetInp = document.getElementById("recipientTargetInput");
-        const targetText = targetInp ? targetInp.value.trim() : "";
+        const code = privateCodeData.code;
+        const directLink = buildDirectJoinLink(code);
         const msg =
-          "🔒 CONQUER 41 Private Game Code: " +
-          privateCodeData.code +
-          " (ለ " +
+          "🔒 CONQUER 41 Private Code: " +
+          code +
+          " (" +
           rem +
-          "s ብቻ የሚሰራ)" +
-          (targetText ? " — ለ " + targetText : "");
+          "s) — ከ " +
+          myDisplayName +
+          " | ቀጥታ ለመግባት: " +
+          directLink;
 
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(privateCodeData.code);
+            await navigator.clipboard.writeText(code);
           }
         } catch (e) {}
 
         if (tg && typeof tg.openTelegramLink === "function") {
           try {
-            const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent("https://hasenatazg-oss.github.io/-telegram-carta/") + "&text=" + encodeURIComponent(msg);
+            const shareUrl =
+              "https://t.me/share/url?url=" +
+              encodeURIComponent(directLink) +
+              "&text=" +
+              encodeURIComponent("🔒 Private Code: " + code + " (" + rem + "s) — " + myDisplayName);
             tg.openTelegramLink(shareUrl);
-            setText("privateInviteHint", "✈ ኮዱ (" + privateCodeData.code + ") ለመላክ ተዘጋጅቷል (" + rem + "s ቀሪ)።");
+            setText("privateInviteHint", "✈ ኮዱ (" + code + ") ተልኳል — ሲቀላቀሉ በቀጥታ ወደ ክፍልዎ ይገባሉ!");
             return;
           } catch (e) {}
         }
 
         if (navigator.share) {
           try {
-            await navigator.share({ title: "CONQUER 41 Private Code", text: msg });
-            setText("privateInviteHint", "✈ ኮዱ (" + privateCodeData.code + ") ተልኳል (" + rem + "s ቀሪ)።");
+            await navigator.share({ title: "CONQUER 41 Private Code", text: msg, url: directLink });
+            setText("privateInviteHint", "✈ ኮዱ (" + code + ") ተልኳል — ሲቀላቀሉ በቀጥታ ወደ ክፍልዎ ይገባሉ!");
             return;
           } catch (e) {}
         }
 
-        setText("privateInviteHint", "📋 ኮዱ (" + privateCodeData.code + ") ተቀድቷል — ለመረጡት ሰው በቻት ይላኩ (" + rem + "s ቀሪ)።");
+        setText("privateInviteHint", "📋 ኮዱ (" + code + ") ተቀድቷል — ለጓደኛዎ ይላኩ (" + rem + "s ቀሪ)።");
       };
 
       function isBlackSuit(suit) {
@@ -1708,20 +1718,23 @@
 
         if (!sb || !onlineReady) {
           const found = publicRooms.find(function (r) { return r.code === code; });
-          currentRoom = found || {
+          const senderRoom = privateCodeData && privateCodeData.code === code ? privateCodeData.room : null;
+          currentRoom = found || senderRoom || {
             id: "local-" + code,
             code: code,
             max_players: playerCount,
             joined_count: 2,
-            is_private: false,
+            is_private: Boolean(senderRoom),
             status: "waiting"
           };
           currentRoom.joined_count = Math.min(currentRoom.max_players, currentRoom.joined_count + 1);
+          const hostName = senderRoom ? myDisplayName : "@SenderPlayer";
+          const guestName = senderRoom ? "@InvitedPlayer" : myDisplayName;
           roomPlayers = [
             {
               room_id: currentRoom.id,
-              player_key: "host_demo",
-              display_name: "@HostPlayer",
+              player_key: senderRoom ? myPlayerKey : "host_demo",
+              display_name: hostName,
               seat_order: 1,
               hand: [],
               is_starter: true,
@@ -1731,8 +1744,8 @@
             },
             {
               room_id: currentRoom.id,
-              player_key: myPlayerKey,
-              display_name: myDisplayName,
+              player_key: senderRoom ? "invited_demo" : myPlayerKey,
+              display_name: guestName,
               seat_order: 2,
               hand: [],
               is_starter: false,
@@ -1741,6 +1754,7 @@
               is_eliminated: false
             }
           ];
+          setText("roomStatusText", "✅ በቀጥታ ወደ " + hostName + " ክፍል (#" + code + ") ገብተዋል!");
           renderWaitingRoom();
           window.showScreen("waitScreen");
           return;
@@ -1816,6 +1830,17 @@
         const inp = document.getElementById("roomCodeInput");
         window.joinRoomByCode(inp ? inp.value : "");
       };
+
+      // Auto-join if opened with ?join=CODE
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const autoJoinCode = params.get("join");
+        if (autoJoinCode) {
+          const inp = document.getElementById("roomCodeInput");
+          if (inp) inp.value = autoJoinCode.toUpperCase();
+          window.joinRoomByCode(autoJoinCode);
+        }
+      } catch (e) {}
 
       function buildDeck(count) {
         const decks = count === 2 ? 1 : 2;
