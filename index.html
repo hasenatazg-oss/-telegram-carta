@@ -723,6 +723,59 @@
       color: var(--suit-black);
     }
 
+    .card.royal-card {
+      background: linear-gradient(175deg, #fffdf5 0%, #ffffff 45%, #fef9e7 100%);
+    }
+
+    .card.royal-card.rank-k {
+      border-color: #b45309;
+    }
+
+    .card.royal-card.rank-q {
+      border-color: #ca8a04;
+    }
+
+    .card.royal-card.rank-j {
+      border-color: #64748b;
+    }
+
+    .royal-art {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      gap: 1px;
+      margin: 0 auto;
+      padding: 2px 4px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    .royal-emblem {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .royal-suit {
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .card.mini .royal-art {
+      padding: 1px 3px;
+      gap: 0;
+    }
+
+    .card.mini .royal-emblem {
+      font-size: 10px;
+    }
+
+    .card.mini .royal-suit {
+      font-size: 8px;
+    }
+
     .card.joker-card {
       border: 2px solid var(--gold-star);
       background: radial-gradient(circle at center, #fefce8 0%, #ffffff 72%);
@@ -1066,6 +1119,7 @@
       const DIRECTIONS = ["ላይ", "ታች", "ጎን"];
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
+      const royalEmblemMap = { 11: "⚔", 12: "♛", 13: "👑" };
       const DISCARD_TIMEOUT_SEC = 60;
       const PRIVATE_CODE_TTL_SEC = 60;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
@@ -2533,7 +2587,6 @@
         }
       };
 
-      // ከላይ ያሉ የተቃራኒ ካርዶች U-shape ቅርጽ (ዳርና ዳር ወደ ላይ ከፍ ያሉ፣ መሃል ወደ ታች የጎበጡ)
       function renderOpponentTopArc() {
         const arcRow = document.getElementById("opponentArcRow");
         const topLabel = document.getElementById("opponentTopLabel");
@@ -2560,7 +2613,6 @@
         for (let i = 0; i < maxVisual; i++) {
           const mid = (maxVisual - 1) / 2;
           const norm = mid > 0 ? (i - mid) / mid : 0;
-          // U-shape: ግራ ወደ ታች ይዞራል (-deg)፣ ቀኝ ወደ ላይ ይዞራል (+deg)፣ መሃል ወደ ታች ይወርዳል
           const angle = -norm * 18;
           const dropY = (1 - Math.pow(norm, 2)) * 12;
           const cardEl = document.createElement("div");
@@ -2588,6 +2640,16 @@
         });
       }
 
+      function getCardExtraClasses(c, isJ) {
+        const classes = [];
+        if (isJ) classes.push("joker-card");
+        if (c && (c.rank === 11 || c.rank === 12 || c.rank === 13)) {
+          classes.push("royal-card");
+          classes.push("rank-" + String(cardRankText(c)).toLowerCase());
+        }
+        return classes.length ? " " + classes.join(" ") : "";
+      }
+
       function buildCardInnerHTML(c) {
         const isJ = isJokerCard(c);
         const rTxt = cardRankText(c);
@@ -2597,6 +2659,14 @@
             '<div class="card-top"><span>' + rTxt + sTxt + '</span><span class="gold-star-edge">★</span></div>' +
             '<div class="card-center"><span class="gold-star-center">★</span></div>' +
             '<div class="card-bottom"><span class="gold-star-edge">★</span><span>' + rTxt + sTxt + "</span></div>"
+          );
+        }
+        if (c && royalEmblemMap[c.rank]) {
+          const emblem = royalEmblemMap[c.rank];
+          return (
+            '<div class="card-top"><span>' + rTxt + '</span><span>' + sTxt + "</span></div>" +
+            '<div class="card-center"><div class="royal-art"><span class="royal-emblem">' + emblem + '</span><span class="royal-suit">' + sTxt + "</span></div></div>" +
+            '<div class="card-bottom"><span>' + sTxt + '</span><span>' + rTxt + "</span></div>"
           );
         }
         return (
@@ -2610,7 +2680,7 @@
         const isJ = isJokerCard(c);
         const colorCls = isRedSuit(c.suit) ? "red" : "black";
         const mini = document.createElement("div");
-        mini.className = "card mini " + colorCls + (isJ ? " joker-card" : "") + (extraClass ? " " + extraClass : "");
+        mini.className = "card mini " + colorCls + getCardExtraClasses(c, isJ) + (extraClass ? " " + extraClass : "");
         mini.innerHTML = buildCardInnerHTML(c);
         return mini;
       }
@@ -2662,7 +2732,7 @@
         const colorCls = isRedSuit(top.suit) ? "red" : "black";
         const topCardEl = document.createElement("div");
         topCardEl.id = "discardTop";
-        topCardEl.className = "card discard-top-card " + colorCls + (isJ ? " joker-card" : "");
+        topCardEl.className = "card discard-top-card " + colorCls + getCardExtraClasses(top, isJ);
         topCardEl.innerHTML = buildCardInnerHTML(top);
         slot.replaceWith(topCardEl);
       }
@@ -2686,7 +2756,6 @@
         });
       }
 
-      // ከታች ያሉ የተጫዋቹ ካርዶች ቀስተ ደመና (Rainbow ∩) ቅርጽ — መሃል ከፍ ያሉ፣ ዳርና ዳር ወደ ታች የወረዱ
       function renderHand() {
         const row = document.getElementById("handRow");
         if (!row) return;
@@ -2698,12 +2767,11 @@
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          // Rainbow fan: ግራ ወደ ግራ ይዘነበላል (-deg)፣ ቀኝ ወደ ቀኝ ይዘነበላል (+deg)፣ ዳርና ዳር ወደ ታች ይወርዳሉ
           const angle = norm * 16;
           const dropY = Math.pow(norm, 2) * 14;
 
           const el = document.createElement("div");
-          el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
+          el.className = "card hand-card " + colorCls + getCardExtraClasses(c, isJ) + (isSel ? " selected" : "");
           el.innerHTML = buildCardInnerHTML(c);
 
           const baseY = dropY - 12;
