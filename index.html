@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b3d1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>CONQUER 41 — Online Green & Red</title>
+  <link rel="manifest" href="manifest.json" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -1236,6 +1240,12 @@
   </div>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("service-worker.js").catch(function () {});
+      });
+    }
+
     (function () {
       const SUPABASE_URL = "https://bzhbgkidqgudxapeovbx.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_774XnUYFjMtthMHwoL8MyA_1FNKk8Uy";
