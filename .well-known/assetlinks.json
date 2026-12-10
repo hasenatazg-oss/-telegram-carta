@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.hasenatazg.conquer41",
+        "sha256_cert_fingerprints": ["60:7E:42:48:1E:FF:03:1D:3C:19:21:1D:ED:0C:91:28:A9:6D:58:77:80:6E:8E:38:F1:35:E3:6B:F6:1B:96:90"]
+      }
+    }]
