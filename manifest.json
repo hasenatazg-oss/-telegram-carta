@@ -1,6 +1,7 @@
 {
   "name": "CONQUER 41",
   "short_name": "Conquer 41",
+  "description": "Online multiplayer Conquer 41 card game",
   "start_url": "/-telegram-carta/",
   "scope": "/-telegram-carta/",
   "display": "standalone",
