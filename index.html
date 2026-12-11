@@ -25,6 +25,7 @@
       --suit-black: #111827;
       --green: #22c55e;
       --danger: #ef4444;
+      --tg-vh: 100vh;
     }
 
     * {
@@ -39,35 +40,36 @@
 
     html, body {
       width: 100%;
-      min-height: 100%;
+      min-height: var(--tg-vh);
       background: var(--bg-main);
       color: var(--text-main);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-variant-numeric: tabular-nums;
       touch-action: manipulation;
+      overflow-x: hidden;
     }
 
     .app-shell {
       width: 100vw;
-      min-height: 100vh;
-      padding: 42px 8px 44px;
+      min-height: var(--tg-vh);
+      padding: 12px 6px 26px;
       background:
         radial-gradient(circle at 50% 25%, rgba(28, 122, 66, 0.55) 0%, rgba(11, 56, 29, 0.85) 62%, rgba(6, 28, 14, 0.96) 100%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
         #0b3d1f;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       position: relative;
     }
 
     @media (orientation: landscape) {
       .app-shell {
-        padding: 14px 22px 28px;
+        padding: 12px 20px 24px;
       }
       .hand-card {
-        width: 56px !important;
-        height: 82px !important;
+        width: 54px !important;
+        height: 78px !important;
       }
     }
 
@@ -437,7 +439,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
     }
 
     .status-bar {
@@ -497,10 +499,10 @@
 
     .board {
       flex: 1;
-      min-height: 195px;
+      min-height: 168px;
       border: 2px solid var(--gold);
       border-radius: 18px;
-      padding: 8px 10px 10px;
+      padding: 6px 8px 8px;
       background-color: #145a32;
       background-image:
         radial-gradient(circle at 50% 42%, rgba(46, 158, 92, 0.35) 0%, rgba(15, 76, 40, 0.65) 68%, rgba(8, 42, 22, 0.9) 100%),
@@ -509,15 +511,15 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
     }
 
     .opponents-top-zone {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      min-height: 54px;
+      gap: 2px;
+      min-height: 46px;
     }
 
     .opp-label-row {
@@ -534,7 +536,7 @@
 
     .opp-arc-row {
       width: 100%;
-      min-height: 44px;
+      min-height: 36px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -543,8 +545,8 @@
     }
 
     .opp-back-card {
-      width: 26px;
-      height: 39px;
+      width: 24px;
+      height: 36px;
       border-radius: 5px;
       border: 1.5px solid #e2e8f0;
       background:
@@ -557,7 +559,7 @@
         ),
         linear-gradient(155deg, #2563eb 0%, #1e3a8a 100%);
       box-shadow: 0 3px 7px rgba(0, 0, 0, 0.45);
-      margin-left: -10px;
+      margin-left: -9px;
       flex-shrink: 1;
       min-width: 0;
       transition: transform 0.14s ease;
@@ -571,7 +573,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 26px;
+      gap: 24px;
       flex-wrap: wrap;
     }
 
@@ -579,7 +581,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
     }
 
@@ -591,8 +593,8 @@
     }
 
     .turned-card {
-      width: 34px;
-      height: 50px;
+      width: 32px;
+      height: 46px;
       border-radius: 6px;
       background: #ffffff;
       color: var(--suit-black);
@@ -602,9 +604,9 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 2px 3px;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 900;
-      margin-right: -8px;
+      margin-right: -7px;
       z-index: 1;
     }
 
@@ -617,7 +619,7 @@
     }
 
     .turned-center {
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
       text-align: center;
     }
@@ -627,14 +629,14 @@
       color: var(--gold-bright);
       border: 1px solid rgba(253, 224, 71, 0.55);
       border-radius: 999px;
-      padding: 1px 8px;
-      font-size: 10px;
+      padding: 1px 7px;
+      font-size: 9px;
       font-weight: 800;
     }
 
     .pile-back {
-      width: 48px;
-      height: 70px;
+      width: 44px;
+      height: 64px;
       border-radius: 7px;
       border: 2px solid #ffffff;
       background:
@@ -652,22 +654,22 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 13px;
+      font-size: 12px;
       z-index: 2;
     }
 
     .discard-stack-slot {
       position: relative;
-      width: 60px;
-      height: 72px;
+      width: 56px;
+      height: 66px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .pile-empty {
-      width: 48px;
-      height: 70px;
+      width: 44px;
+      height: 64px;
       border-radius: 7px;
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.14);
@@ -680,7 +682,7 @@
     }
 
     .pile-lbl {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       color: rgba(248, 250, 252, 0.9);
       letter-spacing: 0.4px;
@@ -690,8 +692,8 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      max-height: 70px;
+      gap: 8px;
+      max-height: 58px;
       overflow-y: auto;
       width: 100%;
       padding: 2px 4px;
@@ -706,7 +708,7 @@
     }
 
     .meld-chip .card.mini {
-      margin-left: -12px;
+      margin-left: -11px;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
     }
 
@@ -717,19 +719,18 @@
     .auto-hint-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
       align-items: center;
       font-size: 10px;
       color: var(--gold-bright);
-      margin-bottom: 2px;
     }
 
     .hint-tag {
       background: rgba(212, 175, 55, 0.14);
       border: 1px solid var(--gold-soft);
       border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 10px;
+      padding: 2px 6px;
+      font-size: 9.5px;
       font-weight: 800;
       color: var(--gold-bright);
       cursor: pointer;
@@ -739,7 +740,7 @@
       background: rgba(9, 34, 19, 0.94);
       border: 1px solid rgba(212, 175, 55, 0.32);
       border-radius: 14px;
-      padding: 8px 6px 36px;
+      padding: 6px 4px 14px;
       position: relative;
       z-index: 15;
     }
@@ -749,8 +750,9 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 4px;
+      gap: 4px;
+      margin-bottom: 2px;
+      padding: 0 4px;
     }
 
     .selected-info {
@@ -761,11 +763,11 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 132px;
+      min-height: 112px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 18px 34px;
+      padding: 18px 22px 24px;
       overflow-x: auto;
       overflow-y: visible;
       position: relative;
@@ -774,7 +776,7 @@
 
     .card {
       position: relative;
-      border-radius: 7px;
+      border-radius: 6px;
       background: #ffffff;
       color: var(--suit-black);
       border: 1.2px solid #cbd5e1;
@@ -800,12 +802,12 @@
     }
 
     .hand-card {
-      width: 50px;
-      height: 74px;
-      margin-left: -16px;
+      width: 44px;
+      height: 66px;
+      margin-left: -13px;
       flex-shrink: 0;
       cursor: pointer;
-      transform-origin: 50% 155%;
+      transform-origin: 50% 135%;
       touch-action: manipulation;
     }
 
@@ -820,15 +822,15 @@
     }
 
     .card.discard-top-card {
-      width: 48px;
-      height: 70px;
+      width: 44px;
+      height: 64px;
       border: 1.5px solid #e2e8f0;
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
     }
 
     .card.mini {
-      width: 34px;
-      height: 50px;
+      width: 32px;
+      height: 46px;
       border-radius: 5px;
     }
 
@@ -837,30 +839,30 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      line-height: 0.96;
+      line-height: 0.95;
       z-index: 2;
       pointer-events: none;
     }
 
     .corner-tl {
-      top: 3px;
-      left: 3px;
+      top: 2px;
+      left: 2.5px;
     }
 
     .corner-br {
-      bottom: 3px;
-      right: 3px;
+      bottom: 2px;
+      right: 2.5px;
       transform: rotate(180deg);
     }
 
     .c-rank {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
       letter-spacing: -0.4px;
     }
 
     .c-suit {
-      font-size: 9px;
+      font-size: 8.5px;
       line-height: 1;
     }
 
@@ -892,21 +894,21 @@
     }
 
     .clean-center-suit {
-      font-size: 18px;
+      font-size: 16px;
       line-height: 1;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
     .card.mini .clean-center-suit {
-      font-size: 12px;
+      font-size: 11px;
     }
 
     .court-frame {
       position: absolute;
-      top: 5px;
-      bottom: 5px;
-      left: 10px;
-      right: 10px;
+      top: 4px;
+      bottom: 4px;
+      left: 9px;
+      right: 9px;
       border: 1px solid #94a3b8;
       background: #f8fafc;
       overflow: hidden;
@@ -914,10 +916,10 @@
     }
 
     .card.mini .court-frame {
-      top: 4px;
-      bottom: 4px;
-      left: 7px;
-      right: 7px;
+      top: 3px;
+      bottom: 3px;
+      left: 6px;
+      right: 6px;
     }
 
     .court-frame svg {
@@ -931,7 +933,7 @@
       top: 2px;
       right: 2px;
       color: var(--gold-star);
-      font-size: 8.5px;
+      font-size: 8px;
       line-height: 1;
       z-index: 3;
       text-shadow: 0 0 3px rgba(161, 98, 7, 0.75);
@@ -949,13 +951,13 @@
 
     .gold-star-center {
       color: var(--gold-star);
-      font-size: 20px;
+      font-size: 18px;
       line-height: 1;
       text-shadow: 0 1px 4px rgba(161, 98, 7, 0.65);
     }
 
     .card.mini .gold-star-center {
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .end-overlay {
@@ -1297,16 +1299,41 @@
       let myPlayerKey = "";
       let myDisplayName = "@Player";
 
+      function syncTelegramViewport() {
+        try {
+          if (tg && tg.viewportStableHeight) {
+            document.documentElement.style.setProperty("--tg-vh", tg.viewportStableHeight + "px");
+          } else if (tg && tg.viewportHeight) {
+            document.documentElement.style.setProperty("--tg-vh", tg.viewportHeight + "px");
+          } else if (window.visualViewport && window.visualViewport.height) {
+            document.documentElement.style.setProperty("--tg-vh", window.visualViewport.height + "px");
+          } else {
+            document.documentElement.style.setProperty("--tg-vh", window.innerHeight + "px");
+          }
+        } catch (e) {}
+      }
+
       if (tg) {
         try {
           tg.ready();
           tg.expand();
+          syncTelegramViewport();
+          if (typeof tg.onEvent === "function") {
+            tg.onEvent("viewportChanged", syncTelegramViewport);
+          }
           const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
           if (u) {
             myPlayerKey = String(u.id || "");
             myDisplayName = u.username ? "@" + u.username : (u.first_name || "Player");
           }
         } catch (e) {}
+      } else {
+        syncTelegramViewport();
+      }
+
+      window.addEventListener("resize", syncTelegramViewport);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncTelegramViewport);
       }
 
       if (!myPlayerKey) {
@@ -2183,17 +2210,22 @@
         }
         if (id === "waitScreen") renderWaitingRoom();
         if (id === "tableScreen") {
+          syncTelegramViewport();
           window.syncAllFromServer();
           renderAll();
         }
       };
 
       window.goFullscreen = function () {
+        if (tg && tg.expand) {
+          try { tg.expand(); } catch (e) {}
+        }
         if (tg && tg.requestFullscreen) {
           try { tg.requestFullscreen(); } catch (e) {}
         } else if (document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen().catch(function () {});
         }
+        syncTelegramViewport();
       };
 
       window.selectPlayerCount = function (count) {
@@ -3346,8 +3378,8 @@
         for (let i = 0; i < maxVisual; i++) {
           const mid = (maxVisual - 1) / 2;
           const norm = mid > 0 ? (i - mid) / mid : 0;
-          const angle = -norm * 16;
-          const dropY = (1 - Math.pow(norm, 2)) * 10;
+          const angle = -norm * 15;
+          const dropY = (1 - Math.pow(norm, 2)) * 8;
           const cardEl = document.createElement("div");
           cardEl.className = "opp-back-card";
           cardEl.style.zIndex = String(i + 1);
@@ -3549,7 +3581,7 @@
         if (!row) return;
         row.innerHTML = "";
         const total = myHand.length;
-        const compactOverlap = total > 12 ? -18 : total > 9 ? -15 : -13;
+        const compactOverlap = total > 12 ? -15 : total > 9 ? -13 : -11;
 
         myHand.forEach(function (c, idx) {
           const isJ = isJokerCard(c);
@@ -3557,8 +3589,8 @@
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angle = norm * 30;
-          const arcY = Math.pow(norm, 2) * 24 - 10;
+          const angle = norm * 28;
+          const arcY = Math.pow(norm, 2) * 18 - 6;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
@@ -3567,8 +3599,8 @@
           }
           el.innerHTML = buildCardInnerHTML(c);
 
-          const liftOffset = isSel ? -16 : 0;
-          const scaleVal = isSel ? 1.07 : 1;
+          const liftOffset = isSel ? -14 : 0;
+          const scaleVal = isSel ? 1.06 : 1;
           el.style.zIndex = String(isSel ? 45 + idx : idx + 1);
           el.style.transform =
             "translateY(" + (arcY + liftOffset).toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg) scale(" + scaleVal + ")";
