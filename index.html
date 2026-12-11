@@ -32,6 +32,7 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -43,6 +44,7 @@
       color: var(--text-main);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-variant-numeric: tabular-nums;
+      touch-action: manipulation;
     }
 
     .app-shell {
@@ -124,6 +126,7 @@
       border-radius: 8px;
       font-size: 11px;
       font-weight: 700;
+      touch-action: manipulation;
     }
 
     select, input {
@@ -494,7 +497,7 @@
 
     .board {
       flex: 1;
-      min-height: 270px;
+      min-height: 250px;
       border: 2px solid var(--gold);
       border-radius: 18px;
       padding: 8px 10px 12px;
@@ -514,7 +517,7 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      min-height: 70px;
+      min-height: 68px;
     }
 
     .opp-label-row {
@@ -531,12 +534,12 @@
 
     .opp-arc-row {
       width: 100%;
-      min-height: 58px;
+      min-height: 56px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
       padding-top: 2px;
-      overflow: visible;
+      overflow: hidden;
     }
 
     .opp-back-card {
@@ -718,7 +721,7 @@
       align-items: center;
       font-size: 10px;
       color: var(--gold-bright);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .hint-tag {
@@ -733,10 +736,12 @@
     }
 
     .dock {
-      background: rgba(9, 34, 19, 0.86);
-      border: 1px solid rgba(212, 175, 55, 0.24);
+      background: rgba(9, 34, 19, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.28);
       border-radius: 14px;
-      padding: 8px 8px 10px;
+      padding: 8px 8px 12px;
+      position: relative;
+      z-index: 15;
     }
 
     .dock-top {
@@ -756,12 +761,15 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 104px;
+      min-height: 118px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px 10px;
-      overflow: visible;
+      padding: 20px 12px 18px;
+      overflow-x: auto;
+      overflow-y: visible;
+      position: relative;
+      z-index: 20;
     }
 
     .card {
@@ -774,7 +782,7 @@
       overflow: hidden;
       font-family: Georgia, "Times New Roman", serif;
       font-weight: 900;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
     }
 
     .card.red {
@@ -794,11 +802,11 @@
     .hand-card {
       width: 52px;
       height: 78px;
-      margin-left: -13px;
-      flex-shrink: 1;
-      min-width: 0;
+      margin-left: -12px;
+      flex-shrink: 0;
       cursor: pointer;
       transform-origin: center center;
+      touch-action: manipulation;
     }
 
     .hand-card:first-child {
@@ -806,9 +814,9 @@
     }
 
     .hand-card.selected {
-      border: 1.5px solid var(--gold-star);
-      box-shadow: 0 8px 18px rgba(253, 224, 71, 0.72);
-      z-index: 30 !important;
+      border: 2px solid var(--gold-star);
+      box-shadow: 0 8px 18px rgba(253, 224, 71, 0.85);
+      z-index: 45 !important;
     }
 
     .card.discard-top-card {
@@ -2906,7 +2914,6 @@
         return isJokerCard(c) ? "★" + base : base;
       }
 
-      // J, Q, K = 10; A (rank 1) = 11 by default (or 1 in low-Ace run starting at 1)
       function cardPointValue(rank, isAceLowRun) {
         if (rank === 1) return isAceLowRun ? 1 : 11;
         if (rank >= 11) return 10;
@@ -3125,8 +3132,8 @@
         setText("selectedSummary", "ተመርጠዋል: " + chosen.length);
       }
 
-      async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields) {
-        myHand = detectRunsAndSets(nextHand).arrangedHand;
+      async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields, skipReorder) {
+        myHand = skipReorder ? nextHand.slice() : detectRunsAndSets(nextHand).arrangedHand;
         if (extraPlayerFields && typeof extraPlayerFields.has_opened === "boolean") {
           hasOpened = extraPlayerFields.has_opened;
         }
@@ -3143,7 +3150,7 @@
           if (nextGameFields && gameState) {
             gameState = Object.assign({}, gameState, nextGameFields);
           }
-          renderAll();
+          renderAll(skipReorder);
           return;
         }
 
@@ -3171,7 +3178,7 @@
           }
 
           await loadRoomPlayers(currentRoom.id);
-          renderAll();
+          renderAll(skipReorder);
         } catch (e) {}
       }
 
@@ -3250,7 +3257,6 @@
         );
       };
 
-      // ገቢ (Lay-off onto any existing meld on the table — own or opponent's)
       window.layOffCard = async function () {
         if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
         if (!hasOpened) return alert("መጀመሪያ 41 ነጥብ አሳይተው ይክፈቱ።");
@@ -3543,25 +3549,32 @@
         if (!row) return;
         row.innerHTML = "";
         const total = myHand.length;
+        const compactOverlap = total > 10 ? -16 : -12;
+
         myHand.forEach(function (c, idx) {
           const isJ = isJokerCard(c);
           const isSel = selectedIds.has(c.id);
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angle = norm * 9;
-          const dropY = Math.pow(norm, 2) * 5;
+          const angle = norm * 6;
+          const dropY = Math.pow(norm, 2) * 3;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
+          if (idx > 0) {
+            el.style.marginLeft = compactOverlap + "px";
+          }
           el.innerHTML = buildCardInnerHTML(c);
 
-          const baseY = dropY - 4;
-          el.style.zIndex = String(isSel ? 30 + idx : idx + 1);
+          const baseY = dropY;
+          el.style.zIndex = String(isSel ? 45 + idx : idx + 1);
           el.style.transform = isSel
-            ? "translateY(" + (baseY - 12).toFixed(1) + "px) scale(1.04) rotate(" + angle.toFixed(1) + "deg)"
+            ? "translateY(" + (baseY - 12).toFixed(1) + "px) scale(1.05) rotate(" + angle.toFixed(1) + "deg)"
             : "translateY(" + baseY.toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg)";
-          el.onclick = function () {
+
+          el.onclick = function (ev) {
+            ev.stopPropagation();
             if (isEliminated) return;
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else selectedIds.add(c.id);
@@ -3572,8 +3585,12 @@
         });
       }
 
-      function renderAll() {
-        autoArrangeHand(true);
+      function renderAll(skipReorder) {
+        if (!skipReorder) {
+          autoArrangeHand(true);
+        } else {
+          renderDetectedGroups(detectRunsAndSets(myHand).groups);
+        }
         syncLobbyJokerUI();
         renderPlayersStrip();
         renderOpponentTopArc();
