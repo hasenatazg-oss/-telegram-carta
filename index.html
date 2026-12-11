@@ -779,11 +779,11 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 116px;
+      min-height: 112px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 10px 24px;
+      padding: 18px 10px 20px;
       overflow-x: hidden;
       overflow-y: visible;
       position: relative;
@@ -820,10 +820,10 @@
     .hand-card {
       width: var(--card-w);
       height: var(--card-h);
-      margin-left: -14px;
+      margin-left: -12px;
       flex-shrink: 0;
       cursor: pointer;
-      transform-origin: 50% 175%;
+      transform-origin: 50% 160%;
       touch-action: manipulation;
     }
 
@@ -3599,13 +3599,15 @@
 
         let overlapPx = -10;
         if (totalCards > 1) {
-          const stepNeeded = (availW - baseCardW) / (totalCards - 1);
-          overlapPx = Math.min(-6, Math.floor(stepNeeded - baseCardW));
+          const desiredStep = Math.min(26, Math.max(12, Math.floor(availW / Math.max(totalCards, 6))));
+          const stepToFit = Math.floor((availW - baseCardW) / (totalCards - 1));
+          const effectiveStep = Math.min(desiredStep, stepToFit);
+          overlapPx = Math.min(-6, effectiveStep - baseCardW);
         }
 
-        const spanFactor = Math.min(1.15, Math.max(0.65, totalCards / 13));
-        const maxAngleDeg = 32 * spanFactor;
-        const maxArcLiftPx = 22 * spanFactor;
+        const smallCountFactor = totalCards <= 3 ? 0.35 : Math.min(1.1, totalCards / 13);
+        const maxAngleDeg = 28 * smallCountFactor;
+        const maxArcLiftPx = 18 * smallCountFactor;
 
         return {
           overlapPx: overlapPx,
@@ -3630,7 +3632,7 @@
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
           const angle = norm * metrics.maxAngleDeg;
-          const arcY = -(1 - Math.pow(norm, 2)) * metrics.maxArcLiftPx + 8;
+          const arcY = -(1 - Math.pow(norm, 2)) * metrics.maxArcLiftPx + 6;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
@@ -3639,8 +3641,8 @@
           }
           el.innerHTML = buildCardInnerHTML(c);
 
-          const liftOffset = isSel ? -16 : 0;
-          const scaleVal = isSel ? 1.06 : 1;
+          const liftOffset = isSel ? -12 : 0;
+          const scaleVal = isSel ? 1.05 : 1;
           el.style.zIndex = String(isSel ? 50 + idx : idx + 1);
           el.style.transform =
             "translateY(" + (arcY + liftOffset).toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg) scale(" + scaleVal + ")";
