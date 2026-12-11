@@ -224,59 +224,45 @@
       color: var(--gold-bright);
     }
 
-    /* Separate standalone Joker naming table positioned strictly between timer bar and card board */
-    .standalone-joker-table {
+    /* Completely independent standalone Joker naming table with its own border and table surface */
+    .joker-standalone-table-card {
       width: 100%;
-      max-width: 560px;
-      margin: 2px auto;
-      background: rgba(8, 33, 18, 0.96);
-      border: 1.5px solid var(--gold);
-      border-radius: 12px;
-      padding: 6px 8px;
+      margin: 3px 0;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(34, 139, 75, 0.35) 0%, rgba(10, 44, 24, 0.95) 85%);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 7px 9px;
       display: none;
       flex-direction: column;
-      gap: 5px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      gap: 6px;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.4);
       z-index: 18;
     }
 
-    .standalone-joker-table.active {
+    .joker-standalone-table-card.active {
       display: flex;
     }
 
-    .joker-table-head {
+    .joker-table-title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--gold-bright);
-    }
-
-    .joker-sec-pill {
-      background: var(--gold-bright);
-      color: #09090b;
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 10px;
-      font-weight: 900;
-    }
-
-    .joker-sec-pill.danger {
-      background: var(--danger);
-      color: #ffffff;
     }
 
     .joker-choice-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      gap: 6px;
       width: 100%;
     }
 
     .joker-choice-btn {
-      background: rgba(12, 44, 24, 0.92);
+      background: rgba(9, 34, 19, 0.95);
       color: var(--text-main);
       border: 1.5px solid var(--gold-soft);
       padding: 6px 4px;
@@ -1194,10 +1180,9 @@
         <div class="players-strip" id="playersStrip"></div>
 
         <!-- Dedicated standalone Joker naming table between the timer bar and the card board -->
-        <div id="jokerPickerBox" class="standalone-joker-table">
-          <div class="joker-table-head">
-            <span id="jokerPickerBannerText">🎲 የጆከር መሰየሚያ ጠረጴዛ:</span>
-            <span class="joker-sec-pill" id="jokerPickTimerBadge">60s</span>
+        <div id="jokerPickerBox" class="joker-standalone-table-card">
+          <div class="joker-table-title-row">
+            <span id="jokerPickerBannerText">★ የጆከር ስያሜ ጠረጴዛ</span>
           </div>
           <div class="joker-choice-grid">
             <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="pickDrawnJokerMode('ላይ')">ላይ</button>
@@ -1471,8 +1456,7 @@
           return;
         }
 
-        const remSec = getJokerPickRemainingSec();
-        if (remSec <= 0) {
+        if (getJokerPickRemainingSec() <= 0) {
           box.classList.remove("active");
           return;
         }
@@ -1482,14 +1466,8 @@
         const pName = pickerPlayer ? pickerPlayer.display_name : myDisplayName;
         setText(
           "jokerPickerBannerText",
-          "🎲 የጆከር ጠረጴዛ — " + pName + " ብቻ ይሰይሙ:"
+          "★ የጆከር ስያሜ ጠረጴዛ — " + pName
         );
-
-        const badge = document.getElementById("jokerPickTimerBadge");
-        if (badge) {
-          badge.textContent = remSec + "s";
-          badge.classList.toggle("danger", remSec <= 10);
-        }
 
         const activeMode = gameState.joker_direction || drawnJokerMode || "ላይ";
         box.querySelectorAll(".joker-choice-btn").forEach(function (btn) {
