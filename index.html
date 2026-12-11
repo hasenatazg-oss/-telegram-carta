@@ -740,12 +740,13 @@
       overflow: visible;
     }
 
+    /* Unified high-clarity card geometry matching the crisp 3♦ look across all ranks */
     .card {
       position: relative;
       border-radius: 6px;
       background: #ffffff;
       color: var(--suit-black);
-      border: 1px solid #cbd5e1;
+      border: 1.2px solid #cbd5e1;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42);
       overflow: hidden;
       font-family: Georgia, "Times New Roman", serif;
@@ -789,14 +790,14 @@
 
     .card.discard-top-card {
       width: 52px;
-      height: 76px;
+      height: 78px;
       border: 1.5px solid #e2e8f0;
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
     }
 
     .card.mini {
       width: 36px;
-      height: 52px;
+      height: 54px;
       border-radius: 5px;
     }
 
@@ -805,41 +806,41 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      line-height: 0.92;
+      line-height: 0.96;
       z-index: 2;
       pointer-events: none;
     }
 
     .corner-tl {
-      top: 2.5px;
-      left: 2.5px;
+      top: 3px;
+      left: 3px;
     }
 
     .corner-br {
-      bottom: 2.5px;
-      right: 2.5px;
+      bottom: 3px;
+      right: 3px;
       transform: rotate(180deg);
     }
 
     .c-rank {
       font-size: 10px;
       font-weight: 900;
-      letter-spacing: -0.6px;
+      letter-spacing: -0.4px;
     }
 
     .c-suit {
       font-size: 9px;
-      line-height: 0.95;
+      line-height: 1;
     }
 
     .card.mini .corner-tl {
-      top: 1.5px;
-      left: 1.5px;
+      top: 2px;
+      left: 2px;
     }
 
     .card.mini .corner-br {
-      bottom: 1.5px;
-      right: 1.5px;
+      bottom: 2px;
+      right: 2px;
     }
 
     .card.mini .c-rank {
@@ -850,44 +851,23 @@
       font-size: 6.5px;
     }
 
-    .pip-field {
+    .clean-center-wrap {
       position: absolute;
-      top: 7px;
-      bottom: 7px;
-      left: 11px;
-      right: 11px;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
     }
 
-    .card.mini .pip-field {
-      top: 5px;
-      bottom: 5px;
-      left: 8px;
-      right: 8px;
-    }
-
-    .pip-dot {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      font-size: 9.5px;
+    .clean-center-suit {
+      font-size: 18px;
       line-height: 1;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
-    .pip-dot.ace-pip {
-      font-size: 20px;
-    }
-
-    .pip-dot.flip {
-      transform: translate(-50%, -50%) rotate(180deg);
-    }
-
-    .card.mini .pip-dot {
-      font-size: 6.5px;
-    }
-
-    .card.mini .pip-dot.ace-pip {
-      font-size: 14px;
+    .card.mini .clean-center-suit {
+      font-size: 13px;
     }
 
     .court-frame {
@@ -1087,7 +1067,7 @@
             <span id="lobbyTimerBadge">ቆጣሪ: 60s</span>
           </div>
           <div id="availableRoomsList">
-            <div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ ወይም በኮድ ይቀላቀሉ</div>
+            <div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ፣ በኮድ ይቀላቀሉ ወይም ከኮምፒተር ጋር ይጫወቱ</div>
           </div>
         </div>
 
@@ -1105,6 +1085,7 @@
           <div class="row-flex">
             <button style="flex:1;" onclick="createGameRoom(false)">+ Create Game</button>
             <button class="ghost" style="flex:1;" onclick="createGameRoom(true)">🔒 Private Game</button>
+            <button class="ghost" style="flex:1;" onclick="startSoloVsComputer()">🤖 vs ኮምፒተር</button>
           </div>
 
           <div id="privateInviteBox" class="private-invite-box">
@@ -1172,6 +1153,7 @@
 
         <div class="row-flex" style="justify-content:center;">
           <button class="ghost" onclick="showScreen('homeScreen')">← Lobby</button>
+          <button class="ghost" onclick="addComputerBotToLobby()">+ 🤖 Bot</button>
           <button onclick="startOnlineMatch()">ጀምር (ካርድ ስጥ)</button>
         </div>
       </div>
@@ -1326,27 +1308,12 @@
       const PRIVATE_CODE_TTL_SEC = 60;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
 
-      const PIP_COORDS = {
-        1: [[50, 50]],
-        2: [[50, 16], [50, 84]],
-        3: [[50, 16], [50, 50], [50, 84]],
-        4: [[28, 16], [72, 16], [28, 84], [72, 84]],
-        5: [[28, 16], [72, 16], [50, 50], [28, 84], [72, 84]],
-        6: [[28, 16], [72, 16], [28, 50], [72, 50], [28, 84], [72, 84]],
-        7: [[28, 16], [72, 16], [50, 33], [28, 50], [72, 50], [28, 84], [72, 84]],
-        8: [[28, 16], [72, 16], [50, 33], [28, 50], [72, 50], [50, 67], [28, 84], [72, 84]],
-        9: [[28, 15], [72, 15], [28, 38], [72, 38], [50, 50], [28, 62], [72, 62], [28, 85], [72, 85]],
-        10: [[28, 15], [72, 15], [50, 27], [28, 38], [72, 38], [28, 62], [72, 62], [50, 73], [28, 85], [72, 85]]
-      };
-
       let playerCount = 2;
       let publicRooms = [];
       let currentRoom = null;
       let roomPlayers = [];
       let gameState = null;
 
-      // Only mode ("ላይ" | "ጎን-ላይ" | "ታች") is chosen by lottery in lobby;
-      // actual joker rank & color come automatically from the in-game card according to the mode.
       let lobbyJokerConfig = {
         mode: "ላይ",
         drawnByLottery: true
@@ -1370,10 +1337,18 @@
       let totalOpenedPoints = 0;
       let pickedDiscardThisTurn = false;
       let isEliminated = false;
-      let discardSecondsLeft = DISCARD_TIMEOUT_SEC;
       let roomChannel = null;
       let lobbyChannel = null;
       let isSyncingNow = false;
+      let botTurnTimer = null;
+
+      function isBotPlayer(p) {
+        return Boolean(p && (p.is_bot || String(p.player_key || "").startsWith("bot_")));
+      }
+
+      function hasBotInMatch() {
+        return roomPlayers.some(isBotPlayer);
+      }
 
       function setText(id, text) {
         const el = document.getElementById(id);
@@ -1610,7 +1585,6 @@
         if (modeLabel === "ታች") {
           return r === 1 ? 13 : r - 1;
         }
-        // "ጎን-ላይ" uses the active card's rank directly
         return r;
       }
 
@@ -1690,7 +1664,7 @@
       }
 
       function broadcastTableUpdate(payloadObj) {
-        if (!roomChannel || !sb || !onlineReady) return;
+        if (!roomChannel || !sb || !onlineReady || hasBotInMatch()) return;
         try {
           roomChannel.send({
             type: "broadcast",
@@ -1709,7 +1683,7 @@
       }
 
       function broadcastRematchEvent(actionType, extra) {
-        if (!roomChannel || !sb || !onlineReady) return;
+        if (!roomChannel || !sb || !onlineReady || hasBotInMatch()) return;
         try {
           roomChannel.send({
             type: "broadcast",
@@ -1740,6 +1714,93 @@
           turned_card: incomingTurned,
           joker_direction: incomingDir
         });
+      }
+
+      function scheduleBotTurnIfNeeded() {
+        if (botTurnTimer) {
+          clearTimeout(botTurnTimer);
+          botTurnTimer = null;
+        }
+        if (!gameState || gameState.winner_name || currentScreen !== "tableScreen") return;
+
+        const curPlayer = roomPlayers.find(function (p) {
+          return p.player_key === gameState.current_turn_key;
+        });
+        if (!curPlayer || !isBotPlayer(curPlayer) || curPlayer.is_eliminated) return;
+
+        botTurnTimer = setTimeout(async function () {
+          if (!gameState || gameState.winner_name) return;
+          const botIdx = roomPlayers.findIndex(function (p) { return p.player_key === curPlayer.player_key; });
+          if (botIdx === -1) return;
+
+          const bot = roomPlayers[botIdx];
+          let hand = Array.isArray(bot.hand) ? bot.hand.slice() : [];
+          const pile = Array.isArray(gameState.draw_pile) ? gameState.draw_pile.slice() : [];
+          const disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
+          let melds = Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : [];
+          let botOpened = Boolean(bot.has_opened);
+          let botPoints = Number(bot.opened_points || 0);
+
+          if (hand.length < 14 && pile.length > 0) {
+            hand.push(pile.pop());
+          }
+
+          const detected = detectRunsAndSets(hand);
+          hand = detected.arrangedHand;
+
+          if (!botOpened && detected.groups.length > 0) {
+            const sumPts = detected.groups.reduce(function (s, g) { return s + g.points; }, 0);
+            if (botPoints + sumPts >= 41) {
+              const meldCardIds = new Set();
+              detected.groups.forEach(function (g) {
+                g.cards.forEach(function (c) { meldCardIds.add(c.id); });
+                melds.push({
+                  id: Math.random().toString(36).slice(2, 8),
+                  ownerKey: bot.player_key,
+                  ownerName: bot.display_name,
+                  type: g.type.toLowerCase(),
+                  cards: g.cards
+                });
+              });
+              hand = hand.filter(function (c) { return !meldCardIds.has(c.id); });
+              botOpened = true;
+              botPoints += sumPts;
+            }
+          }
+
+          let won = false;
+          if (hand.length > 0) {
+            // Discard highest non-joker card when possible
+            let dropIdx = hand.findIndex(function (c) { return !isJokerCard(c); });
+            if (dropIdx === -1) dropIdx = hand.length - 1;
+            const dropped = hand.splice(dropIdx, 1)[0];
+            disc.push(dropped);
+            if (hand.length === 0) won = true;
+          } else {
+            won = true;
+          }
+
+          roomPlayers[botIdx] = Object.assign({}, bot, {
+            hand: hand,
+            has_opened: botOpened,
+            opened_points: botPoints
+          });
+
+          const nextTurnKey = won ? bot.player_key : getNextTurnPlayerKey(bot.player_key);
+          gameState = Object.assign({}, gameState, {
+            draw_pile: pile,
+            discard_pile: disc,
+            table_melds: melds,
+            current_turn_key: nextTurnKey,
+            is_opening_phase: false,
+            has_drawn_this_turn: false,
+            turn_started_at: new Date().toISOString(),
+            winner_name: won ? bot.display_name : null,
+            updated_at: new Date().toISOString()
+          });
+
+          renderAll();
+        }, 900);
       }
 
       function renderEndGameOverlay() {
@@ -1847,6 +1908,10 @@
       }
 
       window.requestRematch = function () {
+        if (hasBotInMatch()) {
+          window.startOnlineMatch();
+          return;
+        }
         rematchState = {
           requesterKey: myPlayerKey,
           requesterName: myDisplayName,
@@ -1857,11 +1922,6 @@
           requesterKey: myPlayerKey,
           requesterName: myDisplayName
         });
-
-        if (!onlineReady && roomPlayers.length <= 2) {
-          renderEndGameOverlay();
-          return;
-        }
         renderEndGameOverlay();
       };
 
@@ -1899,6 +1959,10 @@
       };
 
       window.returnToLobby = async function () {
+        if (botTurnTimer) {
+          clearTimeout(botTurnTimer);
+          botTurnTimer = null;
+        }
         const overlay = document.getElementById("endOverlay");
         if (overlay) overlay.classList.remove("active");
         rematchState = {
@@ -1928,19 +1992,25 @@
         }
         renderLobbyWaitingSummary();
 
-        if (currentScreen === "tableScreen" && gameState && gameState.current_turn_key && !gameState.winner_name) {
+        if (
+          currentScreen === "tableScreen" &&
+          gameState &&
+          gameState.current_turn_key &&
+          !gameState.winner_name &&
+          !hasBotInMatch()
+        ) {
           const startedMs = new Date(gameState.turn_started_at).getTime();
           const duration = gameState.turn_duration_sec || DISCARD_TIMEOUT_SEC;
           const elapsedSec = Math.floor((Date.now() - startedMs) / 1000);
-          discardSecondsLeft = Math.max(0, duration - elapsedSec);
-          renderDiscardTimer();
+          const remSec = Math.max(0, duration - elapsedSec);
+          renderDiscardTimer(remSec);
 
-          if (discardSecondsLeft === 0 && isMyTurn() && !isEliminated) {
+          if (remSec === 0 && isMyTurn() && !isEliminated) {
             handleMyTurnTimeout();
           }
         }
 
-        if (sb && onlineReady && currentRoom && (currentScreen === "tableScreen" || currentScreen === "waitScreen")) {
+        if (sb && onlineReady && currentRoom && !hasBotInMatch() && (currentScreen === "tableScreen" || currentScreen === "waitScreen")) {
           await silentBackgroundSync();
         }
       }, 1500);
@@ -1983,7 +2053,7 @@
         selectedIds.clear();
         const nextKey = getNextTurnPlayerKey(myPlayerKey);
 
-        if (sb && currentRoom && onlineReady) {
+        if (sb && currentRoom && onlineReady && !hasBotInMatch()) {
           try {
             await sb
               .from("room_players")
@@ -2010,16 +2080,22 @@
         renderAll();
       }
 
-      function renderDiscardTimer() {
+      function renderDiscardTimer(secVal) {
         const badge = document.getElementById("discardTimerBadge");
         if (!badge) return;
+        if (hasBotInMatch()) {
+          badge.textContent = "🤖 Bot";
+          badge.classList.remove("danger");
+          return;
+        }
         if (isEliminated) {
           badge.textContent = "⛔ ውጪ";
           badge.classList.add("danger");
           return;
         }
-        badge.textContent = "⏱ " + discardSecondsLeft + "s";
-        badge.classList.toggle("danger", discardSecondsLeft <= 10);
+        const s = typeof secVal === "number" ? secVal : DISCARD_TIMEOUT_SEC;
+        badge.textContent = "⏱ " + s + "s";
+        badge.classList.toggle("danger", s <= 10);
       }
 
       function syncActionButtons() {
@@ -2111,6 +2187,67 @@
         return Math.random().toString(36).substring(2, 8).toUpperCase();
       }
 
+      window.addComputerBotToLobby = function () {
+        if (!currentRoom) return;
+        const botIndex = roomPlayers.filter(isBotPlayer).length + 1;
+        if (roomPlayers.length >= currentRoom.max_players) {
+          currentRoom.max_players = roomPlayers.length + 1;
+        }
+        roomPlayers.push({
+          room_id: currentRoom.id,
+          player_key: "bot_" + botIndex + "_" + Math.random().toString(36).slice(2, 6),
+          display_name: "🤖 Bot " + botIndex,
+          seat_order: roomPlayers.length + 1,
+          hand: [],
+          is_starter: false,
+          has_opened: false,
+          opened_points: 0,
+          is_eliminated: false,
+          is_bot: true
+        });
+        renderWaitingRoom();
+      };
+
+      window.startSoloVsComputer = async function () {
+        onLobbyJokerSettingChange();
+        const code = makeCode();
+        currentRoom = {
+          id: "bot-room-" + code,
+          code: code,
+          max_players: 2,
+          joined_count: 2,
+          is_private: false,
+          status: "playing"
+        };
+        roomPlayers = [
+          {
+            room_id: currentRoom.id,
+            player_key: myPlayerKey,
+            display_name: myDisplayName,
+            seat_order: 1,
+            hand: [],
+            is_starter: true,
+            has_opened: false,
+            opened_points: 0,
+            is_eliminated: false,
+            is_bot: false
+          },
+          {
+            room_id: currentRoom.id,
+            player_key: "bot_1",
+            display_name: "🤖 ኮምፒተር",
+            seat_order: 2,
+            hand: [],
+            is_starter: false,
+            has_opened: false,
+            opened_points: 0,
+            is_eliminated: false,
+            is_bot: true
+          }
+        ];
+        await window.startOnlineMatch();
+      };
+
       async function fetchPublicRooms() {
         if (!sb || !onlineReady) {
           renderRooms();
@@ -2149,7 +2286,7 @@
 
         if (!wrap) return;
         if (!waiting.length) {
-          wrap.innerHTML = '<div class="empty-box">♠ ♥ አዲስ ክፍል ከታች ይፍጠሩ ወይም በኮድ ይቀላቀሉ</div>';
+          wrap.innerHTML = '<div class="empty-box">♠ ♥ አዲስ ክፍል ይፍጠሩ፣ በኮድ ይግቡ ወይም «🤖 vs ኮምፒተር» ይጫኑ</div>';
           return;
         }
 
@@ -2187,7 +2324,9 @@
         );
         setText(
           "waitPlayersCountText",
-          "ጠብቅ: " + needed + " (" + roomPlayers.length + "/" + currentRoom.max_players + ")"
+          needed > 0
+            ? "ጠብቅ: " + needed + " (ወይም + 🤖 Bot / ጀምር ይጫኑ)"
+            : roomPlayers.length + "/" + currentRoom.max_players + " ዝግጁ"
         );
         const chips = document.getElementById("waitPlayersChips");
         if (chips) {
@@ -2357,7 +2496,7 @@
       }
 
       window.syncAllFromServer = async function () {
-        if (!sb || !onlineReady) {
+        if (!sb || !onlineReady || hasBotInMatch()) {
           autoArrangeHand(true);
           renderAll();
           return;
@@ -2631,21 +2770,30 @@
         const overlay = document.getElementById("endOverlay");
         if (overlay) overlay.classList.remove("active");
 
-        const players = roomPlayers.length
-          ? roomPlayers.slice().sort(function (a, b) { return a.seat_order - b.seat_order; })
-          : [{
-              room_id: currentRoom.id,
-              player_key: myPlayerKey,
-              display_name: myDisplayName,
-              seat_order: 1,
-              is_starter: true
-            }];
+        // If starting alone in lobby, automatically add a computer opponent so anyone can play solo
+        if (roomPlayers.length < 2) {
+          roomPlayers.push({
+            room_id: currentRoom.id,
+            player_key: "bot_1",
+            display_name: "🤖 ኮምፒተር",
+            seat_order: roomPlayers.length + 1,
+            hand: [],
+            is_starter: false,
+            has_opened: false,
+            opened_points: 0,
+            is_eliminated: false,
+            is_bot: true
+          });
+        }
 
-        const deck = buildDeck(currentRoom.max_players);
+        const players = roomPlayers
+          .slice()
+          .sort(function (a, b) { return a.seat_order - b.seat_order; });
+
+        const deck = buildDeck(Math.max(currentRoom.max_players, players.length));
         const starterIndex = 0;
         const starterKey = players[starterIndex].player_key;
 
-        // Turned card from deck determines rank & color automatically; player never chooses rank/color.
         const rawTurned = deck.pop() || { suit: "spades", rank: 1 };
         const turnedCard = normalizeTurnedCard(rawTurned);
         const jokerMode = JOKER_MODES.includes(lobbyJokerConfig.mode) ? lobbyJokerConfig.mode : "ላይ";
@@ -2682,7 +2830,7 @@
 
         initialState.draw_pile = deck;
 
-        if (!sb || !onlineReady) {
+        if (!sb || !onlineReady || hasBotInMatch()) {
           roomPlayers = updatedPlayers;
           gameState = initialState;
           currentRoom.status = "playing";
@@ -2974,7 +3122,12 @@
           totalOpenedPoints = extraPlayerFields.opened_points;
         }
 
-        if (!sb || !onlineReady || !currentRoom) {
+        const myIdx = roomPlayers.findIndex(function (p) { return p.player_key === myPlayerKey; });
+        if (myIdx !== -1) {
+          roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand }, extraPlayerFields || {});
+        }
+
+        if (!sb || !onlineReady || !currentRoom || hasBotInMatch()) {
           if (nextGameFields && gameState) {
             gameState = Object.assign({}, gameState, nextGameFields);
           }
@@ -3138,7 +3291,7 @@
           winner_name: won ? myDisplayName : null
         });
 
-        if (won && sb && onlineReady && currentRoom) {
+        if (won && sb && onlineReady && currentRoom && !hasBotInMatch()) {
           try {
             await sb.from("rooms").update({ status: "finished" }).eq("id", currentRoom.id);
           } catch (e) {}
@@ -3275,21 +3428,11 @@
           );
         }
 
-        const coords = PIP_COORDS[c.rank] || [[50, 50]];
-        const isAce = c.rank === 1;
-        let pipsHTML = '<div class="pip-field">';
-        for (let i = 0; i < coords.length; i++) {
-          const x = coords[i][0];
-          const y = coords[i][1];
-          const flipCls = !isAce && y > 55 ? " flip" : "";
-          const aceCls = isAce ? " ace-pip" : "";
-          pipsHTML +=
-            '<span class="pip-dot' + aceCls + flipCls + '" style="left:' + x + '%; top:' + y + '%;">' +
-              sTxt +
-            '</span>';
-        }
-        pipsHTML += "</div>";
-        return corners + pipsHTML;
+        // Clean, crisp 3♦-style center emblem for all number/ace cards so every card has identical clarity
+        return (
+          corners +
+          '<div class="clean-center-wrap"><span class="clean-center-suit">' + sTxt + '</span></div>'
+        );
       }
 
       function renderMiniCardEl(c, extraClass) {
@@ -3425,6 +3568,7 @@
         syncDrawStatusText();
         syncActionButtons();
         renderEndGameOverlay();
+        scheduleBotTurnIfNeeded();
       }
 
       subscribeToLobby();
