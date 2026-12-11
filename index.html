@@ -50,7 +50,7 @@
     .app-shell {
       width: 100vw;
       min-height: 100vh;
-      padding: 46px 10px 14px;
+      padding: 46px 10px 16px;
       background:
         radial-gradient(circle at 50% 25%, rgba(28, 122, 66, 0.55) 0%, rgba(11, 56, 29, 0.85) 62%, rgba(6, 28, 14, 0.96) 100%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
@@ -497,10 +497,10 @@
 
     .board {
       flex: 1;
-      min-height: 250px;
+      min-height: 235px;
       border: 2px solid var(--gold);
       border-radius: 18px;
-      padding: 8px 10px 12px;
+      padding: 8px 10px 10px;
       background-color: #145a32;
       background-image:
         radial-gradient(circle at 50% 42%, rgba(46, 158, 92, 0.35) 0%, rgba(15, 76, 40, 0.65) 68%, rgba(8, 42, 22, 0.9) 100%),
@@ -509,7 +509,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .opponents-top-zone {
@@ -517,7 +517,7 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      min-height: 68px;
+      min-height: 64px;
     }
 
     .opp-label-row {
@@ -534,7 +534,7 @@
 
     .opp-arc-row {
       width: 100%;
-      min-height: 56px;
+      min-height: 54px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -691,7 +691,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      max-height: 92px;
+      max-height: 84px;
       overflow-y: auto;
       width: 100%;
       padding: 2px 4px;
@@ -736,10 +736,10 @@
     }
 
     .dock {
-      background: rgba(9, 34, 19, 0.9);
+      background: rgba(9, 34, 19, 0.92);
       border: 1px solid rgba(212, 175, 55, 0.28);
       border-radius: 14px;
-      padding: 8px 8px 12px;
+      padding: 8px 8px 16px;
       position: relative;
       z-index: 15;
     }
@@ -761,11 +761,11 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 118px;
+      min-height: 126px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 12px 18px;
+      padding: 20px 14px 24px;
       overflow-x: auto;
       overflow-y: visible;
       position: relative;
@@ -782,7 +782,7 @@
       overflow: hidden;
       font-family: Georgia, "Times New Roman", serif;
       font-weight: 900;
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
     }
 
     .card.red {
@@ -802,10 +802,10 @@
     .hand-card {
       width: 52px;
       height: 78px;
-      margin-left: -12px;
+      margin-left: -13px;
       flex-shrink: 0;
       cursor: pointer;
-      transform-origin: center center;
+      transform-origin: center 75%;
       touch-action: manipulation;
     }
 
@@ -3549,7 +3549,7 @@
         if (!row) return;
         row.innerHTML = "";
         const total = myHand.length;
-        const compactOverlap = total > 10 ? -16 : -12;
+        const compactOverlap = total > 12 ? -17 : total > 9 ? -14 : -11;
 
         myHand.forEach(function (c, idx) {
           const isJ = isJokerCard(c);
@@ -3557,8 +3557,8 @@
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angle = norm * 6;
-          const dropY = Math.pow(norm, 2) * 3;
+          const angle = norm * 14;
+          const arcY = Math.pow(norm, 2) * 13;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
@@ -3567,10 +3567,10 @@
           }
           el.innerHTML = buildCardInnerHTML(c);
 
-          const baseY = dropY;
+          const baseY = arcY - 2;
           el.style.zIndex = String(isSel ? 45 + idx : idx + 1);
           el.style.transform = isSel
-            ? "translateY(" + (baseY - 12).toFixed(1) + "px) scale(1.05) rotate(" + angle.toFixed(1) + "deg)"
+            ? "translateY(" + (baseY - 14).toFixed(1) + "px) scale(1.05) rotate(" + angle.toFixed(1) + "deg)"
             : "translateY(" + baseY.toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg)";
 
           el.onclick = function (ev) {
