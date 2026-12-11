@@ -227,18 +227,19 @@
     .joker-choice-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 5px;
+      width: 100%;
     }
 
     .joker-choice-btn {
-      background: var(--bg-soft);
+      background: rgba(10, 36, 20, 0.9);
       color: var(--text-main);
       border: 1.5px solid var(--gold-soft);
-      padding: 8px 4px;
-      font-size: 12px;
+      padding: 6px 4px;
+      font-size: 11px;
       font-weight: 800;
       text-align: center;
-      border-radius: 9px;
+      border-radius: 8px;
     }
 
     .joker-choice-btn.active {
@@ -248,19 +249,47 @@
       box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
     }
 
-    .joker-draw-banner {
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--gold-bright);
+    .board-joker-center-box {
+      width: 100%;
+      max-width: 390px;
+      margin: 2px auto;
+      background: rgba(7, 29, 15, 0.88);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 6px 8px;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      z-index: 15;
+    }
+
+    .board-joker-center-box.active {
+      display: flex;
+    }
+
+    .board-joker-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .joker-sec-pill {
+      background: var(--gold-bright);
+      color: #09090b;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .joker-sec-pill.danger {
+      background: var(--danger);
+      color: #ffffff;
     }
 
     .lobby-waiting-banner {
@@ -1163,20 +1192,24 @@
 
         <div class="players-strip" id="playersStrip"></div>
 
-        <div id="jokerPickerBox" class="joker-draw-banner" style="display:none;">
-          <span id="jokerPickerBannerText">🎲 የጆከር ምርጫ ዕጣ ደርሶዎታል:</span>
-          <div class="joker-choice-grid" style="width:100%;">
-            <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="pickDrawnJokerMode('ላይ')">ላይ</button>
-            <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="pickDrawnJokerMode('ታች')">ታች</button>
-            <button type="button" class="joker-choice-btn" data-joker-mode="ጎን" onclick="pickDrawnJokerMode('ጎን')">ጎን</button>
-            <button type="button" class="joker-choice-btn" data-joker-mode="ላይና ታች" onclick="pickDrawnJokerMode('ላይና ታች')">ላይና ታች</button>
-          </div>
-        </div>
-
         <div class="board">
           <div class="opponents-top-zone">
             <div class="opp-label-row" id="opponentTopLabel">ተቃራኒ</div>
             <div class="opp-arc-row" id="opponentArcRow"></div>
+          </div>
+
+          <!-- Joker naming box centered on the dealing table with 60s timer -->
+          <div id="jokerPickerBox" class="board-joker-center-box">
+            <div class="board-joker-head">
+              <span id="jokerPickerBannerText">🎲 የጆከር ስያሜ ይምረጡ:</span>
+              <span class="joker-sec-pill" id="jokerPickTimerBadge">60s</span>
+            </div>
+            <div class="joker-choice-grid">
+              <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="pickDrawnJokerMode('ላይ')">ላይ</button>
+              <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="pickDrawnJokerMode('ታች')">ታች</button>
+              <button type="button" class="joker-choice-btn" data-joker-mode="ጎን" onclick="pickDrawnJokerMode('ጎን')">ጎን</button>
+              <button type="button" class="joker-choice-btn" data-joker-mode="ላይና ታች" onclick="pickDrawnJokerMode('ላይና ታች')">ላይና ታች</button>
+            </div>
           </div>
 
           <div class="piles">
@@ -1330,6 +1363,7 @@
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
+      const JOKER_PICK_TIMEOUT_SEC = 60;
       const PRIVATE_CODE_TTL_SEC = 60;
       const WAITING_ROOM_MAX_AGE_MS = 120000;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
@@ -1341,6 +1375,7 @@
       let gameState = null;
       let matchRoundCounter = 0;
       let drawnJokerMode = "ላይ";
+      let jokerPickStartedAtMs = 0;
 
       let rematchState = {
         requesterKey: null,
@@ -1408,20 +1443,42 @@
         return pool[idx].player_key;
       }
 
+      function getJokerPickRemainingSec() {
+        if (!jokerPickStartedAtMs) return JOKER_PICK_TIMEOUT_SEC;
+        const elapsed = Math.floor((Date.now() - jokerPickStartedAtMs) / 1000);
+        return Math.max(0, JOKER_PICK_TIMEOUT_SEC - elapsed);
+      }
+
       function renderJokerPickerUI() {
         const box = document.getElementById("jokerPickerBox");
         if (!box) return;
         const pickerKey = gameState && gameState.joker_picker_key ? gameState.joker_picker_key : null;
-        const isMyPickerTurn = Boolean(pickerKey && pickerKey === myPlayerKey);
-        box.style.display = isMyPickerTurn ? "flex" : "none";
-        if (!isMyPickerTurn) return;
+        const isMyPickerTurn = Boolean(pickerKey && pickerKey === myPlayerKey && !(gameState && gameState.winner_name));
 
+        if (!isMyPickerTurn) {
+          box.classList.remove("active");
+          return;
+        }
+
+        const remSec = getJokerPickRemainingSec();
+        if (remSec <= 0) {
+          box.classList.remove("active");
+          return;
+        }
+
+        box.classList.add("active");
         const pickerPlayer = roomPlayers.find(function (p) { return p.player_key === pickerKey; });
         const pName = pickerPlayer ? pickerPlayer.display_name : myDisplayName;
         setText(
           "jokerPickerBannerText",
-          "🎲 ዕጣ ለእርስዎ (" + pName + ") ደርሷል — የጆከር አቅጣጫ ይምረጡ:"
+          "🎲 ዕጣ ለ" + pName + " ደርሷል — ጆከር ሰይም:"
         );
+
+        const badge = document.getElementById("jokerPickTimerBadge");
+        if (badge) {
+          badge.textContent = remSec + "s";
+          badge.classList.toggle("danger", remSec <= 10);
+        }
 
         const activeMode = (gameState && gameState.joker_direction) || drawnJokerMode || "ላይ";
         box.querySelectorAll(".joker-choice-btn").forEach(function (btn) {
@@ -1433,7 +1490,10 @@
         if (!JOKER_MODES.includes(mode)) return;
         if (!gameState || gameState.joker_picker_key !== myPlayerKey) return;
         drawnJokerMode = mode;
-        gameState = Object.assign({}, gameState, { joker_direction: mode });
+        gameState = Object.assign({}, gameState, {
+          joker_direction: mode,
+          joker_picker_key: null
+        });
         renderAll();
 
         if (sb && onlineReady && currentRoom && !hasBotInMatch()) {
@@ -1442,12 +1502,14 @@
               .from("game_state")
               .update({
                 joker_direction: mode,
+                joker_picker_key: null,
                 turned_card: normalizeTurnedCard(gameState.turned_card),
                 updated_at: new Date().toISOString()
               })
               .eq("room_id", currentRoom.id);
             broadcastTableUpdate({
               joker_direction: mode,
+              joker_picker_key: null,
               turned_card: normalizeTurnedCard(gameState.turned_card)
             });
           } catch (e) {}
@@ -1750,12 +1812,22 @@
         if (!nextState) return;
         const prevTurned = gameState ? normalizeTurnedCard(gameState.turned_card) : null;
         const prevDir = gameState ? gameState.joker_direction : null;
-        const prevPicker = gameState ? gameState.joker_picker_key : null;
         const incomingTurned = nextState.turned_card
           ? normalizeTurnedCard(nextState.turned_card)
           : prevTurned;
         const incomingDir = nextState.joker_direction || prevDir || drawnJokerMode || "ላይ";
-        const incomingPicker = nextState.joker_picker_key || prevPicker || null;
+        const hasPickerField = Object.prototype.hasOwnProperty.call(nextState, "joker_picker_key");
+        const incomingPicker = hasPickerField
+          ? nextState.joker_picker_key
+          : (gameState ? gameState.joker_picker_key : null);
+
+        if (incomingPicker && (!gameState || gameState.joker_picker_key !== incomingPicker)) {
+          jokerPickStartedAtMs = nextState.turn_started_at
+            ? new Date(nextState.turn_started_at).getTime()
+            : Date.now();
+        } else if (!incomingPicker) {
+          jokerPickStartedAtMs = 0;
+        }
 
         gameState = Object.assign({}, gameState || {}, nextState, {
           turned_card: incomingTurned,
@@ -2044,6 +2116,18 @@
           gameState.current_turn_key &&
           !gameState.winner_name
         ) {
+          if (gameState.joker_picker_key) {
+            renderJokerPickerUI();
+            if (getJokerPickRemainingSec() <= 0) {
+              const fallbackMode = gameState.joker_direction || drawnJokerMode || "ላይ";
+              gameState = Object.assign({}, gameState, {
+                joker_direction: fallbackMode,
+                joker_picker_key: null
+              });
+              renderAll();
+            }
+          }
+
           if (hasBotInMatch()) {
             renderDiscardTimer();
           } else {
@@ -2058,7 +2142,7 @@
         if (sb && onlineReady && currentRoom && !hasBotInMatch() && (currentScreen === "tableScreen" || currentScreen === "waitScreen")) {
           await silentBackgroundSync();
         }
-      }, 1500);
+      }, 1000);
 
       async function silentBackgroundSync() {
         if (!sb || !onlineReady || !currentRoom || isSyncingNow) return;
@@ -2405,7 +2489,9 @@
                 is_opening_phase: false,
                 turned_card: p.turned_card || (gameState ? gameState.turned_card : null),
                 joker_direction: p.joker_direction || (gameState ? gameState.joker_direction : null),
-                joker_picker_key: p.joker_picker_key || (gameState ? gameState.joker_picker_key : null),
+                joker_picker_key: Object.prototype.hasOwnProperty.call(p, "joker_picker_key")
+                  ? p.joker_picker_key
+                  : (gameState ? gameState.joker_picker_key : null),
                 turn_started_at: p.turn_started_at || new Date().toISOString()
               });
               renderAll();
@@ -2761,6 +2847,7 @@
       window.startOnlineMatch = async function () {
         if (!currentRoom) return;
         matchRoundCounter += 1;
+        jokerPickStartedAtMs = Date.now();
         rematchState = {
           requesterKey: null,
           requesterName: null,
