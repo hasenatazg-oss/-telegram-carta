@@ -50,7 +50,7 @@
     .app-shell {
       width: 100vw;
       min-height: 100vh;
-      padding: 44px 10px 36px;
+      padding: 42px 8px 44px;
       background:
         radial-gradient(circle at 50% 25%, rgba(28, 122, 66, 0.55) 0%, rgba(11, 56, 29, 0.85) 62%, rgba(6, 28, 14, 0.96) 100%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
@@ -63,7 +63,7 @@
 
     @media (orientation: landscape) {
       .app-shell {
-        padding: 14px 22px 24px;
+        padding: 14px 22px 28px;
       }
       .hand-card {
         width: 56px !important;
@@ -497,7 +497,7 @@
 
     .board {
       flex: 1;
-      min-height: 215px;
+      min-height: 195px;
       border: 2px solid var(--gold);
       border-radius: 18px;
       padding: 8px 10px 10px;
@@ -517,7 +517,7 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      min-height: 60px;
+      min-height: 54px;
     }
 
     .opp-label-row {
@@ -534,7 +534,7 @@
 
     .opp-arc-row {
       width: 100%;
-      min-height: 50px;
+      min-height: 44px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -543,8 +543,8 @@
     }
 
     .opp-back-card {
-      width: 28px;
-      height: 42px;
+      width: 26px;
+      height: 39px;
       border-radius: 5px;
       border: 1.5px solid #e2e8f0;
       background:
@@ -591,8 +591,8 @@
     }
 
     .turned-card {
-      width: 36px;
-      height: 52px;
+      width: 34px;
+      height: 50px;
       border-radius: 6px;
       background: #ffffff;
       color: var(--suit-black);
@@ -633,8 +633,8 @@
     }
 
     .pile-back {
-      width: 50px;
-      height: 72px;
+      width: 48px;
+      height: 70px;
       border-radius: 7px;
       border: 2px solid #ffffff;
       background:
@@ -658,16 +658,16 @@
 
     .discard-stack-slot {
       position: relative;
-      width: 62px;
-      height: 74px;
+      width: 60px;
+      height: 72px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .pile-empty {
-      width: 50px;
-      height: 72px;
+      width: 48px;
+      height: 70px;
       border-radius: 7px;
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.14);
@@ -691,7 +691,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      max-height: 78px;
+      max-height: 70px;
       overflow-y: auto;
       width: 100%;
       padding: 2px 4px;
@@ -739,7 +739,7 @@
       background: rgba(9, 34, 19, 0.94);
       border: 1px solid rgba(212, 175, 55, 0.32);
       border-radius: 14px;
-      padding: 8px 8px 28px;
+      padding: 8px 6px 36px;
       position: relative;
       z-index: 15;
     }
@@ -761,11 +761,11 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 118px;
+      min-height: 132px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 16px 26px;
+      padding: 24px 18px 34px;
       overflow-x: auto;
       overflow-y: visible;
       position: relative;
@@ -774,11 +774,11 @@
 
     .card {
       position: relative;
-      border-radius: 6px;
+      border-radius: 7px;
       background: #ffffff;
       color: var(--suit-black);
       border: 1.2px solid #cbd5e1;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
       overflow: hidden;
       font-family: Georgia, "Times New Roman", serif;
       font-weight: 900;
@@ -800,12 +800,12 @@
     }
 
     .hand-card {
-      width: 48px;
-      height: 70px;
-      margin-left: -13px;
+      width: 50px;
+      height: 74px;
+      margin-left: -16px;
       flex-shrink: 0;
       cursor: pointer;
-      transform-origin: 50% 135%;
+      transform-origin: 50% 155%;
       touch-action: manipulation;
     }
 
@@ -820,8 +820,8 @@
     }
 
     .card.discard-top-card {
-      width: 50px;
-      height: 72px;
+      width: 48px;
+      height: 70px;
       border: 1.5px solid #e2e8f0;
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
     }
@@ -843,24 +843,24 @@
     }
 
     .corner-tl {
-      top: 2.5px;
-      left: 2.5px;
+      top: 3px;
+      left: 3px;
     }
 
     .corner-br {
-      bottom: 2.5px;
-      right: 2.5px;
+      bottom: 3px;
+      right: 3px;
       transform: rotate(180deg);
     }
 
     .c-rank {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 900;
       letter-spacing: -0.4px;
     }
 
     .c-suit {
-      font-size: 8.5px;
+      font-size: 9px;
       line-height: 1;
     }
 
@@ -892,7 +892,7 @@
     }
 
     .clean-center-suit {
-      font-size: 17px;
+      font-size: 18px;
       line-height: 1;
       font-family: system-ui, -apple-system, sans-serif;
     }
@@ -3549,7 +3549,7 @@
         if (!row) return;
         row.innerHTML = "";
         const total = myHand.length;
-        const compactOverlap = total > 12 ? -18 : total > 9 ? -15 : -12;
+        const compactOverlap = total > 12 ? -18 : total > 9 ? -15 : -13;
 
         myHand.forEach(function (c, idx) {
           const isJ = isJokerCard(c);
@@ -3557,8 +3557,8 @@
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angle = norm * 16;
-          const arcY = Math.pow(norm, 2) * 16 - 6;
+          const angle = norm * 30;
+          const arcY = Math.pow(norm, 2) * 24 - 10;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
@@ -3567,8 +3567,8 @@
           }
           el.innerHTML = buildCardInnerHTML(c);
 
-          const liftOffset = isSel ? -14 : 0;
-          const scaleVal = isSel ? 1.06 : 1;
+          const liftOffset = isSel ? -16 : 0;
+          const scaleVal = isSel ? 1.07 : 1;
           el.style.zIndex = String(isSel ? 45 + idx : idx + 1);
           el.style.transform =
             "translateY(" + (arcY + liftOffset).toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg) scale(" + scaleVal + ")";
