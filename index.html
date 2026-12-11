@@ -1676,7 +1676,6 @@
 
       function isMyTurn() {
         if (!gameState) return false;
-        if (!hasBotInMatch() && isEliminated) return false;
         return gameState.current_turn_key === myPlayerKey;
       }
 
@@ -2069,10 +2068,6 @@
           const elapsedSec = Math.floor((Date.now() - startedMs) / 1000);
           const remSec = Math.max(0, duration - elapsedSec);
           renderDiscardTimer(remSec);
-
-          if (remSec === 0 && isMyTurn() && !isEliminated) {
-            handleMyTurnTimeout();
-          }
         }
 
         if (sb && onlineReady && currentRoom && !hasBotInMatch() && (currentScreen === "tableScreen" || currentScreen === "waitScreen")) {
@@ -2112,39 +2107,6 @@
         isSyncingNow = false;
       }
 
-      async function handleMyTurnTimeout() {
-        isEliminated = true;
-        pickedDiscardThisTurn = false;
-        selectedIds.clear();
-        const nextKey = getNextTurnPlayerKey(myPlayerKey);
-
-        if (sb && currentRoom && onlineReady && !hasBotInMatch()) {
-          try {
-            await sb
-              .from("room_players")
-              .update({ is_eliminated: true })
-              .eq("room_id", currentRoom.id)
-              .eq("player_key", myPlayerKey);
-
-            await sb
-              .from("game_state")
-              .update({
-                current_turn_key: nextKey,
-                is_opening_phase: false,
-                has_drawn_this_turn: false,
-                turn_started_at: new Date().toISOString(),
-                updated_at: new Date().toISOString()
-              })
-              .eq("room_id", currentRoom.id);
-
-            broadcastTableUpdate({ reason: "timeout" });
-            await syncAllFromServer();
-            return;
-          } catch (e) {}
-        }
-        renderAll();
-      }
-
       function renderDiscardTimer(secVal) {
         const badge = document.getElementById("discardTimerBadge");
         if (!badge) return;
@@ -2153,9 +2115,9 @@
           badge.classList.remove("danger");
           return;
         }
-        if (isEliminated) {
-          badge.textContent = "⛔ ውጪ";
-          badge.classList.add("danger");
+        if (isEliminated && !hasBotInMatch()) {
+          badge.textContent = "⏱ 60s";
+          badge.classList.remove("danger");
           return;
         }
         const s = typeof secVal === "number" ? secVal : DISCARD_TIMEOUT_SEC;
@@ -2183,10 +2145,6 @@
       function syncDrawStatusText() {
         if (gameState && gameState.winner_name) {
           setText("drawTurnStatus", "🏆 " + gameState.winner_name);
-          return;
-        }
-        if (isEliminated && !hasBotInMatch()) {
-          setText("drawTurnStatus", "ውጪ");
           return;
         }
         if (!gameState || !gameState.current_turn_key) {
@@ -2227,7 +2185,7 @@
         }
         if (id === "waitScreen") renderWaitingRoom();
         if (id === "tableScreen") {
-          if (hasBotInMatch()) isEliminated = false;
+          isEliminated = false;
           syncTelegramViewport();
           window.syncAllFromServer();
           renderAll();
@@ -2568,7 +2526,7 @@
       }
 
       window.syncAllFromServer = async function () {
-        if (hasBotInMatch()) isEliminated = false;
+        isEliminated = false;
         if (!sb || !onlineReady || hasBotInMatch()) {
           autoArrangeHand(true);
           renderAll();
@@ -3161,10 +3119,6 @@
       }
 
       function updateSelectedPointsText() {
-        if (isEliminated && !hasBotInMatch()) {
-          setText("selectedSummary", "ውጪ");
-          return;
-        }
         const chosen = getSelectedCards();
         if (chosen.length === 1 && isJokerCard(chosen[0])) {
           setText("selectedSummary", "★ " + cardRankText(chosen[0]) + cardSuitText(chosen[0]));
@@ -3416,12 +3370,12 @@
         roomPlayers.forEach(function (p) {
           const tag = document.createElement("span");
           const isCur = gameState && gameState.current_turn_key === p.player_key;
-          tag.className = "seat-tag" + (isCur ? " active-turn" : "") + (p.is_eliminated ? " eliminated" : "");
+          tag.className = "seat-tag" + (isCur ? " active-turn" : "");
           const cCount = Array.isArray(p.hand) ? p.hand.length : 0;
           tag.textContent =
             p.display_name +
             " (" + cCount + ")" +
-            (p.is_eliminated ? " ✕" : isCur ? " •" : "");
+            (isCur ? " •" : "");
           strip.appendChild(tag);
         });
       }
@@ -3654,7 +3608,6 @@
 
           el.onclick = function (ev) {
             ev.stopPropagation();
-            if (isEliminated && !hasBotInMatch()) return;
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else selectedIds.add(c.id);
             renderHand();
@@ -3665,7 +3618,7 @@
       }
 
       function renderAll(skipReorder) {
-        if (hasBotInMatch()) isEliminated = false;
+        isEliminated = false;
         if (!skipReorder) {
           autoArrangeHand(true);
         } else {
