@@ -50,24 +50,24 @@
     .app-shell {
       width: 100vw;
       min-height: 100vh;
-      padding: 46px 10px 16px;
+      padding: 44px 10px 36px;
       background:
         radial-gradient(circle at 50% 25%, rgba(28, 122, 66, 0.55) 0%, rgba(11, 56, 29, 0.85) 62%, rgba(6, 28, 14, 0.96) 100%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
         #0b3d1f;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       position: relative;
     }
 
     @media (orientation: landscape) {
       .app-shell {
-        padding: 14px 22px;
+        padding: 14px 22px 24px;
       }
       .hand-card {
-        width: 58px !important;
-        height: 86px !important;
+        width: 56px !important;
+        height: 82px !important;
       }
     }
 
@@ -497,7 +497,7 @@
 
     .board {
       flex: 1;
-      min-height: 235px;
+      min-height: 215px;
       border: 2px solid var(--gold);
       border-radius: 18px;
       padding: 8px 10px 10px;
@@ -517,7 +517,7 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      min-height: 64px;
+      min-height: 60px;
     }
 
     .opp-label-row {
@@ -534,7 +534,7 @@
 
     .opp-arc-row {
       width: 100%;
-      min-height: 54px;
+      min-height: 50px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -543,8 +543,8 @@
     }
 
     .opp-back-card {
-      width: 30px;
-      height: 45px;
+      width: 28px;
+      height: 42px;
       border-radius: 5px;
       border: 1.5px solid #e2e8f0;
       background:
@@ -591,8 +591,8 @@
     }
 
     .turned-card {
-      width: 38px;
-      height: 56px;
+      width: 36px;
+      height: 52px;
       border-radius: 6px;
       background: #ffffff;
       color: var(--suit-black);
@@ -633,8 +633,8 @@
     }
 
     .pile-back {
-      width: 52px;
-      height: 76px;
+      width: 50px;
+      height: 72px;
       border-radius: 7px;
       border: 2px solid #ffffff;
       background:
@@ -658,16 +658,16 @@
 
     .discard-stack-slot {
       position: relative;
-      width: 64px;
-      height: 78px;
+      width: 62px;
+      height: 74px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .pile-empty {
-      width: 52px;
-      height: 76px;
+      width: 50px;
+      height: 72px;
       border-radius: 7px;
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.14);
@@ -691,7 +691,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      max-height: 84px;
+      max-height: 78px;
       overflow-y: auto;
       width: 100%;
       padding: 2px 4px;
@@ -736,10 +736,10 @@
     }
 
     .dock {
-      background: rgba(9, 34, 19, 0.92);
-      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: rgba(9, 34, 19, 0.94);
+      border: 1px solid rgba(212, 175, 55, 0.32);
       border-radius: 14px;
-      padding: 8px 8px 16px;
+      padding: 8px 8px 28px;
       position: relative;
       z-index: 15;
     }
@@ -761,11 +761,11 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 126px;
+      min-height: 118px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 14px 24px;
+      padding: 18px 16px 26px;
       overflow-x: auto;
       overflow-y: visible;
       position: relative;
@@ -800,12 +800,12 @@
     }
 
     .hand-card {
-      width: 52px;
-      height: 78px;
+      width: 48px;
+      height: 70px;
       margin-left: -13px;
       flex-shrink: 0;
       cursor: pointer;
-      transform-origin: center 75%;
+      transform-origin: 50% 135%;
       touch-action: manipulation;
     }
 
@@ -820,15 +820,15 @@
     }
 
     .card.discard-top-card {
-      width: 52px;
-      height: 78px;
+      width: 50px;
+      height: 72px;
       border: 1.5px solid #e2e8f0;
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
     }
 
     .card.mini {
-      width: 36px;
-      height: 54px;
+      width: 34px;
+      height: 50px;
       border-radius: 5px;
     }
 
@@ -843,24 +843,24 @@
     }
 
     .corner-tl {
-      top: 3px;
-      left: 3px;
+      top: 2.5px;
+      left: 2.5px;
     }
 
     .corner-br {
-      bottom: 3px;
-      right: 3px;
+      bottom: 2.5px;
+      right: 2.5px;
       transform: rotate(180deg);
     }
 
     .c-rank {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
       letter-spacing: -0.4px;
     }
 
     .c-suit {
-      font-size: 9px;
+      font-size: 8.5px;
       line-height: 1;
     }
 
@@ -875,7 +875,7 @@
     }
 
     .card.mini .c-rank {
-      font-size: 7.5px;
+      font-size: 7px;
     }
 
     .card.mini .c-suit {
@@ -892,21 +892,21 @@
     }
 
     .clean-center-suit {
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
     .card.mini .clean-center-suit {
-      font-size: 13px;
+      font-size: 12px;
     }
 
     .court-frame {
       position: absolute;
-      top: 6px;
-      bottom: 6px;
-      left: 11px;
-      right: 11px;
+      top: 5px;
+      bottom: 5px;
+      left: 10px;
+      right: 10px;
       border: 1px solid #94a3b8;
       background: #f8fafc;
       overflow: hidden;
@@ -916,8 +916,8 @@
     .card.mini .court-frame {
       top: 4px;
       bottom: 4px;
-      left: 8px;
-      right: 8px;
+      left: 7px;
+      right: 7px;
     }
 
     .court-frame svg {
@@ -928,10 +928,10 @@
 
     .joker-badge-star {
       position: absolute;
-      top: 2.5px;
-      right: 2.5px;
+      top: 2px;
+      right: 2px;
       color: var(--gold-star);
-      font-size: 9px;
+      font-size: 8.5px;
       line-height: 1;
       z-index: 3;
       text-shadow: 0 0 3px rgba(161, 98, 7, 0.75);
@@ -949,13 +949,13 @@
 
     .gold-star-center {
       color: var(--gold-star);
-      font-size: 22px;
+      font-size: 20px;
       line-height: 1;
       text-shadow: 0 1px 4px rgba(161, 98, 7, 0.65);
     }
 
     .card.mini .gold-star-center {
-      font-size: 15px;
+      font-size: 14px;
     }
 
     .end-overlay {
@@ -3346,8 +3346,8 @@
         for (let i = 0; i < maxVisual; i++) {
           const mid = (maxVisual - 1) / 2;
           const norm = mid > 0 ? (i - mid) / mid : 0;
-          const angle = -norm * 18;
-          const dropY = (1 - Math.pow(norm, 2)) * 12;
+          const angle = -norm * 16;
+          const dropY = (1 - Math.pow(norm, 2)) * 10;
           const cardEl = document.createElement("div");
           cardEl.className = "opp-back-card";
           cardEl.style.zIndex = String(i + 1);
@@ -3549,7 +3549,7 @@
         if (!row) return;
         row.innerHTML = "";
         const total = myHand.length;
-        const compactOverlap = total > 12 ? -17 : total > 9 ? -14 : -11;
+        const compactOverlap = total > 12 ? -18 : total > 9 ? -15 : -12;
 
         myHand.forEach(function (c, idx) {
           const isJ = isJokerCard(c);
@@ -3557,8 +3557,8 @@
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angle = norm * 14;
-          const arcY = Math.pow(norm, 2) * 13;
+          const angle = norm * 16;
+          const arcY = Math.pow(norm, 2) * 16 - 6;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
@@ -3567,11 +3567,11 @@
           }
           el.innerHTML = buildCardInnerHTML(c);
 
-          const baseY = arcY - 2;
+          const liftOffset = isSel ? -14 : 0;
+          const scaleVal = isSel ? 1.06 : 1;
           el.style.zIndex = String(isSel ? 45 + idx : idx + 1);
-          el.style.transform = isSel
-            ? "translateY(" + (baseY - 14).toFixed(1) + "px) scale(1.05) rotate(" + angle.toFixed(1) + "deg)"
-            : "translateY(" + baseY.toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg)";
+          el.style.transform =
+            "translateY(" + (arcY + liftOffset).toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg) scale(" + scaleVal + ")";
 
           el.onclick = function (ev) {
             ev.stopPropagation();
