@@ -1228,7 +1228,7 @@
               <button class="ghost" id="btnAutoSort" onclick="autoArrangeHand()">ደርድር</button>
               <button class="ghost" id="btnDraw" onclick="drawOneCard()">ስብ</button>
               <button id="btnOpen" onclick="openMeld41()">ክፈት 41+</button>
-              <button class="ghost" id="btnLayOff" onclick="layOffCard()">ጨምር</button>
+              <button id="btnLayOff" onclick="layOffCard()">ገቢ</button>
               <button id="btnDiscard" onclick="discardCard()">ጣል</button>
             </div>
           </div>
@@ -1595,7 +1595,6 @@
         if (modeLabel === "ላይና ታች") {
           return [upRank, downRank];
         }
-        // "ጎን" uses the turned card's own rank
         return [r];
       }
 
@@ -2412,6 +2411,7 @@
               applyIncomingGameState({
                 discard_pile: p.discard_pile || (gameState ? gameState.discard_pile : []),
                 draw_pile: Array.isArray(p.draw_pile) ? p.draw_pile : (gameState ? gameState.draw_pile : []),
+                table_melds: Array.isArray(p.table_melds) ? p.table_melds : (gameState ? gameState.table_melds : []),
                 current_turn_key: p.current_turn_key || (gameState ? gameState.current_turn_key : null),
                 has_drawn_this_turn: Boolean(p.has_drawn_this_turn),
                 is_opening_phase: false,
@@ -2906,6 +2906,7 @@
         return isJokerCard(c) ? "★" + base : base;
       }
 
+      // J, Q, K = 10; A (rank 1) = 11 by default (or 1 in low-Ace run starting at 1)
       function cardPointValue(rank, isAceLowRun) {
         if (rank === 1) return isAceLowRun ? 1 : 11;
         if (rank >= 11) return 10;
@@ -3110,7 +3111,7 @@
           return;
         }
         if (chosen.length === 1 && chosen[0].rank === 1) {
-          setText("selectedSummary", "A = 1pt");
+          setText("selectedSummary", "A = 11pt");
           return;
         }
         const res = evaluateMeld(chosen);
@@ -3249,27 +3250,33 @@
         );
       };
 
+      // ገቢ (Lay-off onto any existing meld on the table — own or opponent's)
       window.layOffCard = async function () {
         if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
         if (!hasOpened) return alert("መጀመሪያ 41 ነጥብ አሳይተው ይክፈቱ።");
         const chosen = getSelectedCards();
-        if (chosen.length !== 1) return alert("1 ካርድ ብቻ ይምረጡ።");
-        const card = chosen[0];
-        const nextMelds = Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : [];
-        let added = false;
+        if (!chosen.length) return alert("ገቢ ለማድረግ ካርድ ይምረጡ።");
 
-        for (let i = 0; i < nextMelds.length; i++) {
-          const candidate = nextMelds[i].cards.concat([card]);
-          if (evaluateMeld(candidate).valid) {
-            nextMelds[i] = Object.assign({}, nextMelds[i], { cards: candidate });
-            added = true;
-            break;
+        const nextMelds = Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : [];
+        if (!nextMelds.length) return alert("በጠረጴዛው ላይ የተከፈተ ጥምረት የለም።");
+
+        const addedIds = new Set();
+        for (let cIdx = 0; cIdx < chosen.length; cIdx++) {
+          const card = chosen[cIdx];
+          for (let mIdx = 0; mIdx < nextMelds.length; mIdx++) {
+            const candidate = nextMelds[mIdx].cards.concat([card]);
+            if (evaluateMeld(candidate).valid) {
+              nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], { cards: candidate });
+              addedIds.add(card.id);
+              break;
+            }
           }
         }
-        if (!added) return alert("ከጥምረቶች ጋር አይጣጣምም።");
 
-        const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
-        selectedIds.clear();
+        if (!addedIds.size) return alert("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
+
+        const nextHand = myHand.filter(function (c) { return !addedIds.has(c.id); });
+        addedIds.forEach(function (id) { selectedIds.delete(id); });
         await persistHandAndState(nextHand, null, { table_melds: nextMelds });
       };
 
