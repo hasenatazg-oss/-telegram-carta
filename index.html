@@ -405,11 +405,6 @@
       font-weight: 700;
     }
 
-    .p-chip.joker-caller {
-      border-color: var(--gold-bright);
-      background: rgba(250, 204, 21, 0.2);
-    }
-
     .table-wrap {
       flex: 1;
       display: flex;
@@ -1061,49 +1056,23 @@
       <div class="home-grid">
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">★ የጆከር ሰያሚና ምርጫ (በሎቢ - ካርድ ከመታደሉ በፊት)</span>
-            <span id="lobbyJokerSummary" style="font-size:10px; color:var(--gold-bright);">★ ጥቁር 2 • ላይ</span>
+            <span class="panel-title">★ የጆከር አቅጣጫ ምርጫ (በዕጣ)</span>
+            <span id="lobbyJokerSummary" style="font-size:10px; color:var(--gold-bright);">ላይ • ዕጣ</span>
           </div>
           <div class="lobby-joker-box">
             <div class="lobby-joker-row">
-              <span>ጆከር የሚሰይመው ተጫዋች:</span>
-              <select id="lobbyJokerCallerSelect" onchange="onLobbyJokerSettingChange()">
-                <option value="self">እኔ (ራሴ እሰይማለሁ)</option>
-                <option value="opponent">ሁለተኛው ተጫዋች / ተቀናቃኝ</option>
-                <option value="random">ከሁለቱ በዕጣ ይመረጥ</option>
-              </select>
-            </div>
-            <div class="lobby-joker-row">
-              <span>የጆከር ዋጋ (ቀለም / ቁጥር / አቅጣጫ):</span>
+              <span>ምርጫ:</span>
               <div class="row-flex">
-                <select id="jokerColorSelect" onchange="onLobbyJokerSettingChange()">
-                  <option value="black">ጥቁር (♠ ♣)</option>
-                  <option value="red">ቀይ (♥ ♦)</option>
-                </select>
-                <select id="jokerRankSelect" onchange="onLobbyJokerSettingChange()">
-                  <option value="1">A</option>
-                  <option value="2" selected>2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                  <option value="6">6</option>
-                  <option value="7">7</option>
-                  <option value="8">8</option>
-                  <option value="9">9</option>
-                  <option value="10">10</option>
-                  <option value="11">J</option>
-                  <option value="12">Q</option>
-                  <option value="13">K</option>
-                </select>
                 <select id="jokerDirSelect" onchange="onLobbyJokerSettingChange()">
                   <option value="ላይ">ላይ</option>
+                  <option value="ጎን-ላይ">ጎን-ላይ</option>
                   <option value="ታች">ታች</option>
-                  <option value="ጎን">ጎን</option>
                 </select>
+                <button type="button" class="ghost" onclick="drawJokerDirByLottery()">🎲 በዕጣ ምረጥ</button>
               </div>
             </div>
             <div class="lobby-joker-sub" id="lobbyJokerHelperText">
-              ጨዋታ ሳይጀምር በሎቢ የተመረጠው ጆከር ካርድ ሲታደል ወዲያው ይጸናል።
+              ቁጥር እና ከለር አይመረጥም — ውስጥ ሲገባ ያለው ካርድ ቁጥርና ቀለም በህጉ ይወሰናል።
             </div>
           </div>
         </div>
@@ -1186,44 +1155,18 @@
 
         <div class="lobby-joker-box" style="text-align:left;">
           <div class="lobby-joker-row">
-            <span>★ ጆከር ሰያሚ:</span>
-            <select id="waitJokerCallerSelect" onchange="onWaitJokerSettingChange()">
-              <option value="self">እኔ (ራሴ እሰይማለሁ)</option>
-              <option value="opponent">ሁለተኛው ተጫዋች / ተቀናቃኝ</option>
-              <option value="random">ከሁለቱ በዕጣ ይመረጥ</option>
-            </select>
-          </div>
-          <div class="lobby-joker-row">
-            <span>★ የጆከር ምርጫ:</span>
+            <span>★ ምርጫ (በዕጣ):</span>
             <div class="row-flex">
-              <select id="waitJokerColorSelect" onchange="onWaitJokerSettingChange()">
-                <option value="black">ጥቁር (♠ ♣)</option>
-                <option value="red">ቀይ (♥ ♦)</option>
-              </select>
-              <select id="waitJokerRankSelect" onchange="onWaitJokerSettingChange()">
-                <option value="1">A</option>
-                <option value="2" selected>2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-                <option value="11">J</option>
-                <option value="12">Q</option>
-                <option value="13">K</option>
-              </select>
               <select id="waitJokerDirSelect" onchange="onWaitJokerSettingChange()">
                 <option value="ላይ">ላይ</option>
+                <option value="ጎን-ላይ">ጎን-ላይ</option>
                 <option value="ታች">ታች</option>
-                <option value="ጎን">ጎን</option>
               </select>
+              <button type="button" class="ghost" onclick="drawJokerDirByLottery()">🎲 በዕጣ</button>
             </div>
           </div>
           <div class="lobby-joker-sub" id="waitJokerCallerInfo">
-            የተመረጠ ሰያሚ: እኔ
+            የተመረጠ: ላይ (በዕጣ) — ቁጥር በውስጥ ያለው ካርድ ይወስናል
           </div>
         </div>
 
@@ -1376,7 +1319,7 @@
 
       const SUITS = ["spades", "hearts", "diamonds", "clubs"];
       const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-      const DIRECTIONS = ["ላይ", "ታች", "ጎን"];
+      const JOKER_MODES = ["ላይ", "ጎን-ላይ", "ታች"];
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
@@ -1402,13 +1345,11 @@
       let roomPlayers = [];
       let gameState = null;
 
-      // Lobby pre-game Joker configuration (decided in lobby before dealing cards)
+      // Only mode ("ላይ" | "ጎን-ላይ" | "ታች") is chosen by lottery in lobby;
+      // actual joker rank & color come automatically from the in-game card according to the mode.
       let lobbyJokerConfig = {
-        callerMode: "self", // "self" | "opponent" | "random"
-        callerKey: null,
-        wantBlack: true,
-        jokerRank: 2,
-        direction: "ላይ"
+        mode: "ላይ",
+        drawnByLottery: true
       };
 
       let rematchState = {
@@ -1452,69 +1393,19 @@
 
       refreshBadge();
 
-      function resolveDesignatedCallerKey(playersList) {
-        const list = Array.isArray(playersList) && playersList.length
-          ? playersList.slice().sort(function (a, b) { return a.seat_order - b.seat_order; })
-          : [{ player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1 }];
-
-        if (lobbyJokerConfig.callerMode === "self") {
-          return myPlayerKey;
-        }
-        if (lobbyJokerConfig.callerMode === "opponent") {
-          const opp = list.find(function (p) { return p.player_key !== myPlayerKey; });
-          return opp ? opp.player_key : myPlayerKey;
-        }
-        if (lobbyJokerConfig.callerMode === "random") {
-          if (lobbyJokerConfig.callerKey && list.some(function (p) { return p.player_key === lobbyJokerConfig.callerKey; })) {
-            return lobbyJokerConfig.callerKey;
-          }
-          const pool = list.slice(0, Math.min(2, list.length));
-          const picked = pool[Math.floor(Math.random() * pool.length)];
-          return picked ? picked.player_key : myPlayerKey;
-        }
-        return myPlayerKey;
-      }
-
-      function getCallerDisplayName(callerKey) {
-        if (!callerKey || callerKey === myPlayerKey) return myDisplayName + " (እኔ)";
-        const found = roomPlayers.find(function (p) { return p.player_key === callerKey; });
-        return found ? found.display_name : "ተቀናቃኝ";
-      }
-
       function syncLobbyJokerUI() {
-        const callerKey = resolveDesignatedCallerKey(roomPlayers);
-        lobbyJokerConfig.callerKey = callerKey;
+        const mode = JOKER_MODES.includes(lobbyJokerConfig.mode) ? lobbyJokerConfig.mode : "ላይ";
+        lobbyJokerConfig.mode = mode;
 
-        const colorLabel = lobbyJokerConfig.wantBlack ? "ጥቁር" : "ቀይ";
-        const rankLabel = rankSym[lobbyJokerConfig.jokerRank] || String(lobbyJokerConfig.jokerRank);
-        const callerLabel = getCallerDisplayName(callerKey);
-
-        setText(
-          "lobbyJokerSummary",
-          "★ " + colorLabel + " " + rankLabel + " • " + lobbyJokerConfig.direction + " • " + callerLabel
-        );
-
-        const hCaller = document.getElementById("lobbyJokerCallerSelect");
-        const hColor = document.getElementById("jokerColorSelect");
-        const hRank = document.getElementById("jokerRankSelect");
+        setText("lobbyJokerSummary", mode + " • ዕጣ");
         const hDir = document.getElementById("jokerDirSelect");
-        if (hCaller) hCaller.value = lobbyJokerConfig.callerMode;
-        if (hColor) hColor.value = lobbyJokerConfig.wantBlack ? "black" : "red";
-        if (hRank) hRank.value = String(lobbyJokerConfig.jokerRank);
-        if (hDir) hDir.value = lobbyJokerConfig.direction;
-
-        const wCaller = document.getElementById("waitJokerCallerSelect");
-        const wColor = document.getElementById("waitJokerColorSelect");
-        const wRank = document.getElementById("waitJokerRankSelect");
         const wDir = document.getElementById("waitJokerDirSelect");
-        if (wCaller) wCaller.value = lobbyJokerConfig.callerMode;
-        if (wColor) wColor.value = lobbyJokerConfig.wantBlack ? "black" : "red";
-        if (wRank) wRank.value = String(lobbyJokerConfig.jokerRank);
-        if (wDir) wDir.value = lobbyJokerConfig.direction;
+        if (hDir) hDir.value = mode;
+        if (wDir) wDir.value = mode;
 
         setText(
           "waitJokerCallerInfo",
-          "የተመረጠ ሰያሚ: " + callerLabel + " | ጆከር: ★ " + colorLabel + " " + rankLabel + " (" + lobbyJokerConfig.direction + ")"
+          "ምርጫ (በዕጣ): " + mode + " — ውስጥ ሲገባ ያለው ካርድ ቁጥርና ቀለም ይሆናል"
         );
       }
 
@@ -1532,35 +1423,30 @@
         } catch (e) {}
       }
 
-      window.onLobbyJokerSettingChange = function () {
-        const hCaller = document.getElementById("lobbyJokerCallerSelect");
-        const hColor = document.getElementById("jokerColorSelect");
-        const hRank = document.getElementById("jokerRankSelect");
-        const hDir = document.getElementById("jokerDirSelect");
+      window.drawJokerDirByLottery = function () {
+        const picked = JOKER_MODES[Math.floor(Math.random() * JOKER_MODES.length)];
+        lobbyJokerConfig.mode = picked;
+        lobbyJokerConfig.drawnByLottery = true;
+        syncLobbyJokerUI();
+        if (currentScreen === "waitScreen") renderWaitingRoom();
+        broadcastLobbyJokerConfig();
+      };
 
-        if (hCaller) lobbyJokerConfig.callerMode = hCaller.value;
-        if (hColor) lobbyJokerConfig.wantBlack = hColor.value === "black";
-        if (hRank) lobbyJokerConfig.jokerRank = Number(hRank.value);
-        if (hDir) lobbyJokerConfig.direction = hDir.value;
-        if (lobbyJokerConfig.callerMode === "random") {
-          lobbyJokerConfig.callerKey = null;
+      window.onLobbyJokerSettingChange = function () {
+        const hDir = document.getElementById("jokerDirSelect");
+        if (hDir && JOKER_MODES.includes(hDir.value)) {
+          lobbyJokerConfig.mode = hDir.value;
+          lobbyJokerConfig.drawnByLottery = true;
         }
         syncLobbyJokerUI();
         broadcastLobbyJokerConfig();
       };
 
       window.onWaitJokerSettingChange = function () {
-        const wCaller = document.getElementById("waitJokerCallerSelect");
-        const wColor = document.getElementById("waitJokerColorSelect");
-        const wRank = document.getElementById("waitJokerRankSelect");
         const wDir = document.getElementById("waitJokerDirSelect");
-
-        if (wCaller) lobbyJokerConfig.callerMode = wCaller.value;
-        if (wColor) lobbyJokerConfig.wantBlack = wColor.value === "black";
-        if (wRank) lobbyJokerConfig.jokerRank = Number(wRank.value);
-        if (wDir) lobbyJokerConfig.direction = wDir.value;
-        if (lobbyJokerConfig.callerMode === "random") {
-          lobbyJokerConfig.callerKey = null;
+        if (wDir && JOKER_MODES.includes(wDir.value)) {
+          lobbyJokerConfig.mode = wDir.value;
+          lobbyJokerConfig.drawnByLottery = true;
         }
         syncLobbyJokerUI();
         renderWaitingRoom();
@@ -1716,49 +1602,26 @@
         };
       }
 
-      function getDesignatedJokerRank(turnedCard, dirLabel) {
+      function getDesignatedJokerRank(turnedCard, modeLabel) {
         const r = Number((turnedCard && turnedCard.rank) || 1);
-        if (dirLabel === "ላይ") {
+        if (modeLabel === "ላይ") {
           return r === 13 ? 1 : r + 1;
         }
-        if (dirLabel === "ታች") {
+        if (modeLabel === "ታች") {
           return r === 1 ? 13 : r - 1;
         }
+        // "ጎን-ላይ" uses the active card's rank directly
         return r;
       }
 
       function getJokerConfig() {
-        if (gameState && gameState.turned_card) {
-          const turned = normalizeTurnedCard(gameState.turned_card);
-          const dir = gameState.joker_direction ? String(gameState.joker_direction) : lobbyJokerConfig.direction;
-          const jokerRank = lobbyJokerConfig.jokerRank || getDesignatedJokerRank(turned, dir);
-          const wantBlack = lobbyJokerConfig.wantBlack;
-          return {
-            turnedCard: turned,
-            direction: dir,
-            jokerRank: jokerRank,
-            wantBlack: wantBlack,
-            colorLabel: wantBlack ? "ጥቁር" : "ቀይ",
-            rankLabel: rankSym[jokerRank] || String(jokerRank)
-          };
-        }
-
-        const dir = lobbyJokerConfig.direction || "ላይ";
-        const jokerRank = Number(lobbyJokerConfig.jokerRank || 2);
-        const wantBlack = Boolean(lobbyJokerConfig.wantBlack);
-        const syntheticTurned = {
-          suit: wantBlack ? "hearts" : "spades",
-          rank:
-            dir === "ላይ"
-              ? (jokerRank === 1 ? 13 : jokerRank - 1)
-              : dir === "ታች"
-              ? (jokerRank === 13 ? 1 : jokerRank + 1)
-              : jokerRank
-        };
-
+        const turned = normalizeTurnedCard(gameState && gameState.turned_card);
+        const mode = (gameState && gameState.joker_direction) || lobbyJokerConfig.mode || "ላይ";
+        const jokerRank = getDesignatedJokerRank(turned, mode);
+        const wantBlack = isBlackSuit(turned.suit);
         return {
-          turnedCard: syntheticTurned,
-          direction: dir,
+          turnedCard: turned,
+          direction: mode,
           jokerRank: jokerRank,
           wantBlack: wantBlack,
           colorLabel: wantBlack ? "ጥቁር" : "ቀይ",
@@ -1871,7 +1734,7 @@
         const incomingTurned = nextState.turned_card
           ? normalizeTurnedCard(nextState.turned_card)
           : prevTurned;
-        const incomingDir = nextState.joker_direction || prevDir || lobbyJokerConfig.direction || "ላይ";
+        const incomingDir = nextState.joker_direction || prevDir || lobbyJokerConfig.mode || "ላይ";
 
         gameState = Object.assign({}, gameState || {}, nextState, {
           turned_card: incomingTurned,
@@ -2326,20 +2189,13 @@
           "waitPlayersCountText",
           "ጠብቅ: " + needed + " (" + roomPlayers.length + "/" + currentRoom.max_players + ")"
         );
-        const callerKey = resolveDesignatedCallerKey(roomPlayers);
         const chips = document.getElementById("waitPlayersChips");
         if (chips) {
           chips.innerHTML = "";
           roomPlayers.forEach(function (p, i) {
             const el = document.createElement("span");
-            const isCaller = p.player_key === callerKey;
-            el.className = "p-chip" + (isCaller ? " joker-caller" : "");
-            el.textContent =
-              (i + 1) +
-              ". " +
-              p.display_name +
-              (isCaller ? " ★ ጆከር ሰያሚ" : "") +
-              (p.is_starter ? " (14)" : "");
+            el.className = "p-chip";
+            el.textContent = (i + 1) + ". " + p.display_name + (p.is_starter ? " (14)" : "");
             chips.appendChild(el);
           });
         }
@@ -2789,18 +2645,10 @@
         const starterIndex = 0;
         const starterKey = players[starterIndex].player_key;
 
-        const dir = lobbyJokerConfig.direction || "ላይ";
-        const jRank = Number(lobbyJokerConfig.jokerRank || 2);
-        const wantBlack = Boolean(lobbyJokerConfig.wantBlack);
-        const turnedCard = {
-          suit: wantBlack ? "hearts" : "spades",
-          rank:
-            dir === "ላይ"
-              ? (jRank === 1 ? 13 : jRank - 1)
-              : dir === "ታች"
-              ? (jRank === 13 ? 1 : jRank + 1)
-              : jRank
-        };
+        // Turned card from deck determines rank & color automatically; player never chooses rank/color.
+        const rawTurned = deck.pop() || { suit: "spades", rank: 1 };
+        const turnedCard = normalizeTurnedCard(rawTurned);
+        const jokerMode = JOKER_MODES.includes(lobbyJokerConfig.mode) ? lobbyJokerConfig.mode : "ላይ";
 
         const initialState = {
           room_id: currentRoom.id,
@@ -2811,7 +2659,7 @@
           discard_pile: [],
           table_melds: [],
           turned_card: turnedCard,
-          joker_direction: dir,
+          joker_direction: jokerMode,
           turn_started_at: new Date().toISOString(),
           turn_duration_sec: DISCARD_TIMEOUT_SEC,
           winner_name: null,
