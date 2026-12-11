@@ -756,7 +756,7 @@
       background: rgba(9, 34, 19, 0.94);
       border: 1px solid rgba(212, 175, 55, 0.32);
       border-radius: 14px;
-      padding: 6px 4px 14px;
+      padding: 6px 4px 16px;
       position: relative;
       z-index: 15;
     }
@@ -779,35 +779,24 @@
 
     .fan-hand {
       width: 100%;
-      min-height: 112px;
+      min-height: 116px;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      padding: 18px 24px 24px;
-      overflow-x: auto;
+      justify-content: center;
+      padding: 20px 10px 24px;
+      overflow-x: hidden;
       overflow-y: visible;
-      -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
       position: relative;
       z-index: 20;
     }
 
-    .fan-hand::-webkit-scrollbar {
-      height: 4px;
-    }
-
-    .fan-hand::-webkit-scrollbar-thumb {
-      background: rgba(212, 175, 55, 0.45);
-      border-radius: 999px;
-    }
-
     .card {
       position: relative;
-      border-radius: 6px;
+      border-radius: 7px;
       background: #ffffff;
       color: var(--suit-black);
       border: 1.2px solid #cbd5e1;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      box-shadow: -2px 3px 10px rgba(0, 0, 0, 0.45);
       overflow: hidden;
       font-family: Georgia, "Times New Roman", serif;
       font-weight: 900;
@@ -831,25 +820,15 @@
     .hand-card {
       width: var(--card-w);
       height: var(--card-h);
-      margin-left: -12px;
+      margin-left: -14px;
       flex-shrink: 0;
       cursor: pointer;
-      transform-origin: 50% 135%;
+      transform-origin: 50% 175%;
       touch-action: manipulation;
     }
 
     .hand-card:first-child {
       margin-left: 0 !important;
-      margin-right: auto;
-    }
-
-    .hand-card:last-child {
-      margin-left: auto;
-    }
-
-    .hand-card:first-child:last-child {
-      margin-left: auto !important;
-      margin-right: auto !important;
     }
 
     .hand-card.selected {
@@ -3613,27 +3592,25 @@
         });
       }
 
-      function computeDynamicHandMetrics(totalCards, containerWidth) {
+      function computeFixedFanMetrics(totalCards, containerWidth) {
         const rootStyle = getComputedStyle(document.documentElement);
         const baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 44;
-        const availW = Math.max(240, (containerWidth || 340) - 48);
+        const availW = Math.max(220, (containerWidth || window.innerWidth) - 24);
 
-        let overlapPx = -8;
+        let overlapPx = -10;
         if (totalCards > 1) {
-          const neededToFit = Math.floor((availW - baseCardW) / (totalCards - 1)) - baseCardW;
-          const minOverlap = -Math.round(baseCardW * 0.72);
-          const maxOverlap = -6;
-          overlapPx = Math.max(minOverlap, Math.min(maxOverlap, neededToFit));
+          const stepNeeded = (availW - baseCardW) / (totalCards - 1);
+          overlapPx = Math.min(-6, Math.floor(stepNeeded - baseCardW));
         }
 
-        const densityRatio = Math.min(1, Math.max(0, (totalCards - 4) / 10));
-        const maxAngleDeg = 28 - densityRatio * 12;
-        const maxArcDropPx = 18 - densityRatio * 7;
+        const spanFactor = Math.min(1.15, Math.max(0.65, totalCards / 13));
+        const maxAngleDeg = 32 * spanFactor;
+        const maxArcLiftPx = 22 * spanFactor;
 
         return {
           overlapPx: overlapPx,
           maxAngleDeg: maxAngleDeg,
-          maxArcDropPx: maxArcDropPx
+          maxArcLiftPx: maxArcLiftPx
         };
       }
 
@@ -3644,7 +3621,7 @@
         const total = myHand.length;
         if (!total) return;
 
-        const metrics = computeDynamicHandMetrics(total, row.clientWidth || window.innerWidth);
+        const metrics = computeFixedFanMetrics(total, row.clientWidth || window.innerWidth);
 
         myHand.forEach(function (c, idx) {
           const isJ = isJokerCard(c);
@@ -3653,7 +3630,7 @@
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
           const angle = norm * metrics.maxAngleDeg;
-          const arcY = Math.pow(norm, 2) * metrics.maxArcDropPx - 5;
+          const arcY = -(1 - Math.pow(norm, 2)) * metrics.maxArcLiftPx + 8;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
@@ -3662,9 +3639,9 @@
           }
           el.innerHTML = buildCardInnerHTML(c);
 
-          const liftOffset = isSel ? -14 : 0;
+          const liftOffset = isSel ? -16 : 0;
           const scaleVal = isSel ? 1.06 : 1;
-          el.style.zIndex = String(isSel ? 45 + idx : idx + 1);
+          el.style.zIndex = String(isSel ? 50 + idx : idx + 1);
           el.style.transform =
             "translateY(" + (arcY + liftOffset).toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg) scale(" + scaleVal + ")";
 
