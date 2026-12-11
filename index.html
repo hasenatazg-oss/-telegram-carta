@@ -1092,10 +1092,13 @@
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title" id="waitingRoomsTitle">♦ የሚጠብቁ ቦታዎች (0)</span>
-            <button class="ghost" onclick="fetchPublicRooms()">↻</button>
+            <div class="row-flex">
+              <button type="button" class="ghost" onclick="cleanupStaleWaitingRooms()">🗑 አጽዳ</button>
+              <button type="button" class="ghost" onclick="fetchPublicRooms()">↻</button>
+            </div>
           </div>
           <div class="lobby-waiting-banner">
-            <span id="totalWaitingPlayersText">⏳ የሚጠብቁ ክፍሎች እየተፈተሹ ናቸው...</span>
+            <span id="totalWaitingPlayersText">⏳ የሚጠብቁ ተጫዋቾች: 0</span>
             <button type="button" onclick="startSoloVsComputer()">🤖 Bot</button>
           </div>
           <div id="availableRoomsList">
@@ -1362,6 +1365,7 @@
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
       const PRIVATE_CODE_TTL_SEC = 60;
+      const WAITING_ROOM_MAX_AGE_MS = 120000;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
 
       let playerCount = 2;
@@ -1403,6 +1407,16 @@
 
       function hasBotInMatch() {
         return roomPlayers.some(isBotPlayer);
+      }
+
+      function isFreshWaitingRoom(r) {
+        if (!r || r.is_private || r.status !== "waiting") return false;
+        if (r.joined_count >= r.max_players) return false;
+        if (r.created_at) {
+          const age = Date.now() - new Date(r.created_at).getTime();
+          if (age > WAITING_ROOM_MAX_AGE_MS) return false;
+        }
+        return true;
       }
 
       function setText(id, text) {
@@ -1698,17 +1712,30 @@
       }
 
       function renderLobbyWaitingSummary() {
-        const waiting = publicRooms.filter(function (r) {
-          return !r.is_private && r.status === "waiting" && r.joined_count < r.max_players;
-        });
+        const waiting = publicRooms.filter(isFreshWaitingRoom);
         const totalWaitingPlayers = waiting.reduce(function (sum, r) {
           return sum + Math.max(0, r.max_players - r.joined_count);
         }, 0);
         setText(
           "totalWaitingPlayersText",
-          "⏳ " + totalWaitingPlayers + " ተጫዋቾች እየተጠባበቁ ናቸው"
+          "⏳ የሚጠብቁ ተጫዋቾች: " + totalWaitingPlayers
         );
       }
+
+      window.cleanupStaleWaitingRooms = async function () {
+        publicRooms = publicRooms.filter(isFreshWaitingRoom);
+        renderRooms();
+        if (sb && onlineReady) {
+          try {
+            await sb
+              .from("rooms")
+              .update({ status: "closed" })
+              .eq("status", "waiting");
+            publicRooms = [];
+            renderRooms();
+          } catch (e) {}
+        }
+      };
 
       function broadcastTableUpdate(payloadObj) {
         if (!roomChannel || !sb || !onlineReady || hasBotInMatch()) return;
@@ -2273,7 +2300,7 @@
             .order("created_at", { ascending: false });
 
           if (!error && data) {
-            publicRooms = data;
+            publicRooms = data.filter(isFreshWaitingRoom);
             refreshBadge();
             renderRooms();
           }
@@ -2282,9 +2309,7 @@
 
       function renderRooms() {
         const wrap = document.getElementById("availableRoomsList");
-        const waiting = publicRooms.filter(function (r) {
-          return !r.is_private && r.status === "waiting" && r.joined_count < r.max_players;
-        });
+        const waiting = publicRooms.filter(isFreshWaitingRoom);
         const totalWaitingPlayers = waiting.reduce(function (sum, r) {
           return sum + Math.max(0, r.max_players - r.joined_count);
         }, 0);
@@ -2539,7 +2564,8 @@
             max_players: playerCount,
             joined_count: 1,
             is_private: isPrivate,
-            status: "waiting"
+            status: "waiting",
+            created_at: new Date().toISOString()
           };
           currentRoom = localRoom;
           if (!isPrivate) {
