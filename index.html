@@ -26,6 +26,8 @@
       --green: #22c55e;
       --danger: #ef4444;
       --tg-vh: 100vh;
+      --card-w: 44px;
+      --card-h: 66px;
     }
 
     * {
@@ -49,6 +51,20 @@
       overflow-x: hidden;
     }
 
+    @media (max-width: 360px) {
+      :root {
+        --card-w: 38px;
+        --card-h: 58px;
+      }
+    }
+
+    @media (min-width: 480px) {
+      :root {
+        --card-w: 48px;
+        --card-h: 72px;
+      }
+    }
+
     .app-shell {
       width: 100vw;
       min-height: var(--tg-vh);
@@ -64,12 +80,12 @@
     }
 
     @media (orientation: landscape) {
+      :root {
+        --card-w: 52px;
+        --card-h: 76px;
+      }
       .app-shell {
         padding: 12px 20px 24px;
-      }
-      .hand-card {
-        width: 54px !important;
-        height: 78px !important;
       }
     }
 
@@ -766,12 +782,23 @@
       min-height: 112px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 18px 22px 24px;
+      justify-content: flex-start;
+      padding: 18px 24px 24px;
       overflow-x: auto;
       overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
       position: relative;
       z-index: 20;
+    }
+
+    .fan-hand::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .fan-hand::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.45);
+      border-radius: 999px;
     }
 
     .card {
@@ -802,9 +829,9 @@
     }
 
     .hand-card {
-      width: 44px;
-      height: 66px;
-      margin-left: -13px;
+      width: var(--card-w);
+      height: var(--card-h);
+      margin-left: -12px;
       flex-shrink: 0;
       cursor: pointer;
       transform-origin: 50% 135%;
@@ -812,7 +839,17 @@
     }
 
     .hand-card:first-child {
-      margin-left: 0;
+      margin-left: 0 !important;
+      margin-right: auto;
+    }
+
+    .hand-card:last-child {
+      margin-left: auto;
+    }
+
+    .hand-card:first-child:last-child {
+      margin-left: auto !important;
+      margin-right: auto !important;
     }
 
     .hand-card.selected {
@@ -3576,12 +3613,38 @@
         });
       }
 
+      function computeDynamicHandMetrics(totalCards, containerWidth) {
+        const rootStyle = getComputedStyle(document.documentElement);
+        const baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 44;
+        const availW = Math.max(240, (containerWidth || 340) - 48);
+
+        let overlapPx = -8;
+        if (totalCards > 1) {
+          const neededToFit = Math.floor((availW - baseCardW) / (totalCards - 1)) - baseCardW;
+          const minOverlap = -Math.round(baseCardW * 0.72);
+          const maxOverlap = -6;
+          overlapPx = Math.max(minOverlap, Math.min(maxOverlap, neededToFit));
+        }
+
+        const densityRatio = Math.min(1, Math.max(0, (totalCards - 4) / 10));
+        const maxAngleDeg = 28 - densityRatio * 12;
+        const maxArcDropPx = 18 - densityRatio * 7;
+
+        return {
+          overlapPx: overlapPx,
+          maxAngleDeg: maxAngleDeg,
+          maxArcDropPx: maxArcDropPx
+        };
+      }
+
       function renderHand() {
         const row = document.getElementById("handRow");
         if (!row) return;
         row.innerHTML = "";
         const total = myHand.length;
-        const compactOverlap = total > 12 ? -15 : total > 9 ? -13 : -11;
+        if (!total) return;
+
+        const metrics = computeDynamicHandMetrics(total, row.clientWidth || window.innerWidth);
 
         myHand.forEach(function (c, idx) {
           const isJ = isJokerCard(c);
@@ -3589,13 +3652,13 @@
           const colorCls = isRedSuit(c.suit) ? "red" : "black";
           const mid = (total - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angle = norm * 28;
-          const arcY = Math.pow(norm, 2) * 18 - 6;
+          const angle = norm * metrics.maxAngleDeg;
+          const arcY = Math.pow(norm, 2) * metrics.maxArcDropPx - 5;
 
           const el = document.createElement("div");
           el.className = "card hand-card " + colorCls + (isJ ? " joker-card" : "") + (isSel ? " selected" : "");
           if (idx > 0) {
-            el.style.marginLeft = compactOverlap + "px";
+            el.style.marginLeft = metrics.overlapPx + "px";
           }
           el.innerHTML = buildCardInnerHTML(c);
 
