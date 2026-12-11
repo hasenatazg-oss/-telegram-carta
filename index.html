@@ -1675,7 +1675,8 @@
       }
 
       function isMyTurn() {
-        if (!gameState || isEliminated) return false;
+        if (!gameState) return false;
+        if (!hasBotInMatch() && isEliminated) return false;
         return gameState.current_turn_key === myPlayerKey;
       }
 
@@ -2163,7 +2164,7 @@
       }
 
       function syncActionButtons() {
-        const canAct = isMyTurn() && !isEliminated && !(gameState && gameState.winner_name);
+        const canAct = isMyTurn() && !(gameState && gameState.winner_name);
         const alreadyDrawn = Boolean(gameState && gameState.has_drawn_this_turn) || myHand.length >= 14;
 
         const btnDraw = document.getElementById("btnDraw");
@@ -2172,7 +2173,7 @@
         const btnDiscard = document.getElementById("btnDiscard");
         const btnAutoSort = document.getElementById("btnAutoSort");
 
-        if (btnAutoSort) btnAutoSort.disabled = isEliminated;
+        if (btnAutoSort) btnAutoSort.disabled = false;
         if (btnDraw) btnDraw.disabled = !canAct || alreadyDrawn;
         if (btnOpen) btnOpen.disabled = !canAct;
         if (btnLayOff) btnLayOff.disabled = !canAct;
@@ -2184,7 +2185,7 @@
           setText("drawTurnStatus", "🏆 " + gameState.winner_name);
           return;
         }
-        if (isEliminated) {
+        if (isEliminated && !hasBotInMatch()) {
           setText("drawTurnStatus", "ውጪ");
           return;
         }
@@ -2226,6 +2227,7 @@
         }
         if (id === "waitScreen") renderWaitingRoom();
         if (id === "tableScreen") {
+          if (hasBotInMatch()) isEliminated = false;
           syncTelegramViewport();
           window.syncAllFromServer();
           renderAll();
@@ -2279,6 +2281,7 @@
 
       window.startSoloVsComputer = async function () {
         const code = makeCode();
+        isEliminated = false;
         currentRoom = {
           id: "bot-room-" + code,
           code: code,
@@ -2565,6 +2568,7 @@
       }
 
       window.syncAllFromServer = async function () {
+        if (hasBotInMatch()) isEliminated = false;
         if (!sb || !onlineReady || hasBotInMatch()) {
           autoArrangeHand(true);
           renderAll();
@@ -2829,6 +2833,7 @@
       window.startOnlineMatch = async function () {
         if (!currentRoom) return;
         syncLobbyJokerUI();
+        isEliminated = false;
         rematchState = {
           requesterKey: null,
           requesterName: null,
@@ -3156,7 +3161,7 @@
       }
 
       function updateSelectedPointsText() {
-        if (isEliminated) {
+        if (isEliminated && !hasBotInMatch()) {
           setText("selectedSummary", "ውጪ");
           return;
         }
@@ -3649,7 +3654,7 @@
 
           el.onclick = function (ev) {
             ev.stopPropagation();
-            if (isEliminated) return;
+            if (isEliminated && !hasBotInMatch()) return;
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else selectedIds.add(c.id);
             renderHand();
@@ -3660,6 +3665,7 @@
       }
 
       function renderAll(skipReorder) {
+        if (hasBotInMatch()) isEliminated = false;
         if (!skipReorder) {
           autoArrangeHand(true);
         } else {
