@@ -68,14 +68,14 @@
     .app-shell {
       width: 100vw;
       min-height: var(--tg-vh);
-      padding: 8px 6px 14px;
+      padding: 6px 6px 10px;
       background:
         radial-gradient(circle at 50% 25%, rgba(28, 122, 66, 0.55) 0%, rgba(11, 56, 29, 0.85) 62%, rgba(6, 28, 14, 0.96) 100%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
         #0b3d1f;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       position: relative;
     }
 
@@ -85,7 +85,7 @@
         --card-h: 72px;
       }
       .app-shell {
-        padding: 10px 18px 18px;
+        padding: 8px 16px 12px;
       }
     }
 
@@ -124,7 +124,7 @@
       background: rgba(9, 34, 19, 0.92);
       border: 1px solid var(--gold-soft);
       border-radius: 12px;
-      padding: 5px 9px;
+      padding: 4px 8px;
     }
 
     .brand {
@@ -185,7 +185,7 @@
       background: linear-gradient(135deg, #c8961e, #facc15);
       color: #09090b;
       border: none;
-      padding: 6px 9px;
+      padding: 5px 8px;
       cursor: pointer;
     }
 
@@ -209,7 +209,7 @@
       display: none;
       flex: 1;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .screen.active {
@@ -513,7 +513,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4px;
+      gap: 5px;
     }
 
     .status-bar {
@@ -565,10 +565,68 @@
       color: #fca5a5;
     }
 
+    /* Opened melds rendered directly as cards in place without enclosing boxes or badges */
+    .melds-area {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 20px;
+      padding: 2px 4px;
+      overflow: visible;
+    }
+
+    .melds-area:empty {
+      display: none;
+    }
+
+    .meld-chip {
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .meld-chip .card.mini {
+      margin-left: -12px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
+    }
+
+    .meld-chip .card.mini:first-child {
+      margin-left: 0;
+    }
+
+    .melds-area.compact-melds {
+      gap: 7px;
+    }
+    .melds-area.compact-melds .card.mini {
+      width: 27px;
+      height: 40px;
+      margin-left: -11px;
+    }
+    .melds-area.compact-melds .card.mini:first-child {
+      margin-left: 0;
+    }
+
+    .melds-area.dense-melds {
+      gap: 5px;
+    }
+    .melds-area.dense-melds .card.mini {
+      width: 24px;
+      height: 36px;
+      margin-left: -10px;
+    }
+    .melds-area.dense-melds .card.mini:first-child {
+      margin-left: 0;
+    }
+
     .board {
       border: 2px solid var(--gold);
       border-radius: 16px;
-      padding: 5px 8px 6px;
+      padding: 6px 8px 8px;
       background-color: #145a32;
       background-image:
         radial-gradient(circle at 50% 42%, rgba(46, 158, 92, 0.35) 0%, rgba(15, 76, 40, 0.65) 68%, rgba(8, 42, 22, 0.9) 100%),
@@ -576,8 +634,8 @@
       box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.42), 0 6px 16px rgba(0, 0, 0, 0.4);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 4px;
+      justify-content: center;
+      gap: 6px;
     }
 
     .opponents-top-zone {
@@ -601,17 +659,17 @@
 
     .opp-arc-row {
       width: 100%;
-      min-height: 34px;
+      min-height: 30px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding-top: 2px;
+      padding-top: 1px;
       overflow: hidden;
     }
 
     .opp-back-card {
-      width: 22px;
-      height: 33px;
+      width: 21px;
+      height: 31px;
       border-radius: 5px;
       border: 1.5px solid #e2e8f0;
       background:
@@ -657,8 +715,8 @@
     }
 
     .turned-card {
-      width: 30px;
-      height: 44px;
+      width: 28px;
+      height: 42px;
       border-radius: 6px;
       background: #ffffff;
       color: var(--suit-black);
@@ -683,7 +741,7 @@
     }
 
     .turned-center {
-      font-size: 12px;
+      font-size: 11px;
       line-height: 1;
       text-align: center;
     }
@@ -699,8 +757,8 @@
     }
 
     .pile-back {
-      width: 42px;
-      height: 60px;
+      width: 40px;
+      height: 56px;
       border-radius: 7px;
       border: 2px solid #ffffff;
       background:
@@ -724,16 +782,16 @@
 
     .discard-stack-slot {
       position: relative;
-      width: 54px;
-      height: 62px;
+      width: 52px;
+      height: 58px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .pile-empty {
-      width: 42px;
-      height: 60px;
+      width: 40px;
+      height: 56px;
       border-radius: 7px;
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.14);
@@ -750,53 +808,6 @@
       font-weight: 800;
       color: rgba(248, 250, 252, 0.9);
       letter-spacing: 0.4px;
-    }
-
-    .melds-area {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      max-height: 62px;
-      overflow-y: auto;
-      width: 100%;
-      padding: 2px 4px;
-    }
-
-    .meld-group-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1px;
-      background: rgba(7, 29, 15, 0.52);
-      border: 1px solid rgba(253, 224, 71, 0.25);
-      border-radius: 7px;
-      padding: 2px 4px;
-    }
-
-    .meld-owner-badge {
-      font-size: 8.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      line-height: 1.1;
-      white-space: nowrap;
-    }
-
-    .meld-chip {
-      background: transparent;
-      border: none;
-      padding: 1px;
-      display: flex;
-      align-items: center;
-    }
-
-    .meld-chip .card.mini {
-      margin-left: -11px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
-    }
-
-    .meld-chip .card.mini:first-child {
-      margin-left: 0;
     }
 
     .auto-hint-bar {
@@ -824,7 +835,7 @@
       background: rgba(9, 34, 19, 0.95);
       border: 1.2px solid rgba(212, 175, 55, 0.4);
       border-radius: 14px;
-      padding: 6px 4px 8px;
+      padding: 5px 4px 7px;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -849,11 +860,11 @@
 
     .fan-hand {
       width: 100%;
-      height: 92px;
+      height: 86px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px 8px 4px;
+      padding: 14px 8px 4px;
       overflow: visible;
       position: relative;
       z-index: 25;
@@ -904,15 +915,15 @@
     }
 
     .card.discard-top-card {
-      width: 42px;
-      height: 60px;
+      width: 40px;
+      height: 56px;
       border: 1.5px solid #e2e8f0;
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
     }
 
     .card.mini {
-      width: 32px;
-      height: 46px;
+      width: 31px;
+      height: 45px;
       border-radius: 5px;
     }
 
@@ -982,7 +993,7 @@
     }
 
     .card.mini .clean-center-suit {
-      font-size: 11px;
+      font-size: 10px;
     }
 
     .court-frame {
@@ -1039,7 +1050,7 @@
     }
 
     .card.mini .gold-star-center {
-      font-size: 13px;
+      font-size: 12px;
     }
 
     .end-overlay {
@@ -1297,6 +1308,9 @@
 
         <div class="players-strip" id="playersStrip"></div>
 
+        <!-- Opened Melds rendered as cards in place without enclosing boxes or badges -->
+        <div class="melds-area" id="meldsContainer"></div>
+
         <div class="board">
           <div class="opponents-top-zone">
             <div class="opp-label-row" id="opponentTopLabel">ተቃራኒ</div>
@@ -1323,8 +1337,6 @@
               <div class="pile-lbl">DISCARD</div>
             </div>
           </div>
-
-          <div class="melds-area" id="meldsContainer"></div>
         </div>
 
         <div class="dock">
@@ -1459,7 +1471,6 @@
       const WAITING_ROOM_MAX_AGE_MS = 120000;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
 
-      /* 3. Sound Effects via Web Audio API */
       let soundMuted = false;
       try {
         soundMuted = localStorage.getItem("c41_muted") === "1";
@@ -1542,7 +1553,6 @@
       }
       renderSoundButton();
 
-      /* 5. Toast notifications replacing alert() */
       let toastTimer = null;
       function showToast(msg) {
         const banner = document.getElementById("toastBanner");
@@ -1555,7 +1565,6 @@
         }, 2600);
       }
 
-      /* 2. Win / Loss stats table on Lobby */
       let matchStats = { wins: 0, losses: 0 };
       let recordedWinnerForMatch = null;
       try {
@@ -3212,7 +3221,6 @@
         return rank;
       }
 
-      /* 1. Ace in RUN: A-2-3 = 1pt, Q-K-A / J-Q-K-A = 11pt, plus explicit JQK1 detection */
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) {
           return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
@@ -3488,7 +3496,6 @@
         } catch (e) {}
       }
 
-      /* 7. Joker card in DISCARD may only be drawn if it finishes the game */
       function canDrawTopDiscardFinishesGame(topCard) {
         if (!topCard || !isJokerCard(topCard)) return true;
         const simHand = myHand.concat([topCard]);
@@ -3615,7 +3622,6 @@
         await persistHandAndState(nextHand, null, { table_melds: nextMelds });
       };
 
-      /* 6. Swap Joker with a card in hand ONLY if the player has opened 41+ */
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (!hasOpened || totalOpenedPoints < 41) {
@@ -3907,29 +3913,28 @@
         });
       }
 
-      /* 4. Melds with owner name badge for easy lay-off ("ገቢ") identification */
+      /* Render ONLY the cards of opened melds in place without enclosing boxes or owner badges */
       function renderMelds() {
         const box = document.getElementById("meldsContainer");
         if (!box) return;
         const melds = gameState && Array.isArray(gameState.table_melds) ? gameState.table_melds : [];
         box.innerHTML = "";
+        box.classList.remove("compact-melds", "dense-melds");
         if (!melds.length) return;
+
+        if (melds.length >= 7) {
+          box.classList.add("dense-melds");
+        } else if (melds.length >= 4) {
+          box.classList.add("compact-melds");
+        }
+
         melds.forEach(function (m) {
-          const groupBox = document.createElement("div");
-          groupBox.className = "meld-group-box";
-
-          const ownerBadge = document.createElement("span");
-          ownerBadge.className = "meld-owner-badge";
-          ownerBadge.textContent = m.ownerName || "ተጫዋች";
-          groupBox.appendChild(ownerBadge);
-
           const chip = document.createElement("div");
           chip.className = "meld-chip";
           (m.cards || []).forEach(function (c) {
             chip.appendChild(renderMiniCardEl(c, ""));
           });
-          groupBox.appendChild(chip);
-          box.appendChild(groupBox);
+          box.appendChild(chip);
         });
       }
 
