@@ -89,6 +89,32 @@
       }
     }
 
+    .toast-banner {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 90;
+      background: rgba(8, 30, 17, 0.96);
+      color: var(--gold-bright);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .top-header {
       display: flex;
       align-items: center;
@@ -224,7 +250,35 @@
       color: var(--gold-bright);
     }
 
-    /* Dedicated standalone Joker naming table strictly between waiting screen and card board */
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .stats-table th,
+    .stats-table td {
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .stats-table th {
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .win-num {
+      color: #4ade80;
+      font-weight: 900;
+    }
+
+    .loss-num {
+      color: #f87171;
+      font-weight: 900;
+    }
+
     .joker-pre-table-card {
       margin: auto;
       max-width: 460px;
@@ -703,16 +757,35 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      max-height: 52px;
+      max-height: 62px;
       overflow-y: auto;
       width: 100%;
       padding: 2px 4px;
     }
 
+    .meld-group-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      background: rgba(7, 29, 15, 0.52);
+      border: 1px solid rgba(253, 224, 71, 0.25);
+      border-radius: 7px;
+      padding: 2px 4px;
+    }
+
+    .meld-owner-badge {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
     .meld-chip {
       background: transparent;
       border: none;
-      padding: 2px;
+      padding: 1px;
       display: flex;
       align-items: center;
     }
@@ -1059,6 +1132,8 @@
 </head>
 <body>
   <div class="app-shell">
+    <div id="toastBanner" class="toast-banner"></div>
+
     <div class="top-header">
       <div class="brand">👑 CONQUER 41</div>
       <div class="row-flex">
@@ -1066,6 +1141,7 @@
           <span class="online-dot offline" id="syncDot"></span>
           <span id="tgUserBadge">@Player</span>
         </div>
+        <button class="ghost" id="btnSoundToggle" onclick="toggleSoundMute()">🔊</button>
         <button class="ghost" onclick="showScreen('homeScreen')">Lobby</button>
         <button class="ghost" onclick="showScreen('tableScreen')">ጠረጴዛ</button>
         <button class="ghost" onclick="syncAllFromServer()">↻</button>
@@ -1076,6 +1152,31 @@
     <!-- 1. Home / Create & Join Screen (Pre-game Lobby) -->
     <div id="homeScreen" class="screen active">
       <div class="home-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">🏆 የድል እና የሽንፈት ሰንጠረዥ</span>
+            <button type="button" class="ghost" onclick="resetMatchStats()">ዳግም አስጀምር</button>
+          </div>
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>ተጫዋች</th>
+                <th>አሸነፈ</th>
+                <th>ተሸነፈ</th>
+                <th>ጠቅላላ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="statsPlayerName">@Player</td>
+                <td class="win-num" id="statsWinsCount">0</td>
+                <td class="loss-num" id="statsLossesCount">0</td>
+                <td id="statsTotalCount">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title" id="waitingRoomsTitle">♦ የሚጠብቁ ቦታዎች (0)</span>
@@ -1182,7 +1283,7 @@
       </div>
     </div>
 
-    <!-- 3. Card Table Screen (No Joker naming box here) -->
+    <!-- 3. Card Table Screen -->
     <div id="tableScreen" class="screen">
       <div class="table-wrap">
         <div class="status-bar">
@@ -1234,6 +1335,7 @@
               <button class="ghost" id="btnDraw" onclick="drawOneCard()">ስብ</button>
               <button id="btnOpen" onclick="openMeld41()">ክፈት 41+</button>
               <button id="btnLayOff" onclick="layOffCard()">ገቢ</button>
+              <button class="ghost" id="btnSwapJoker" onclick="swapJokerWithHandCard()">★ ቀይር</button>
               <button id="btnDiscard" onclick="discardCard()">ጣል</button>
             </div>
           </div>
@@ -1357,6 +1459,133 @@
       const WAITING_ROOM_MAX_AGE_MS = 120000;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
 
+      /* 3. Sound Effects via Web Audio API */
+      let soundMuted = false;
+      try {
+        soundMuted = localStorage.getItem("c41_muted") === "1";
+      } catch (e) {}
+      let audioCtx = null;
+
+      function playSoundCue(type) {
+        if (soundMuted) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === "draw") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === "discard") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(210, now + 0.09);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (type === "open41" || type === "swap") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            osc.frequency.setValueAtTime(783.99, now + 0.16);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else if (type === "win") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(587.33, now);
+            osc.frequency.setValueAtTime(783.99, now + 0.1);
+            osc.frequency.setValueAtTime(1046.5, now + 0.2);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.36);
+          } else if (type === "lose") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            osc.start(now);
+            osc.stop(now + 0.26);
+          }
+        } catch (e) {}
+      }
+
+      window.toggleSoundMute = function () {
+        soundMuted = !soundMuted;
+        try {
+          localStorage.setItem("c41_muted", soundMuted ? "1" : "0");
+        } catch (e) {}
+        renderSoundButton();
+        showToast(soundMuted ? "🔇 ድምጽ ጠፍቷል" : "🔊 ድምጽ ክፍት ነው");
+      };
+
+      function renderSoundButton() {
+        const btn = document.getElementById("btnSoundToggle");
+        if (btn) btn.textContent = soundMuted ? "🔇" : "🔊";
+      }
+      renderSoundButton();
+
+      /* 5. Toast notifications replacing alert() */
+      let toastTimer = null;
+      function showToast(msg) {
+        const banner = document.getElementById("toastBanner");
+        if (!banner) return;
+        banner.textContent = msg;
+        banner.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.remove("show");
+        }, 2600);
+      }
+
+      /* 2. Win / Loss stats table on Lobby */
+      let matchStats = { wins: 0, losses: 0 };
+      let recordedWinnerForMatch = null;
+      try {
+        const savedStats = JSON.parse(localStorage.getItem("c41_match_stats_" + myPlayerKey) || "null");
+        if (savedStats) {
+          matchStats = {
+            wins: Number(savedStats.wins || 0),
+            losses: Number(savedStats.losses || 0)
+          };
+        }
+      } catch (e) {}
+
+      function saveAndRenderStats() {
+        try {
+          localStorage.setItem("c41_match_stats_" + myPlayerKey, JSON.stringify(matchStats));
+        } catch (e) {}
+        setText("statsPlayerName", myDisplayName);
+        setText("statsWinsCount", String(matchStats.wins));
+        setText("statsLossesCount", String(matchStats.losses));
+        setText("statsTotalCount", String(matchStats.wins + matchStats.losses));
+      }
+
+      window.resetMatchStats = function () {
+        matchStats = { wins: 0, losses: 0 };
+        saveAndRenderStats();
+        showToast("የድል/ሽንፈት ሰንጠረዥ ዳግም ተጀምሯል");
+      };
+
+      saveAndRenderStats();
+
       let playerCount = 2;
       let publicRooms = [];
       let currentRoom = null;
@@ -1421,6 +1650,7 @@
       function refreshBadge() {
         setText("tgUserBadge", myDisplayName + (onlineReady ? "" : " (Local)"));
         setSyncOnline(onlineReady);
+        setText("statsPlayerName", myDisplayName);
       }
 
       refreshBadge();
@@ -1589,7 +1819,7 @@
         if (!privateCodeData) return;
         const rem = getPrivateCodeRemainingSec();
         if (rem <= 0) {
-          return alert("የ60 ሰከንድ ኮድ ጊዜው አልፏል! «60s» ይጫኑ።");
+          return showToast("የ60 ሰከንድ ኮድ ጊዜው አልፏል! «60s» ይጫኑ።");
         }
         const directLink = buildDirectJoinLink(privateCodeData.code);
         try {
@@ -1604,7 +1834,7 @@
         if (!privateCodeData) return;
         const rem = getPrivateCodeRemainingSec();
         if (rem <= 0) {
-          return alert("የ60 ሰከንድ ኮድ ጊዜው አልፏል! መጀመሪያ «60s» ይጫኑ።");
+          return showToast("የ60 ሰከንድ ኮድ ጊዜው አልፏል! «60s» ይጫኑ።");
         }
         const code = privateCodeData.code;
         const directLink = buildDirectJoinLink(code);
@@ -1874,6 +2104,7 @@
                   ownerKey: bot.player_key,
                   ownerName: bot.display_name,
                   type: g.type.toLowerCase(),
+                  label: g.label || g.type,
                   cards: g.cards
                 });
               });
@@ -1929,6 +2160,20 @@
 
         overlay.classList.add("active");
         const didIWin = gameState.winner_name === myDisplayName;
+
+        const matchTag = (gameState.round_number || 1) + "_" + gameState.winner_name;
+        if (recordedWinnerForMatch !== matchTag) {
+          recordedWinnerForMatch = matchTag;
+          if (didIWin) {
+            matchStats.wins += 1;
+            playSoundCue("win");
+          } else {
+            matchStats.losses += 1;
+            playSoundCue("lose");
+          }
+          saveAndRenderStats();
+        }
+
         const titleEl = document.getElementById("endTitleText");
         if (titleEl) {
           titleEl.textContent = didIWin ? "You Won!" : "You Lost";
@@ -2181,6 +2426,7 @@
         const btnDraw = document.getElementById("btnDraw");
         const btnOpen = document.getElementById("btnOpen");
         const btnLayOff = document.getElementById("btnLayOff");
+        const btnSwap = document.getElementById("btnSwapJoker");
         const btnDiscard = document.getElementById("btnDiscard");
         const btnAutoSort = document.getElementById("btnAutoSort");
 
@@ -2188,6 +2434,7 @@
         if (btnDraw) btnDraw.disabled = !canAct || alreadyDrawn;
         if (btnOpen) btnOpen.disabled = !canAct;
         if (btnLayOff) btnLayOff.disabled = !canAct;
+        if (btnSwap) btnSwap.disabled = !canAct || !hasOpened;
         if (btnDiscard) btnDiscard.disabled = !canAct;
       }
 
@@ -2228,6 +2475,7 @@
         const target = document.getElementById(id);
         if (target) target.classList.add("active");
         if (id === "homeScreen") {
+          saveAndRenderStats();
           fetchPublicRooms();
           renderPrivateInviteBox();
         }
@@ -2641,7 +2889,7 @@
             .single();
 
           if (error || !room) {
-            return alert("ክፍል መፍጠር አልተቻለም: " + (error ? error.message : ""));
+            return showToast("ክፍል መፍጠር አልተቻለም: " + (error ? error.message : ""));
           }
 
           await sb.from("room_players").insert({
@@ -2663,7 +2911,7 @@
           renderWaitingRoom();
           window.showScreen("waitScreen");
         } catch (e) {
-          alert("የግንኙነት ችግር አጋጥሟል።");
+          showToast("የግንኙነት ችግር አጋጥሟል።");
         }
       };
 
@@ -2832,6 +3080,7 @@
       window.startOnlineMatch = async function () {
         if (!currentRoom) return;
         matchRoundCounter += 1;
+        recordedWinnerForMatch = null;
         jokerLockedForRound = true;
         jokerPickerKeyForRound = null;
         rematchState = {
@@ -2963,6 +3212,7 @@
         return rank;
       }
 
+      /* 1. Ace in RUN: A-2-3 = 1pt, Q-K-A / J-Q-K-A = 11pt, plus explicit JQK1 detection */
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) {
           return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
@@ -2979,7 +3229,7 @@
           const pts = cards.reduce(function (acc) {
             return acc + cardPointValue(targetRank, false);
           }, 0);
-          return { valid: true, type: "set", points: pts };
+          return { valid: true, type: "set", label: "SET", points: pts };
         }
 
         const targetSuit = naturals[0].suit;
@@ -3009,11 +3259,22 @@
               }
               if (fits) {
                 const isAceLowRun = start === 1;
+                const isAceHighRun = (start + totalLen - 1) === 13 && cards.some(function (c) { return c.rank === 1; });
                 let pts = 0;
                 for (let step = 0; step < totalLen; step++) {
-                  pts += cardPointValue(start + step, isAceLowRun);
+                  const seqRank = start + step;
+                  pts += cardPointValue(seqRank, isAceLowRun);
                 }
-                return { valid: true, type: "run", points: pts };
+                if (isAceHighRun) {
+                  pts += 11;
+                }
+                const isJQK1 = totalLen === 4 && start === 10;
+                return {
+                  valid: true,
+                  type: "run",
+                  label: isJQK1 ? "RUN JQK1" : "RUN",
+                  points: pts
+                };
               }
             }
           }
@@ -3046,6 +3307,7 @@
               combo.forEach(function (c) { usedIds.add(c.id); });
               groups.push({
                 type: "SET",
+                label: evalRes.label || "SET",
                 cards: combo,
                 points: evalRes.points
               });
@@ -3076,11 +3338,13 @@
                 currentRun.push(c);
               } else {
                 if (currentRun.length >= 3 && evaluateMeld(currentRun).valid) {
+                  const ev = evaluateMeld(currentRun);
                   currentRun.forEach(function (x) { usedIds.add(x.id); });
                   groups.push({
                     type: "RUN",
+                    label: ev.label || "RUN",
                     cards: currentRun.slice(),
-                    points: evaluateMeld(currentRun).points
+                    points: ev.points
                   });
                 }
                 currentRun = [c];
@@ -3088,11 +3352,13 @@
             }
           }
           if (currentRun.length >= 3 && evaluateMeld(currentRun).valid) {
+            const ev2 = evaluateMeld(currentRun);
             currentRun.forEach(function (x) { usedIds.add(x.id); });
             groups.push({
               type: "RUN",
+              label: ev2.label || "RUN",
               cards: currentRun.slice(),
-              points: evaluateMeld(currentRun).points
+              points: ev2.points
             });
           }
         });
@@ -3135,7 +3401,7 @@
           const tag = document.createElement("span");
           tag.className = "hint-tag";
           const labels = g.cards.map(cardLabel).join(" ");
-          tag.textContent = g.type + " " + labels + " (" + g.points + ")";
+          tag.textContent = (g.label || g.type) + " " + labels + " (" + g.points + ")";
           tag.onclick = function () {
             selectedIds.clear();
             g.cards.forEach(function (c) { selectedIds.add(c.id); });
@@ -3164,7 +3430,7 @@
         if (res.valid) {
           setText(
             "selectedSummary",
-            res.type.toUpperCase() + " +" + res.points + " (" + (totalOpenedPoints + res.points) + "/41)"
+            (res.label || res.type.toUpperCase()) + " +" + res.points + " (" + (totalOpenedPoints + res.points) + "/41)"
           );
           return;
         }
@@ -3222,20 +3488,34 @@
         } catch (e) {}
       }
 
+      /* 7. Joker card in DISCARD may only be drawn if it finishes the game */
+      function canDrawTopDiscardFinishesGame(topCard) {
+        if (!topCard || !isJokerCard(topCard)) return true;
+        const simHand = myHand.concat([topCard]);
+        const det = detectRunsAndSets(simHand);
+        const allMeldCardIds = new Set();
+        det.groups.forEach(function (g) {
+          g.cards.forEach(function (c) { allMeldCardIds.add(c.id); });
+        });
+        const leftovers = simHand.filter(function (c) { return !allMeldCardIds.has(c.id); });
+        return leftovers.length <= 1;
+      }
+
       window.drawOneCard = async function () {
-        if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (myHand.length >= 14) {
-          return alert("14 ካርድ ስላለ 1 ካርድ ይጣሉ!");
+          return showToast("14 ካርድ ስላለ 1 ካርድ ይጣሉ!");
         }
         if (!gameState || gameState.has_drawn_this_turn) {
-          return alert("በተራዎ አንዴ ብቻ መሳብ ይችላሉ!");
+          return showToast("በተራዎ አንዴ ብቻ መሳብ ይችላሉ!");
         }
         const pile = Array.isArray(gameState.draw_pile) ? gameState.draw_pile.slice() : [];
-        if (!pile.length) return alert("DECK አልቋል።");
+        if (!pile.length) return showToast("DECK አልቋል።");
 
         pickedDiscardThisTurn = false;
         const drawn = pile.pop();
         const nextHand = myHand.concat([drawn]);
+        playSoundCue("draw");
         await persistHandAndState(nextHand, null, {
           draw_pile: pile,
           has_drawn_this_turn: true,
@@ -3244,19 +3524,25 @@
       };
 
       window.drawFromDiscard = async function () {
-        if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (myHand.length >= 14) {
-          return alert("14 ካርድ ስላለ 1 ካርድ ይጣሉ!");
+          return showToast("14 ካርድ ስላለ 1 ካርድ ይጣሉ!");
         }
         if (!gameState || gameState.has_drawn_this_turn) {
-          return alert("በተራዎ አንዴ ብቻ መውሰድ ይችላሉ!");
+          return showToast("በተራዎ አንዴ ብቻ መውሰድ ይችላሉ!");
         }
         const disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
-        if (!disc.length) return alert("DISCARD ባዶ ነው።");
+        if (!disc.length) return showToast("DISCARD ባዶ ነው።");
+
+        const topCard = disc[disc.length - 1];
+        if (isJokerCard(topCard) && !canDrawTopDiscardFinishesGame(topCard)) {
+          return showToast("★ የጆከር ካርድን DISCARD ላይ ስበው መውሰድ የሚቻለው ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ነው!");
+        }
 
         const picked = disc.pop();
         pickedDiscardThisTurn = true;
         const nextHand = myHand.concat([picked]);
+        playSoundCue("draw");
         await persistHandAndState(nextHand, null, {
           discard_pile: disc,
           has_drawn_this_turn: true,
@@ -3265,16 +3551,16 @@
       };
 
       window.openMeld41 = async function () {
-        if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) {
-          return alert("ግዴታ መጀመሪያ ይሳቡ!");
+          return showToast("ግዴታ መጀመሪያ ይሳቡ!");
         }
         if (gameState && gameState.is_opening_phase && !has14StarterCards() && myHand.length < 14) {
-          return alert("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
+          return showToast("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
         }
         const chosen = getSelectedCards();
         const check = evaluateMeld(chosen);
-        if (!check.valid) return alert(check.error);
+        if (!check.valid) return showToast(check.error);
 
         const nextTotal = totalOpenedPoints + check.points;
         const nextOpened = nextTotal >= 41;
@@ -3285,10 +3571,12 @@
             ownerKey: myPlayerKey,
             ownerName: myDisplayName,
             type: check.type,
+            label: check.label || check.type.toUpperCase(),
             cards: chosen
           }
         ]);
         selectedIds.clear();
+        playSoundCue("open41");
 
         await persistHandAndState(
           nextHand,
@@ -3298,13 +3586,13 @@
       };
 
       window.layOffCard = async function () {
-        if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
-        if (!hasOpened) return alert("መጀመሪያ 41 ነጥብ አሳይተው ይክፈቱ።");
+        if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+        if (!hasOpened) return showToast("መጀመሪያ 41 ነጥብ አሳይተው ይክፈቱ።");
         const chosen = getSelectedCards();
-        if (!chosen.length) return alert("ገቢ ለማድረግ ካርድ ይምረጡ።");
+        if (!chosen.length) return showToast("ገቢ ለማድረግ ካርድ ይምረጡ።");
 
         const nextMelds = Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : [];
-        if (!nextMelds.length) return alert("በጠረጴዛው ላይ የተከፈተ ጥምረት የለም።");
+        if (!nextMelds.length) return showToast("በጠረጴዛው ላይ የተከፈተ ጥምረት የለም።");
 
         const addedIds = new Set();
         for (let cIdx = 0; cIdx < chosen.length; cIdx++) {
@@ -3319,29 +3607,80 @@
           }
         }
 
-        if (!addedIds.size) return alert("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
+        if (!addedIds.size) return showToast("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
 
         const nextHand = myHand.filter(function (c) { return !addedIds.has(c.id); });
         addedIds.forEach(function (id) { selectedIds.delete(id); });
+        playSoundCue("open41");
         await persistHandAndState(nextHand, null, { table_melds: nextMelds });
       };
 
+      /* 6. Swap Joker with a card in hand ONLY if the player has opened 41+ */
+      window.swapJokerWithHandCard = async function () {
+        if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+        if (!hasOpened || totalOpenedPoints < 41) {
+          return showToast("★ ጆከርን መቀየር የሚችሉት 41 ከከፈቱ ብቻ ነው!");
+        }
+        const chosen = getSelectedCards();
+        if (chosen.length !== 1) {
+          return showToast("በእጅዎ ያለ 1 ተስማሚ ካርድ ይምረጡ።");
+        }
+        const replacementCard = chosen[0];
+        if (isJokerCard(replacementCard)) {
+          return showToast("የጆከር ካርድን በራሱ ጆከር መቀየር አይቻልም።");
+        }
+
+        const melds = Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : [];
+        let swappedJokerCard = null;
+        let swappedDone = false;
+
+        for (let mIdx = 0; mIdx < melds.length && !swappedDone; mIdx++) {
+          const mCards = Array.isArray(melds[mIdx].cards) ? melds[mIdx].cards.slice() : [];
+          for (let jIdx = 0; jIdx < mCards.length; jIdx++) {
+            if (isJokerCard(mCards[jIdx])) {
+              const trialCards = mCards.slice();
+              trialCards[jIdx] = replacementCard;
+              if (evaluateMeld(trialCards).valid) {
+                swappedJokerCard = mCards[jIdx];
+                melds[mIdx] = Object.assign({}, melds[mIdx], { cards: trialCards });
+                swappedDone = true;
+                break;
+              }
+            }
+          }
+        }
+
+        if (!swappedDone || !swappedJokerCard) {
+          return showToast("የመረጡት ካርድ በጠረጴዛው ላይ ያለውን ጆከር ቦታ በትክክል አይተካም።");
+        }
+
+        const nextHand = myHand
+          .filter(function (c) { return c.id !== replacementCard.id; })
+          .concat([swappedJokerCard]);
+        selectedIds.delete(replacementCard.id);
+        playSoundCue("swap");
+        showToast("★ ጆከሩን በ" + cardLabel(replacementCard) + " ቀይረው ለራስዎ አደረጉት!");
+
+        await persistHandAndState(nextHand, null, { table_melds: melds });
+      };
+
       window.discardCard = async function () {
-        if (!isMyTurn()) return alert("የእርስዎ ተራ አይደለም።");
+        if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) {
-          return alert("ግዴታ መጀመሪያ ይሳቡ!");
+          return showToast("ግዴታ መጀመሪያ ይሳቡ!");
         }
         if (mustOpen41BeforeDiscard()) {
-          return alert("41 ነጥብ ሳይሞላ መጣል አይቻልም! (" + totalOpenedPoints + "/41)");
+          return showToast("41 ነጥብ ሳይሞላ መጣል አይቻልም! (" + totalOpenedPoints + "/41)");
         }
 
         const chosen = getSelectedCards();
-        if (chosen.length !== 1) return alert("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
+        if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([card]);
         selectedIds.clear();
         pickedDiscardThisTurn = false;
+        playSoundCue("discard");
 
         const won = nextHand.length === 0;
         const nextTurnKey = won ? gameState.current_turn_key : getNextTurnPlayerKey(myPlayerKey);
@@ -3568,6 +3907,7 @@
         });
       }
 
+      /* 4. Melds with owner name badge for easy lay-off ("ገቢ") identification */
       function renderMelds() {
         const box = document.getElementById("meldsContainer");
         if (!box) return;
@@ -3575,12 +3915,21 @@
         box.innerHTML = "";
         if (!melds.length) return;
         melds.forEach(function (m) {
+          const groupBox = document.createElement("div");
+          groupBox.className = "meld-group-box";
+
+          const ownerBadge = document.createElement("span");
+          ownerBadge.className = "meld-owner-badge";
+          ownerBadge.textContent = m.ownerName || "ተጫዋች";
+          groupBox.appendChild(ownerBadge);
+
           const chip = document.createElement("div");
           chip.className = "meld-chip";
           (m.cards || []).forEach(function (c) {
             chip.appendChild(renderMiniCardEl(c, ""));
           });
-          box.appendChild(chip);
+          groupBox.appendChild(chip);
+          box.appendChild(groupBox);
         });
       }
 
