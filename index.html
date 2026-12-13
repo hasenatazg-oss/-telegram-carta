@@ -3300,6 +3300,79 @@
         return rank;
       }
 
+      /* Orders cards of a valid run in exact ascending sequence (6 -> 7 -> 8 -> 9)
+         placing wildcards/jokers in the exact missing rank slots */
+      function orderRunCardsInSequence(cards) {
+        if (!Array.isArray(cards) || cards.length < 3) return cards.slice();
+        const wilds = cards.filter(function (c) { return isJokerCard(c); });
+        const naturals = cards.filter(function (c) { return !isJokerCard(c); });
+        if (!naturals.length) return cards.slice();
+
+        const totalLen = cards.length;
+        for (let s = 0; s < SUITS.length; s++) {
+          const suit = SUITS[s];
+          const allMatchSuit = naturals.every(function (c) {
+            return getNormalCardOptions(c).some(function (o) { return o.suit === suit; });
+          });
+          if (!allMatchSuit) continue;
+
+          const mapped = naturals.map(function (c) {
+            const opt = getNormalCardOptions(c).find(function (o) { return o.suit === suit; });
+            return { card: c, rank: opt.rank };
+          }).sort(function (a, b) { return a.rank - b.rank; });
+
+          let hasDup = false;
+          for (let i = 1; i < mapped.length; i++) {
+            if (mapped[i].rank === mapped[i - 1].rank) {
+              hasDup = true;
+              break;
+            }
+          }
+          if (hasDup) continue;
+
+          const minStart = Math.max(1, mapped[mapped.length - 1].rank - totalLen + 1);
+          const maxStart = Math.min(13 - totalLen + 1, mapped[0].rank);
+
+          for (let start = minStart; start <= maxStart; start++) {
+            const rankToNat = {};
+            let fits = true;
+            for (let j = 0; j < mapped.length; j++) {
+              const rk = mapped[j].rank;
+              if (rk < start || rk >= start + totalLen) {
+                fits = false;
+                break;
+              }
+              rankToNat[rk] = mapped[j].card;
+            }
+            if (!fits) continue;
+
+            const neededSlots = [];
+            for (let step = 0; step < totalLen; step++) {
+              const seqRank = start + step;
+              if (!rankToNat[seqRank]) {
+                neededSlots.push(step);
+              }
+            }
+
+            if (neededSlots.length === wilds.length) {
+              const ordered = new Array(totalLen);
+              let wIdx = 0;
+              for (let step = 0; step < totalLen; step++) {
+                const seqRank = start + step;
+                if (rankToNat[seqRank]) {
+                  ordered[step] = rankToNat[seqRank];
+                } else {
+                  ordered[step] = wilds[wIdx++];
+                }
+              }
+              return ordered;
+            }
+          }
+        }
+
+        return cards.slice();
+      }
+
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) {
           return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
@@ -3323,7 +3396,13 @@
             const pts = cards.reduce(function (acc) {
               return acc + cardPointValue(targetRank, false);
             }, 0);
-            return { valid: true, type: "set", label: "SET", points: pts };
+            return {
+              valid: true,
+              type: "set",
+              label: "SET",
+              points: pts,
+              orderedCards: cards.slice()
+            };
           }
 
           const targetSuit = concreteNorms[0].suit;
@@ -3367,7 +3446,8 @@
                     valid: true,
                     type: "run",
                     label: isJQK1 ? "RUN JQK1" : "RUN",
-                    points: pts
+                    points: pts,
+                    orderedCards: orderRunCardsInSequence(cards)
                   };
                 }
               }
@@ -3403,38 +3483,6 @@
         const groups = [];
         const wildJokersPool = cards.filter(function (c) { return isJokerCard(c) && !usedIds.has(c.id); });
 
-        const rankBuckets = {};
-        cards.forEach(function (c) {
-          if (isJokerCard(c)) return;
-          const opts = getNormalCardOptions(c);
-          opts.forEach(function (o) {
-            if (!rankBuckets[o.rank]) rankBuckets[o.rank] = [];
-            if (!rankBuckets[o.rank].some(function (item) { return item.id === c.id; })) {
-              rankBuckets[o.rank].push(c);
-            }
-          });
-        });
-
-        Object.keys(rankBuckets).forEach(function (rk) {
-          const pool = rankBuckets[rk].filter(function (c) { return !usedIds.has(c.id); });
-          const availJokers = wildJokersPool.filter(function (j) { return !usedIds.has(j.id); });
-          if (pool.length >= 2 && pool.length + availJokers.length >= 3) {
-            const takeNat = pool.slice(0, Math.min(4, pool.length));
-            const needJ = Math.max(0, Math.min(4 - takeNat.length, Math.max(3 - takeNat.length, availJokers.length)));
-            const combo = takeNat.concat(availJokers.slice(0, needJ));
-            const evalRes = evaluateMeld(combo);
-            if (evalRes.valid) {
-              combo.forEach(function (c) { usedIds.add(c.id); });
-              groups.push({
-                type: "SET",
-                label: evalRes.label || "SET",
-                cards: combo,
-                points: evalRes.points
-              });
-            }
-          }
-        });
-
         SUITS.forEach(function (suit) {
           const suitCards = cards
             .filter(function (c) {
@@ -3466,29 +3514,67 @@
                 }
                 currentRun.push(c);
               } else {
-                if (currentRun.length >= 3 && evaluateMeld(currentRun).valid) {
+                if (currentRun.length >= 3) {
                   const ev = evaluateMeld(currentRun);
-                  currentRun.forEach(function (x) { usedIds.add(x.id); });
-                  groups.push({
-                    type: "RUN",
-                    label: ev.label || "RUN",
-                    cards: currentRun.slice(),
-                    points: ev.points
-                  });
+                  if (ev.valid) {
+                    const ordered = ev.orderedCards || orderRunCardsInSequence(currentRun);
+                    ordered.forEach(function (x) { usedIds.add(x.id); });
+                    groups.push({
+                      type: "RUN",
+                      label: ev.label || "RUN",
+                      cards: ordered,
+                      points: ev.points
+                    });
+                  }
                 }
                 currentRun = [c];
               }
             }
           }
-          if (currentRun.length >= 3 && evaluateMeld(currentRun).valid) {
+          if (currentRun.length >= 3) {
             const ev2 = evaluateMeld(currentRun);
-            currentRun.forEach(function (x) { usedIds.add(x.id); });
-            groups.push({
-              type: "RUN",
-              label: ev2.label || "RUN",
-              cards: currentRun.slice(),
-              points: ev2.points
-            });
+            if (ev2.valid) {
+              const ordered2 = ev2.orderedCards || orderRunCardsInSequence(currentRun);
+              ordered2.forEach(function (x) { usedIds.add(x.id); });
+              groups.push({
+                type: "RUN",
+                label: ev2.label || "RUN",
+                cards: ordered2,
+                points: ev2.points
+              });
+            }
+          }
+        });
+
+        const rankBuckets = {};
+        cards.forEach(function (c) {
+          if (isJokerCard(c) || usedIds.has(c.id)) return;
+          const opts = getNormalCardOptions(c);
+          opts.forEach(function (o) {
+            if (!rankBuckets[o.rank]) rankBuckets[o.rank] = [];
+            if (!rankBuckets[o.rank].some(function (item) { return item.id === c.id; })) {
+              rankBuckets[o.rank].push(c);
+            }
+          });
+        });
+
+        Object.keys(rankBuckets).forEach(function (rk) {
+          const pool = rankBuckets[rk].filter(function (c) { return !usedIds.has(c.id); });
+          const availJokers = wildJokersPool.filter(function (j) { return !usedIds.has(j.id); });
+          if (pool.length >= 2 && pool.length + availJokers.length >= 3) {
+            const takeNat = pool.slice(0, Math.min(4, pool.length));
+            const needJ = Math.max(0, Math.min(4 - takeNat.length, Math.max(3 - takeNat.length, availJokers.length)));
+            const combo = takeNat.concat(availJokers.slice(0, needJ));
+            const evalRes = evaluateMeld(combo);
+            if (evalRes.valid) {
+              combo.forEach(function (c) { usedIds.add(c.id); });
+              groups.push({
+                type: "SET",
+                label: evalRes.label || "SET",
+                cards: combo,
+                points: evalRes.points
+              });
+            }
           }
         });
 
@@ -3695,6 +3781,7 @@
         const check = evaluateMeld(chosen);
         if (!check.valid) return showToast(check.error);
 
+        const orderedMeldCards = check.orderedCards || chosen;
         const nextTotal = totalOpenedPoints + check.points;
         const nextOpened = nextTotal >= 41;
         const nextHand = myHand.filter(function (c) { return !selectedIds.has(c.id); });
@@ -3705,7 +3792,7 @@
             ownerName: myDisplayName,
             type: check.type,
             label: check.label || check.type.toUpperCase(),
-            cards: chosen
+            cards: orderedMeldCards
           }
         ]);
         selectedIds.clear();
@@ -3732,8 +3819,11 @@
           const card = chosen[cIdx];
           for (let mIdx = 0; mIdx < nextMelds.length; mIdx++) {
             const candidate = nextMelds[mIdx].cards.concat([card]);
-            if (evaluateMeld(candidate).valid) {
-              nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], { cards: candidate });
+            const ev = evaluateMeld(candidate);
+            if (ev.valid) {
+              nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], {
+                cards: ev.orderedCards || candidate
+              });
               addedIds.add(card.id);
               break;
             }
@@ -3772,9 +3862,12 @@
             if (isJokerCard(mCards[jIdx])) {
               const trialCards = mCards.slice();
               trialCards[jIdx] = replacementCard;
-              if (evaluateMeld(trialCards).valid) {
+              const ev = evaluateMeld(trialCards);
+              if (ev.valid) {
                 swappedJokerCard = mCards[jIdx];
-                melds[mIdx] = Object.assign({}, melds[mIdx], { cards: trialCards });
+                melds[mIdx] = Object.assign({}, melds[mIdx], {
+                  cards: ev.orderedCards || trialCards
+                });
                 swappedDone = true;
                 break;
               }
@@ -4073,7 +4166,9 @@
         melds.forEach(function (m) {
           const chip = document.createElement("div");
           chip.className = "meld-chip";
-          (m.cards || []).forEach(function (c) {
+          const rawCards = Array.isArray(m.cards) ? m.cards : [];
+          const displayCards = m.type === "run" ? orderRunCardsInSequence(rawCards) : rawCards;
+          displayCards.forEach(function (c) {
             chip.appendChild(renderMiniCardEl(c, ""));
           });
           box.appendChild(chip);
