@@ -382,11 +382,6 @@
       display: flex;
     }
 
-    .private-invite-box.expired {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.12);
-    }
-
     .invite-code-banner {
       display: flex;
       align-items: center;
@@ -404,20 +399,6 @@
       border: 1px solid var(--gold-soft);
       border-radius: 7px;
       padding: 4px 8px;
-    }
-
-    .invite-ttl-pill {
-      font-size: 10px;
-      font-weight: 800;
-      color: #09090b;
-      background: var(--gold-bright);
-      border-radius: 999px;
-      padding: 2px 8px;
-    }
-
-    .invite-ttl-pill.expired {
-      background: var(--danger);
-      color: #ffffff;
     }
 
     .empty-box {
@@ -1446,15 +1427,15 @@
           <div id="privateInviteBox" class="private-invite-box">
             <div class="invite-code-banner">
               <div class="row-flex">
-                <span style="font-size:10px; color:var(--gold-bright); font-weight:800;">🔒 Code:</span>
+                <span style="font-size:10px; color:var(--gold-bright); font-weight:800;">🔒 Private Code:</span>
                 <span class="invite-code-val" id="privateInviteCodeVal">------</span>
               </div>
-              <span class="invite-ttl-pill" id="privateCodeTtlBadge">60s</span>
+              <span style="font-size:10px; color:var(--gold-bright); font-weight:800;">ኮዱን ይላኩ — ሲገባ ሁለታችሁም ወደ ጆከር መሰየሚያ ትገባላችሁ</span>
             </div>
             <div class="row-flex">
               <button style="flex:1;" onclick="sendPrivateCodeToSelected()">✈ ላክ</button>
               <button class="ghost" style="flex:1;" onclick="copyPrivateInviteCode()">📋 ቅዳ</button>
-              <button class="ghost" id="btnRenewPrivateCode" onclick="renewPrivateCode60s()">↻ 60s</button>
+              <button class="ghost" onclick="renewPrivateCode()">↻ አዲስ ኮድ</button>
             </div>
             <div id="privateInviteHint" style="font-size:10px; color:var(--gold);"></div>
           </div>
@@ -1499,16 +1480,12 @@
     <div id="jokerPreTableScreen" class="screen">
       <div class="joker-pre-table-card">
         <div class="joker-pre-title" id="jokerPreTableTitle">★ የጆከር መሰየሚያ ጠረጴዛ</div>
-        <div class="joker-pre-sub" id="jokerPreTableSub">አንዴ ሲሰየም በቋሚነት ይቆለፋል (እውነተኛ ጆከር እንደ ኖርማል ካርድ ብቻ ያገለግላል)</div>
+        <div class="joker-pre-sub" id="jokerPreTableSub">አንዳችሁ ሲሰይሙ በቀጥታ ሁለታችሁም ወደ መጫወቻ ጠረጴዛ ትገባላችሁ</div>
         <div class="joker-choice-grid" id="jokerPreTableChoices">
           <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="selectAndLockJokerInPreTable('ላይ')">ላይ</button>
           <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="selectAndLockJokerInPreTable('ታች')">ታች</button>
           <button type="button" class="joker-choice-btn" data-joker-mode="ጎን" onclick="selectAndLockJokerInPreTable('ጎን')">ጎን</button>
           <button type="button" class="joker-choice-btn" data-joker-mode="ላይና ታች" onclick="selectAndLockJokerInPreTable('ላይና ታች')">ላይና ታች</button>
-        </div>
-        <div class="row-flex" style="justify-content:center;">
-          <button class="ghost" onclick="showScreen('waitScreen')">← መጠበቂያ</button>
-          <button onclick="proceedToCardBoard()">ወደ ካርድ ጠረጴዛ →</button>
         </div>
       </div>
     </div>
@@ -1725,7 +1702,6 @@
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣", joker: "★" };
       const rankSym = { 0: "JK", 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
-      const PRIVATE_CODE_TTL_SEC = 60;
       const WAITING_ROOM_MAX_AGE_MS = 180000;
       const MAX_WAITING_SEATS = 1;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
@@ -2195,25 +2171,18 @@
       function renderJokerPreTable() {
         const activeMode = (gameState && gameState.joker_direction) || drawnJokerMode || "ላይ";
         const locked = isJokerLocked();
-        const pickerKey = (gameState && gameState.joker_picker_key) || jokerPickerKeyForRound || myPlayerKey;
-        const pickerPlayer = roomPlayers.find(function (p) { return p.player_key === pickerKey; });
-        const pickerName = pickerPlayer ? pickerPlayer.display_name : myDisplayName;
 
-        setText(
-          "jokerPreTableTitle",
-          "★ የጆከር መሰየሚያ ጠረጴዛ — " + pickerName
-        );
+        setText("jokerPreTableTitle", "★ የጆከር መሰየሚያ ጠረጴዛ");
         setText(
           "jokerPreTableSub",
           locked
-            ? "✅ ጆከሩ ተሰይሟል (" + activeMode + ") — በቋሚነት ተቆልፏል"
-            : "አንዴ ሲሰየም በቋሚነት ይቆለፋል (እውነተኛ ጆከር እንደ ኖርማል ካርድ ብቻ ያገለግላል)"
+            ? "✅ ጆከሩ ተሰይሟል (" + activeMode + ") — ወደ ጠረጴዛ በመግባት ላይ..."
+            : "አንዳችሁ ሲሰይሙ ሁለታችሁም በቀጥታ ወደ መጫወቻ ጠረጴዛ ትገባላችሁ"
         );
 
-        const canPick = !locked && pickerKey === myPlayerKey;
         document.querySelectorAll("#jokerPreTableChoices .joker-choice-btn").forEach(function (btn) {
           btn.classList.toggle("active", btn.getAttribute("data-joker-mode") === activeMode);
-          btn.disabled = !canPick;
+          btn.disabled = locked;
         });
       }
 
@@ -2225,10 +2194,7 @@
           return;
         }
         lobbyCountdownActive = false;
-        const players = roomPlayers.slice().sort(function (a, b) { return a.seat_order - b.seat_order; });
-        const eligible = players.filter(function (p) { return !isBotPlayer(p); });
-        const pool = eligible.length ? eligible : players;
-        jokerPickerKeyForRound = pool.length ? pool[0].player_key : myPlayerKey;
+        jokerPickerKeyForRound = null;
         jokerLockedForRound = false;
         drawnJokerMode = JOKER_MODES[Math.floor(Math.random() * JOKER_MODES.length)];
         renderJokerPreTable();
@@ -2238,8 +2204,6 @@
       window.selectAndLockJokerInPreTable = async function (mode) {
         if (!JOKER_MODES.includes(mode)) return;
         if (isJokerLocked()) return;
-        const pickerKey = (gameState && gameState.joker_picker_key) || jokerPickerKeyForRound || myPlayerKey;
-        if (pickerKey !== myPlayerKey) return;
 
         drawnJokerMode = mode;
         jokerLockedForRound = true;
@@ -2268,7 +2232,8 @@
             broadcastTableUpdate({
               joker_direction: mode,
               joker_picker_key: null,
-              joker_locked: true
+              joker_locked: true,
+              go_to_table: true
             });
           } catch (e) {}
         }
@@ -2292,53 +2257,28 @@
         return APP_BASE_URL + "?join=" + encodeURIComponent(code);
       }
 
-      function getPrivateCodeRemainingSec() {
-        if (!privateCodeData || !privateCodeData.expiresAt) return 0;
-        return Math.max(0, Math.ceil((privateCodeData.expiresAt - Date.now()) / 1000));
-      }
-
-      function setPrivateCodeWith60s(code, roomObj) {
+      function setPrivateCodeData(code, roomObj) {
         privateCodeData = {
           code: code,
-          room: roomObj || null,
-          expiresAt: Date.now() + PRIVATE_CODE_TTL_SEC * 1000
+          room: roomObj || null
         };
         renderPrivateInviteBox();
       }
 
       function renderPrivateInviteBox() {
         const box = document.getElementById("privateInviteBox");
-        const ttlBadge = document.getElementById("privateCodeTtlBadge");
-        const hintEl = document.getElementById("privateInviteHint");
-        if (!box || !ttlBadge) return;
+        if (!box) return;
 
         if (!privateCodeData) {
-          box.classList.remove("active", "expired");
+          box.classList.remove("active");
           return;
         }
 
         box.classList.add("active");
         setText("privateInviteCodeVal", privateCodeData.code);
-        const rem = getPrivateCodeRemainingSec();
-
-        if (rem > 0) {
-          box.classList.remove("expired");
-          ttlBadge.classList.remove("expired");
-          ttlBadge.textContent = rem + "s";
-          if (hintEl && !hintEl.textContent) {
-            hintEl.textContent = "ኮዱ ሲላክ የተላከለት ሰው Join ሲል በቀጥታ ወደ ጆከር መሰየሚያ ይገባል።";
-          }
-        } else {
-          box.classList.add("expired");
-          ttlBadge.classList.add("expired");
-          ttlBadge.textContent = "0s";
-          if (hintEl) {
-            hintEl.textContent = "⚠ የ60s ኮድ አልፏል — «60s» ይጫኑ።";
-          }
-        }
       }
 
-      window.renewPrivateCode60s = async function () {
+      window.renewPrivateCode = async function () {
         if (!privateCodeData) return;
         const newCode = makeCode();
         if (sb && onlineReady && privateCodeData.room && privateCodeData.room.id) {
@@ -2350,17 +2290,12 @@
             }
           } catch (e) {}
         }
-        setPrivateCodeWith60s(newCode, privateCodeData.room);
-        setText("privateInviteHint", "✅ አዲስ ኮድ: " + newCode);
-        renderWaitingRoom();
+        setPrivateCodeData(newCode, privateCodeData.room);
+        setText("privateInviteHint", "✅ አዲስ Private ኮድ: " + newCode);
       };
 
       window.copyPrivateInviteCode = async function () {
         if (!privateCodeData) return;
-        const rem = getPrivateCodeRemainingSec();
-        if (rem <= 0) {
-          return showToast("የ60 ሰከንድ ኮድ ጊዜው አልፏል! «60s» ይጫኑ።");
-        }
         const directLink = buildDirectJoinLink(privateCodeData.code);
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2372,18 +2307,12 @@
 
       window.sendPrivateCodeToSelected = async function () {
         if (!privateCodeData) return;
-        const rem = getPrivateCodeRemainingSec();
-        if (rem <= 0) {
-          return showToast("የ60 ሰከንድ ኮድ ጊዜው አልፏል! «60s» ይጫኑ።");
-        }
         const code = privateCodeData.code;
         const directLink = buildDirectJoinLink(code);
         const msg =
           "🔒 CONQUER 41 Private Code: " +
           code +
-          " (" +
-          rem +
-          "s) — ከ " +
+          " — ከ " +
           myDisplayName +
           " | ቀጥታ ለመግባት: " +
           directLink;
@@ -2400,7 +2329,7 @@
               "https://t.me/share/url?url=" +
               encodeURIComponent(directLink) +
               "&text=" +
-              encodeURIComponent("🔒 Private Code: " + code + " (" + rem + "s) — " + myDisplayName);
+              encodeURIComponent("🔒 Private Code: " + code + " — " + myDisplayName);
             tg.openTelegramLink(shareUrl);
             setText("privateInviteHint", "✈ ኮዱ (" + code + ") ተልኳል!");
             return;
@@ -3047,10 +2976,6 @@
       };
 
       setInterval(async function () {
-        if (privateCodeData) {
-          renderPrivateInviteBox();
-        }
-
         if (lobbyCountdownActive && currentScreen === "waitScreen") {
           if (hasHumanOpponentInRoom()) {
             lobbyCountdownActive = false;
@@ -3094,7 +3019,13 @@
           await fetchPublicRooms();
         }
 
-        if (sb && onlineReady && currentRoom && !hasBotInMatch() && (currentScreen === "tableScreen" || currentScreen === "waitScreen")) {
+        if (
+          sb &&
+          onlineReady &&
+          currentRoom &&
+          !hasBotInMatch() &&
+          (currentScreen === "homeScreen" || currentScreen === "jokerPreTableScreen" || currentScreen === "tableScreen" || currentScreen === "waitScreen")
+        ) {
           await silentBackgroundSync();
         }
       }, 1000);
@@ -3108,13 +3039,6 @@
 
           await loadRoomPlayers(currentRoom.id);
 
-          if (currentScreen === "waitScreen" && hasHumanOpponentInRoom()) {
-            lobbyCountdownActive = false;
-            window.openJokerPreTable();
-            isSyncingNow = false;
-            return;
-          }
-
           const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
           if (gData) {
             applyIncomingGameState(gData);
@@ -3126,11 +3050,25 @@
                 acceptedKeys: []
               };
             }
-            if (currentRoom.status === "playing" && currentScreen !== "tableScreen" && hasAnyOpponentInRoom()) {
+          }
+
+          if (currentRoom.is_private && hasHumanOpponentInRoom()) {
+            if (currentRoom.status === "playing" && gameState && Array.isArray(gameState.draw_pile) && gameState.draw_pile.length >= 0 && currentScreen !== "tableScreen") {
               window.showScreen("tableScreen");
-            } else {
-              renderAll();
+            } else if (currentScreen === "homeScreen" || currentScreen === "waitScreen") {
+              window.openJokerPreTable();
             }
+          } else if (currentScreen === "waitScreen" && hasHumanOpponentInRoom()) {
+            lobbyCountdownActive = false;
+            window.openJokerPreTable();
+          } else if (currentScreen === "jokerPreTableScreen" && currentRoom.status === "playing" && gameState && isJokerLocked()) {
+            window.showScreen("tableScreen");
+          } else if (currentRoom.status === "playing" && currentScreen !== "tableScreen" && hasAnyOpponentInRoom()) {
+            window.showScreen("tableScreen");
+          } else if (currentScreen === "jokerPreTableScreen") {
+            renderJokerPreTable();
+          } else if (currentScreen === "tableScreen") {
+            renderAll();
           } else if (currentScreen === "waitScreen") {
             renderWaitingRoom();
           }
@@ -3383,18 +3321,13 @@
       function renderWaitingRoom() {
         if (!currentRoom) return;
         const waitingCount = Math.min(roomPlayers.length || 1, MAX_WAITING_SEATS);
-        const remCodeSec = currentRoom.is_private ? getPrivateCodeRemainingSec() : 0;
-        const codeStatusSuffix = currentRoom.is_private
-          ? (remCodeSec > 0 ? " • " + remCodeSec + "s" : " • Expired")
-          : "";
         setText(
           "waitRoomInfo",
           (currentRoom.is_private ? "Private #" : "Public #") +
             currentRoom.code +
             " (" +
             currentRoom.max_players +
-            "P)" +
-            codeStatusSuffix
+            "P)"
         );
         setText(
           "waitPlayersCountText",
@@ -3477,7 +3410,11 @@
                 joker_locked: true,
                 turn_started_at: p.turn_started_at || new Date().toISOString()
               });
-              renderAll();
+              if (p.go_to_table && currentScreen === "jokerPreTableScreen") {
+                window.showScreen("tableScreen");
+              } else {
+                renderAll();
+              }
               await window.syncAllFromServer();
             })
             .on(
@@ -3493,6 +3430,10 @@
               { event: "*", schema: "public", table: "room_players", filter: "room_id=eq." + roomId },
               async function () {
                 await loadRoomPlayers(roomId);
+                if (currentRoom && currentRoom.is_private && hasHumanOpponentInRoom() && (currentScreen === "homeScreen" || currentScreen === "waitScreen")) {
+                  window.openJokerPreTable();
+                  return;
+                }
                 if (currentScreen === "waitScreen" && hasHumanOpponentInRoom()) {
                   lobbyCountdownActive = false;
                   window.openJokerPreTable();
@@ -3595,9 +3536,6 @@
         chatMessages = [];
         unreadChatCount = 0;
         renderChatUI();
-        waitTimer = 60;
-        lobbyCountdownActive = true;
-        setText("waitSeconds", String(waitTimer));
 
         if (!sb || !onlineReady) {
           const localRoom = {
@@ -3610,13 +3548,6 @@
             created_at: new Date().toISOString()
           };
           currentRoom = localRoom;
-          if (!isPrivate) {
-            publicRooms.unshift(localRoom);
-            renderRooms();
-          } else {
-            setPrivateCodeWith60s(code, localRoom);
-            setText("roomStatusText", "Private (60s): " + code);
-          }
           roomPlayers = [{
             room_id: localRoom.id,
             player_key: myPlayerKey,
@@ -3628,6 +3559,19 @@
             opened_points: 0,
             is_eliminated: false
           }];
+
+          if (isPrivate) {
+            lobbyCountdownActive = false;
+            setPrivateCodeData(code, localRoom);
+            setText("privateInviteHint", "🔒 Private ኮድ ተፈጥሯል — ለሌላኛው ይላኩ (60s waiting የለም)");
+            setText("roomStatusText", "Private Code: " + code);
+            window.showScreen("homeScreen");
+            return;
+          }
+
+          waitTimer = 60;
+          lobbyCountdownActive = true;
+          setText("waitSeconds", String(waitTimer));
           renderWaitingRoom();
           window.showScreen("waitScreen");
           return;
@@ -3660,12 +3604,21 @@
           });
 
           currentRoom = room;
-          if (isPrivate) {
-            setPrivateCodeWith60s(code, room);
-            setText("roomStatusText", "Private (60s): " + code);
-          }
           await loadRoomPlayers(room.id);
           subscribeToRoom(room.id);
+
+          if (isPrivate) {
+            lobbyCountdownActive = false;
+            setPrivateCodeData(code, room);
+            setText("privateInviteHint", "🔒 Private ኮድ ተፈጥሯል — እሱ ሲገባ ሁለታችሁም ወደ ጆከር መሰየሚያ ትገባላችሁ");
+            setText("roomStatusText", "Private Code: " + code);
+            window.showScreen("homeScreen");
+            return;
+          }
+
+          waitTimer = 60;
+          lobbyCountdownActive = true;
+          setText("waitSeconds", String(waitTimer));
           renderWaitingRoom();
           window.showScreen("waitScreen");
         } catch (e) {
@@ -3677,11 +3630,6 @@
         const code = (rawCode || "").trim().toUpperCase();
         if (!code) {
           setText("roomStatusText", "ኮድ ያስገቡ።");
-          return;
-        }
-
-        if (privateCodeData && privateCodeData.code === code && getPrivateCodeRemainingSec() <= 0) {
-          setText("roomStatusText", "የ60s ኮድ ጊዜው አልፏል።");
           return;
         }
 
@@ -3698,7 +3646,7 @@
             code: code,
             max_players: playerCount,
             joined_count: 2,
-            is_private: Boolean(senderRoom),
+            is_private: true,
             status: "waiting"
           };
           currentRoom.joined_count = Math.min(currentRoom.max_players, Math.max(2, currentRoom.joined_count + 1));
@@ -3743,14 +3691,6 @@
           if (error || !room) {
             setText("roomStatusText", "ክፍሉ አልተገኘም።");
             return;
-          }
-
-          if (room.is_private && room.created_at) {
-            const ageSec = Math.floor((Date.now() - new Date(room.created_at).getTime()) / 1000);
-            if (ageSec > PRIVATE_CODE_TTL_SEC && room.status === "waiting") {
-              setText("roomStatusText", "የ60s ኮድ ጊዜው አልፏል።");
-              return;
-            }
           }
 
           const { data: existingPlayers } = await sb
@@ -3971,6 +3911,7 @@
             joker_direction: gameState.joker_direction,
             joker_picker_key: null,
             joker_locked: true,
+            go_to_table: true,
             current_turn_key: gameState.current_turn_key,
             draw_pile: gameState.draw_pile,
             discard_pile: gameState.discard_pile
