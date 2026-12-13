@@ -1895,7 +1895,7 @@
       };
 
       let privateCodeData = null;
-      let privateSoloLock = false;
+      window.__PRIVATE_ONLY_CODE_MODE__ = false;
       let waitTimer = 60;
       let lobbyCountdownActive = false;
       let currentScreen = "homeScreen";
@@ -1910,6 +1910,10 @@
       let lobbyChannel = null;
       let isSyncingNow = false;
       let botTurnTimer = null;
+
+      function isPrivateCodeOnlyActive() {
+        return Boolean(window.__PRIVATE_ONLY_CODE_MODE__ || privateCodeData);
+      }
 
       function hasHumanOpponentInRoom() {
         return roomPlayers.filter(function (p) {
@@ -2194,7 +2198,8 @@
           showToast("ተጫዋች ከሌለ ብቻውን ወደ ጠረጴዛ መግባት አይቻልም!");
           return;
         }
-        privateSoloLock = false;
+        window.__PRIVATE_ONLY_CODE_MODE__ = false;
+        privateCodeData = null;
         lobbyCountdownActive = false;
         jokerPickerKeyForRound = null;
         jokerLockedForRound = false;
@@ -2965,7 +2970,8 @@
           acceptedKeys: []
         };
         gameState = null;
-        privateSoloLock = false;
+        window.__PRIVATE_ONLY_CODE_MODE__ = false;
+        privateCodeData = null;
         jokerLockedForRound = false;
         jokerPickerKeyForRound = null;
         preferredJokerCardId = null;
@@ -3038,7 +3044,12 @@
         isSyncingNow = true;
         try {
           const { data: rData } = await sb.from("rooms").select("*").eq("id", currentRoom.id).single();
-          if (rData) currentRoom = rData;
+          if (rData) {
+            const keepPrivate = Boolean(currentRoom.is_private || isPrivateCodeOnlyActive());
+            currentRoom = Object.assign({}, rData, {
+              is_private: keepPrivate ? true : Boolean(rData.is_private)
+            });
+          }
 
           await loadRoomPlayers(currentRoom.id);
 
@@ -3055,7 +3066,7 @@
             }
           }
 
-          if (currentRoom.is_private && !hasHumanOpponentInRoom()) {
+          if ((currentRoom.is_private || isPrivateCodeOnlyActive()) && !hasHumanOpponentInRoom()) {
             if (currentScreen !== "homeScreen") {
               window.showScreen("homeScreen");
             }
@@ -3064,7 +3075,7 @@
             return;
           }
 
-          if (currentRoom.is_private && hasHumanOpponentInRoom()) {
+          if ((currentRoom.is_private || isPrivateCodeOnlyActive()) && hasHumanOpponentInRoom()) {
             if (currentRoom.status === "playing" && gameState && currentScreen !== "tableScreen") {
               window.showScreen("tableScreen", { bypassPrivateGuard: true });
             } else if (currentScreen === "homeScreen" || currentScreen === "waitScreen") {
@@ -3151,10 +3162,17 @@
 
       window.showScreen = function (id, opts) {
         const bypassGuard = Boolean(opts && opts.bypassPrivateGuard);
+
+        if (id === "waitScreen") {
+          if (!bypassGuard || isPrivateCodeOnlyActive() || (currentRoom && currentRoom.is_private)) {
+            id = "homeScreen";
+          }
+        }
+
         if (
           id !== "homeScreen" &&
           !bypassGuard &&
-          (privateSoloLock || (currentRoom && currentRoom.is_private && !hasHumanOpponentInRoom()))
+          (isPrivateCodeOnlyActive() || (currentRoom && currentRoom.is_private && !hasHumanOpponentInRoom()))
         ) {
           id = "homeScreen";
         }
@@ -3242,7 +3260,8 @@
 
       window.startSoloVsComputer = async function () {
         const code = makeCode();
-        privateSoloLock = false;
+        window.__PRIVATE_ONLY_CODE_MODE__ = false;
+        privateCodeData = null;
         chatMessages = [];
         unreadChatCount = 0;
         renderChatUI();
@@ -3443,7 +3462,12 @@
               "postgres_changes",
               { event: "*", schema: "public", table: "rooms", filter: "id=eq." + roomId },
               async function (payload) {
-                if (payload.new) currentRoom = payload.new;
+                if (payload.new) {
+                  const keepPrivate = Boolean((currentRoom && currentRoom.is_private) || isPrivateCodeOnlyActive());
+                  currentRoom = Object.assign({}, payload.new, {
+                    is_private: keepPrivate ? true : Boolean(payload.new.is_private)
+                  });
+                }
                 await window.syncAllFromServer();
               }
             )
@@ -3452,7 +3476,7 @@
               { event: "*", schema: "public", table: "room_players", filter: "room_id=eq." + roomId },
               async function () {
                 await loadRoomPlayers(roomId);
-                if (currentRoom && currentRoom.is_private && hasHumanOpponentInRoom() && (currentScreen === "homeScreen" || currentScreen === "waitScreen")) {
+                if (currentRoom && (currentRoom.is_private || isPrivateCodeOnlyActive()) && hasHumanOpponentInRoom() && (currentScreen === "homeScreen" || currentScreen === "waitScreen")) {
                   window.openJokerPreTable();
                   return;
                 }
@@ -3461,7 +3485,9 @@
                   window.openJokerPreTable();
                   return;
                 }
-                renderWaitingRoom();
+                if (!isPrivateCodeOnlyActive() && !(currentRoom && currentRoom.is_private)) {
+                  renderWaitingRoom();
+                }
                 renderAll();
               }
             )
@@ -3543,11 +3569,18 @@
           await fetchPublicRooms();
           if (currentRoom) {
             const { data: rData } = await sb.from("rooms").select("*").eq("id", currentRoom.id).single();
-            if (rData) currentRoom = rData;
+            if (rData) {
+              const keepPrivate = Boolean(currentRoom.is_private || isPrivateCodeOnlyActive());
+              currentRoom = Object.assign({}, rData, {
+                is_private: keepPrivate ? true : Boolean(rData.is_private)
+              });
+            }
             await loadRoomPlayers(currentRoom.id);
             const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
             if (gData) applyIncomingGameState(gData);
-            renderWaitingRoom();
+            if (!isPrivateCodeOnlyActive() && !(currentRoom && currentRoom.is_private)) {
+              renderWaitingRoom();
+            }
             renderAll();
           }
         } catch (e) {}
@@ -3560,8 +3593,11 @@
         renderChatUI();
 
         if (isPrivate) {
-          privateSoloLock = true;
+          window.__PRIVATE_ONLY_CODE_MODE__ = true;
           lobbyCountdownActive = false;
+        } else {
+          window.__PRIVATE_ONLY_CODE_MODE__ = false;
+          privateCodeData = null;
         }
 
         if (!sb || !onlineReady) {
@@ -3600,7 +3636,7 @@
           lobbyCountdownActive = true;
           setText("waitSeconds", String(waitTimer));
           renderWaitingRoom();
-          window.showScreen("waitScreen");
+          window.showScreen("waitScreen", { bypassPrivateGuard: true });
           return;
         }
 
@@ -3618,7 +3654,8 @@
             .single();
 
           if (error || !room) {
-            privateSoloLock = false;
+            window.__PRIVATE_ONLY_CODE_MODE__ = false;
+            privateCodeData = null;
             return showToast("ክፍል መፍጠር አልተቻለም: " + (error ? error.message : ""));
           }
 
@@ -3631,13 +3668,13 @@
             is_starter: true
           });
 
-          currentRoom = room;
+          currentRoom = Object.assign({}, room, { is_private: isPrivate ? true : Boolean(room.is_private) });
           await loadRoomPlayers(room.id);
           subscribeToRoom(room.id);
 
           if (isPrivate) {
             lobbyCountdownActive = false;
-            setPrivateCodeData(code, room);
+            setPrivateCodeData(code, currentRoom);
             setText("privateInviteHint", "🔒 ኮድዎ: " + code + " — ሞልቶ Join ሲል ወደ ጆከር ሎቢ ትገባላችሁ");
             setText("roomStatusText", "Private Code: " + code);
             window.showScreen("homeScreen");
@@ -3648,9 +3685,10 @@
           lobbyCountdownActive = true;
           setText("waitSeconds", String(waitTimer));
           renderWaitingRoom();
-          window.showScreen("waitScreen");
+          window.showScreen("waitScreen", { bypassPrivateGuard: true });
         } catch (e) {
-          privateSoloLock = false;
+          window.__PRIVATE_ONLY_CODE_MODE__ = false;
+          privateCodeData = null;
           showToast("የግንኙነት ችግር አጋጥሟል።");
         }
       };
@@ -3665,7 +3703,7 @@
         chatMessages = [];
         unreadChatCount = 0;
         renderChatUI();
-        privateSoloLock = false;
+        window.__PRIVATE_ONLY_CODE_MODE__ = false;
         lobbyCountdownActive = false;
 
         if (!sb || !onlineReady) {
@@ -3828,7 +3866,8 @@
           showToast("ተጫዋች ከሌለ ብቻውን ወደ ጠረጴዛ መግባት አይቻልም!");
           return;
         }
-        privateSoloLock = false;
+        window.__PRIVATE_ONLY_CODE_MODE__ = false;
+        privateCodeData = null;
         lobbyCountdownActive = false;
         matchRoundCounter += 1;
         recordedWinnerForMatch = null;
