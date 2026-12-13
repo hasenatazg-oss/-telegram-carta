@@ -1726,7 +1726,7 @@
       const rankSym = { 0: "JK", 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
       const PRIVATE_CODE_TTL_SEC = 60;
-      const WAITING_ROOM_MAX_AGE_MS = 120000;
+      const WAITING_ROOM_MAX_AGE_MS = 180000;
       const MAX_WAITING_SEATS = 1;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
 
@@ -2228,7 +2228,7 @@
         const players = roomPlayers.slice().sort(function (a, b) { return a.seat_order - b.seat_order; });
         const eligible = players.filter(function (p) { return !isBotPlayer(p); });
         const pool = eligible.length ? eligible : players;
-        jokerPickerKeyForRound = pool.length ? pool[Math.floor(Math.random() * pool.length)].player_key : myPlayerKey;
+        jokerPickerKeyForRound = pool.length ? pool[0].player_key : myPlayerKey;
         jokerLockedForRound = false;
         drawnJokerMode = JOKER_MODES[Math.floor(Math.random() * JOKER_MODES.length)];
         renderJokerPreTable();
@@ -2343,7 +2343,7 @@
         const newCode = makeCode();
         if (sb && onlineReady && privateCodeData.room && privateCodeData.room.id) {
           try {
-            await sb.from("rooms").update({ code: newCode }).eq("id", privateCodeData.room.id);
+            await sb.from("rooms").update({ code: newCode, created_at: new Date().toISOString() }).eq("id", privateCodeData.room.id);
             privateCodeData.room.code = newCode;
             if (currentRoom && currentRoom.id === privateCodeData.room.id) {
               currentRoom.code = newCode;
@@ -2588,6 +2588,7 @@
               .eq("status", "waiting");
             publicRooms = [];
             renderRooms();
+            showToast("የቆዩ የሚጠብቁ ክፍሎች ተዘግተዋል");
           } catch (e) {}
         }
       };
@@ -3089,6 +3090,10 @@
           }
         }
 
+        if (sb && onlineReady && currentScreen === "homeScreen") {
+          await fetchPublicRooms();
+        }
+
         if (sb && onlineReady && currentRoom && !hasBotInMatch() && (currentScreen === "tableScreen" || currentScreen === "waitScreen")) {
           await silentBackgroundSync();
         }
@@ -3393,15 +3398,15 @@
         );
         setText(
           "waitPlayersCountText",
-          "የሚጠበቁ ተጫዋቾች: " + waitingCount + "/" + MAX_WAITING_SEATS + " (1 ሰው ብቻ)"
+          "የገቡ ተጫዋቾች: " + roomPlayers.length + "/" + currentRoom.max_players + " (ለመጠበቅ ገደብ: " + waitingCount + "/" + MAX_WAITING_SEATS + ")"
         );
         const chips = document.getElementById("waitPlayersChips");
         if (chips) {
           chips.innerHTML = "";
-          roomPlayers.slice(0, MAX_WAITING_SEATS).forEach(function (p, i) {
+          roomPlayers.forEach(function (p, i) {
             const el = document.createElement("span");
             el.className = "p-chip";
-            el.textContent = (i + 1) + ". " + p.display_name + (p.is_starter ? " (14)" : "");
+            el.textContent = (i + 1) + ". " + p.display_name;
             chips.appendChild(el);
           });
         }
