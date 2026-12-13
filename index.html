@@ -369,10 +369,10 @@
     }
 
     .private-invite-box {
-      background: rgba(250, 204, 21, 0.12);
-      border: 1.5px solid var(--gold);
+      background: rgba(250, 204, 21, 0.14);
+      border: 1.5px solid var(--gold-bright);
       border-radius: 10px;
-      padding: 8px;
+      padding: 9px;
       display: none;
       flex-direction: column;
       gap: 6px;
@@ -391,14 +391,14 @@
     }
 
     .invite-code-val {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
-      letter-spacing: 2px;
+      letter-spacing: 2.5px;
       color: var(--gold-bright);
       background: #071b0f;
-      border: 1px solid var(--gold-soft);
+      border: 1px solid var(--gold);
       border-radius: 7px;
-      padding: 4px 8px;
+      padding: 5px 10px;
     }
 
     .empty-box {
@@ -1427,10 +1427,10 @@
           <div id="privateInviteBox" class="private-invite-box">
             <div class="invite-code-banner">
               <div class="row-flex">
-                <span style="font-size:10px; color:var(--gold-bright); font-weight:800;">🔒 Private Code:</span>
+                <span style="font-size:10.5px; color:var(--gold-bright); font-weight:800;">🔒 Private Code:</span>
                 <span class="invite-code-val" id="privateInviteCodeVal">------</span>
               </div>
-              <span style="font-size:10px; color:var(--gold-bright); font-weight:800;">ኮዱን ይላኩ — ሲገባ ሁለታችሁም ወደ ጆከር መሰየሚያ ትገባላችሁ</span>
+              <span style="font-size:10px; color:var(--gold-bright); font-weight:800;">ኮዱን ይላኩ — ሞልቶ Join ሲል ወደ ጆከር ሎቢ ትገባላችሁ</span>
             </div>
             <div class="row-flex">
               <button style="flex:1;" onclick="sendPrivateCodeToSelected()">✈ ላክ</button>
@@ -1479,8 +1479,8 @@
 
     <div id="jokerPreTableScreen" class="screen">
       <div class="joker-pre-table-card">
-        <div class="joker-pre-title" id="jokerPreTableTitle">★ የጆከር መሰየሚያ ጠረጴዛ</div>
-        <div class="joker-pre-sub" id="jokerPreTableSub">አንዳችሁ ሲሰይሙ በቀጥታ ሁለታችሁም ወደ መጫወቻ ጠረጴዛ ትገባላችሁ</div>
+        <div class="joker-pre-title" id="jokerPreTableTitle">★ የጆከር ሎቢ (መሰየሚያ)</div>
+        <div class="joker-pre-sub" id="jokerPreTableSub">ጆከር ከተሰየመ በኋላ ሁለታችሁም ወደ መጫወቻው ጠረጴዛ ትሄዳላችሁ</div>
         <div class="joker-choice-grid" id="jokerPreTableChoices">
           <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="selectAndLockJokerInPreTable('ላይ')">ላይ</button>
           <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="selectAndLockJokerInPreTable('ታች')">ታች</button>
@@ -1895,6 +1895,7 @@
       };
 
       let privateCodeData = null;
+      let privateSoloLock = false;
       let waitTimer = 60;
       let lobbyCountdownActive = false;
       let currentScreen = "homeScreen";
@@ -2172,12 +2173,12 @@
         const activeMode = (gameState && gameState.joker_direction) || drawnJokerMode || "ላይ";
         const locked = isJokerLocked();
 
-        setText("jokerPreTableTitle", "★ የጆከር መሰየሚያ ጠረጴዛ");
+        setText("jokerPreTableTitle", "★ የጆከር ሎቢ (መሰየሚያ)");
         setText(
           "jokerPreTableSub",
           locked
-            ? "✅ ጆከሩ ተሰይሟል (" + activeMode + ") — ወደ ጠረጴዛ በመግባት ላይ..."
-            : "አንዳችሁ ሲሰይሙ ሁለታችሁም በቀጥታ ወደ መጫወቻ ጠረጴዛ ትገባላችሁ"
+            ? "✅ ጆከሩ ተሰይሟል (" + activeMode + ") — ወደ መጫወቻው ጠረጴዛ በመሄድ ላይ..."
+            : "ጆከር ከተሰየመ በኋላ ሁለታችሁም ወደ መጫወቻው ጠረጴዛ ትሄዳላችሁ"
         );
 
         document.querySelectorAll("#jokerPreTableChoices .joker-choice-btn").forEach(function (btn) {
@@ -2193,12 +2194,13 @@
           showToast("ተጫዋች ከሌለ ብቻውን ወደ ጠረጴዛ መግባት አይቻልም!");
           return;
         }
+        privateSoloLock = false;
         lobbyCountdownActive = false;
         jokerPickerKeyForRound = null;
         jokerLockedForRound = false;
         drawnJokerMode = JOKER_MODES[Math.floor(Math.random() * JOKER_MODES.length)];
         renderJokerPreTable();
-        window.showScreen("jokerPreTableScreen");
+        window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
       };
 
       window.selectAndLockJokerInPreTable = async function (mode) {
@@ -2963,6 +2965,7 @@
           acceptedKeys: []
         };
         gameState = null;
+        privateSoloLock = false;
         jokerLockedForRound = false;
         jokerPickerKeyForRound = null;
         preferredJokerCardId = null;
@@ -3052,9 +3055,18 @@
             }
           }
 
+          if (currentRoom.is_private && !hasHumanOpponentInRoom()) {
+            if (currentScreen !== "homeScreen") {
+              window.showScreen("homeScreen");
+            }
+            renderPrivateInviteBox();
+            isSyncingNow = false;
+            return;
+          }
+
           if (currentRoom.is_private && hasHumanOpponentInRoom()) {
-            if (currentRoom.status === "playing" && gameState && Array.isArray(gameState.draw_pile) && gameState.draw_pile.length >= 0 && currentScreen !== "tableScreen") {
-              window.showScreen("tableScreen");
+            if (currentRoom.status === "playing" && gameState && currentScreen !== "tableScreen") {
+              window.showScreen("tableScreen", { bypassPrivateGuard: true });
             } else if (currentScreen === "homeScreen" || currentScreen === "waitScreen") {
               window.openJokerPreTable();
             }
@@ -3062,9 +3074,9 @@
             lobbyCountdownActive = false;
             window.openJokerPreTable();
           } else if (currentScreen === "jokerPreTableScreen" && currentRoom.status === "playing" && gameState && isJokerLocked()) {
-            window.showScreen("tableScreen");
+            window.showScreen("tableScreen", { bypassPrivateGuard: true });
           } else if (currentRoom.status === "playing" && currentScreen !== "tableScreen" && hasAnyOpponentInRoom()) {
-            window.showScreen("tableScreen");
+            window.showScreen("tableScreen", { bypassPrivateGuard: true });
           } else if (currentScreen === "jokerPreTableScreen") {
             renderJokerPreTable();
           } else if (currentScreen === "tableScreen") {
@@ -3137,7 +3149,16 @@
         }
       }
 
-      window.showScreen = function (id) {
+      window.showScreen = function (id, opts) {
+        const bypassGuard = Boolean(opts && opts.bypassPrivateGuard);
+        if (
+          id !== "homeScreen" &&
+          !bypassGuard &&
+          (privateSoloLock || (currentRoom && currentRoom.is_private && !hasHumanOpponentInRoom()))
+        ) {
+          id = "homeScreen";
+        }
+
         if (id === "tableScreen") {
           const canEnterTable =
             (gameState && gameState.winner_name) ||
@@ -3221,6 +3242,7 @@
 
       window.startSoloVsComputer = async function () {
         const code = makeCode();
+        privateSoloLock = false;
         chatMessages = [];
         unreadChatCount = 0;
         renderChatUI();
@@ -3311,7 +3333,7 @@
           item.innerHTML =
             '<div class="room-meta">' +
               "<span><b>#" + r.code + "</b> • " + currentWaiting + "/" + MAX_WAITING_SEATS + " (ለ " + r.max_players + "P)</span>" +
-              '<span class="room-sub">Join ሲሉ ቀጥታ ወደ ጆከር መሰየሚያ</span>' +
+              '<span class="room-sub">Join ሲሉ ቀጥታ ወደ ጆከር ሎቢ</span>' +
             "</div>" +
             '<button onclick="joinRoomByCode(\'' + r.code + "')\">Join</button>";
           wrap.appendChild(item);
@@ -3411,7 +3433,7 @@
                 turn_started_at: p.turn_started_at || new Date().toISOString()
               });
               if (p.go_to_table && currentScreen === "jokerPreTableScreen") {
-                window.showScreen("tableScreen");
+                window.showScreen("tableScreen", { bypassPrivateGuard: true });
               } else {
                 renderAll();
               }
@@ -3464,7 +3486,7 @@
                   }
                 }
                 if (currentRoom && currentRoom.status === "playing" && currentScreen !== "tableScreen" && hasAnyOpponentInRoom()) {
-                  window.showScreen("tableScreen");
+                  window.showScreen("tableScreen", { bypassPrivateGuard: true });
                 } else {
                   renderAll();
                 }
@@ -3537,13 +3559,18 @@
         unreadChatCount = 0;
         renderChatUI();
 
+        if (isPrivate) {
+          privateSoloLock = true;
+          lobbyCountdownActive = false;
+        }
+
         if (!sb || !onlineReady) {
           const localRoom = {
             id: "local-" + code,
             code: code,
             max_players: playerCount,
             joined_count: 1,
-            is_private: isPrivate,
+            is_private: Boolean(isPrivate),
             status: "waiting",
             created_at: new Date().toISOString()
           };
@@ -3563,7 +3590,7 @@
           if (isPrivate) {
             lobbyCountdownActive = false;
             setPrivateCodeData(code, localRoom);
-            setText("privateInviteHint", "🔒 Private ኮድ ተፈጥሯል — ለሌላኛው ይላኩ (60s waiting የለም)");
+            setText("privateInviteHint", "🔒 ኮድዎ: " + code + " — ሞልቶ Join ሲል ወደ ጆከር ሎቢ ትገባላችሁ");
             setText("roomStatusText", "Private Code: " + code);
             window.showScreen("homeScreen");
             return;
@@ -3584,13 +3611,14 @@
               code: code,
               max_players: playerCount,
               joined_count: 1,
-              is_private: isPrivate,
+              is_private: Boolean(isPrivate),
               status: "waiting"
             })
             .select()
             .single();
 
           if (error || !room) {
+            privateSoloLock = false;
             return showToast("ክፍል መፍጠር አልተቻለም: " + (error ? error.message : ""));
           }
 
@@ -3610,7 +3638,7 @@
           if (isPrivate) {
             lobbyCountdownActive = false;
             setPrivateCodeData(code, room);
-            setText("privateInviteHint", "🔒 Private ኮድ ተፈጥሯል — እሱ ሲገባ ሁለታችሁም ወደ ጆከር መሰየሚያ ትገባላችሁ");
+            setText("privateInviteHint", "🔒 ኮድዎ: " + code + " — ሞልቶ Join ሲል ወደ ጆከር ሎቢ ትገባላችሁ");
             setText("roomStatusText", "Private Code: " + code);
             window.showScreen("homeScreen");
             return;
@@ -3622,6 +3650,7 @@
           renderWaitingRoom();
           window.showScreen("waitScreen");
         } catch (e) {
+          privateSoloLock = false;
           showToast("የግንኙነት ችግር አጋጥሟል።");
         }
       };
@@ -3636,6 +3665,7 @@
         chatMessages = [];
         unreadChatCount = 0;
         renderChatUI();
+        privateSoloLock = false;
         lobbyCountdownActive = false;
 
         if (!sb || !onlineReady) {
@@ -3729,7 +3759,7 @@
 
           subscribeToRoom(room.id);
           if (room.status === "playing" && gState && hasAnyOpponentInRoom()) {
-            window.showScreen("tableScreen");
+            window.showScreen("tableScreen", { bypassPrivateGuard: true });
           } else {
             window.openJokerPreTable();
           }
@@ -3798,6 +3828,7 @@
           showToast("ተጫዋች ከሌለ ብቻውን ወደ ጠረጴዛ መግባት አይቻልም!");
           return;
         }
+        privateSoloLock = false;
         lobbyCountdownActive = false;
         matchRoundCounter += 1;
         recordedWinnerForMatch = null;
@@ -3877,7 +3908,7 @@
           totalOpenedPoints = 0;
           pickedDiscardThisTurn = false;
           selectedIds.clear();
-          window.showScreen("tableScreen");
+          window.showScreen("tableScreen", { bypassPrivateGuard: true });
           return;
         }
 
@@ -3917,7 +3948,7 @@
             discard_pile: gameState.discard_pile
           });
           selectedIds.clear();
-          window.showScreen("tableScreen");
+          window.showScreen("tableScreen", { bypassPrivateGuard: true });
         } catch (e) {}
       };
 
