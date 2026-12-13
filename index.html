@@ -749,7 +749,7 @@
     .board {
       border: 2px solid var(--gold);
       border-radius: 16px;
-      padding: 6px 8px 8px;
+      padding: 8px 10px 10px;
       background-color: #145a32;
       background-image:
         radial-gradient(circle at 50% 42%, rgba(46, 158, 92, 0.35) 0%, rgba(15, 76, 40, 0.65) 68%, rgba(8, 42, 22, 0.9) 100%),
@@ -758,7 +758,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .opponents-top-zone {
@@ -818,7 +818,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
       flex-wrap: wrap;
     }
 
@@ -826,8 +826,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       cursor: pointer;
+    }
+
+    .discard-pile-zone {
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: rgba(7, 31, 17, 0.35);
+      border: 1px dashed rgba(253, 224, 71, 0.38);
     }
 
     .deck-combo {
@@ -905,31 +912,31 @@
 
     .discard-stack-slot {
       position: relative;
-      width: 52px;
-      height: 58px;
+      width: 72px;
+      height: 78px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .pile-empty {
-      width: 40px;
-      height: 56px;
-      border-radius: 7px;
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      width: 56px;
+      height: 74px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
       background: rgba(255, 255, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      color: rgba(248, 250, 252, 0.85);
+      color: rgba(248, 250, 252, 0.88);
     }
 
     .pile-lbl {
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 800;
-      color: rgba(248, 250, 252, 0.9);
+      color: rgba(248, 250, 252, 0.92);
       letter-spacing: 0.4px;
     }
 
@@ -1044,8 +1051,8 @@
     }
 
     .card.discard-top-card {
-      width: 40px;
-      height: 56px;
+      width: 52px;
+      height: 72px;
       border: 1.5px solid #e2e8f0;
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
     }
@@ -1558,7 +1565,7 @@
               <div class="pile-lbl">DECK</div>
               <div class="dir-pill" id="jokerDirectionBadge">ላይ</div>
             </div>
-            <div class="pile" onclick="drawFromDiscard()">
+            <div class="pile discard-pile-zone" onclick="drawFromDiscard()">
               <div class="discard-stack-slot" id="discardStackSlot">
                 <div class="pile-empty" id="discardTop">ባዶ</div>
               </div>
@@ -1611,7 +1618,10 @@
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("service-worker.js").catch(function () {});
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) { r.update(); });
+        }).catch(function () {});
+        navigator.serviceWorker.register("service-worker.js?v=20261213b").catch(function () {});
       });
     }
 
@@ -2200,6 +2210,7 @@
         }
         window.__PRIVATE_ONLY_CODE_MODE__ = false;
         privateCodeData = null;
+        if (currentRoom) currentRoom.is_private = false;
         lobbyCountdownActive = false;
         jokerPickerKeyForRound = null;
         jokerLockedForRound = false;
@@ -2661,10 +2672,12 @@
           const detected = detectRunsAndSets(hand);
           hand = detected.arrangedHand;
 
+          const setCountInGroups = detected.groups.filter(function (g) { return g.type === "SET"; }).length;
+          const hasThreeSetsOpening = setCountInGroups >= 3;
           const canBotOpenNow = level === "easy" ? Boolean(bot.has_opened_once_before) : true;
           if (!botOpened && canBotOpenNow && detected.groups.length > 0) {
             const sumPts = detected.groups.reduce(function (s, g) { return s + g.points; }, 0);
-            if (botPoints + sumPts >= 41) {
+            if (botPoints + sumPts >= 41 || hasThreeSetsOpening) {
               const meldCardIds = new Set();
               detected.groups.forEach(function (g) {
                 g.cards.forEach(function (c) { meldCardIds.add(c.id); });
@@ -2986,6 +2999,11 @@
 
       setInterval(async function () {
         if (lobbyCountdownActive && currentScreen === "waitScreen") {
+          if (isPrivateCodeOnlyActive() || (currentRoom && currentRoom.is_private)) {
+            lobbyCountdownActive = false;
+            window.showScreen("homeScreen");
+            return;
+          }
           if (hasHumanOpponentInRoom()) {
             lobbyCountdownActive = false;
             window.openJokerPreTable();
@@ -3067,6 +3085,7 @@
           }
 
           if ((currentRoom.is_private || isPrivateCodeOnlyActive()) && !hasHumanOpponentInRoom()) {
+            lobbyCountdownActive = false;
             if (currentScreen !== "homeScreen") {
               window.showScreen("homeScreen");
             }
@@ -3151,7 +3170,7 @@
           } else if (!gameState.has_drawn_this_turn) {
             setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
           } else if (pickedDiscardThisTurn && (!hasOpened || totalOpenedPoints < 41)) {
-            setText("drawTurnStatus", "41+ ከፍተው ይጣሉ");
+            setText("drawTurnStatus", "41+ (ወይም 3 ትሪስ) ከፍተው ይጣሉ");
           } else {
             setText("drawTurnStatus", "የእርስዎ ተራ ✅");
           }
@@ -3165,6 +3184,7 @@
 
         if (id === "waitScreen") {
           if (!bypassGuard || isPrivateCodeOnlyActive() || (currentRoom && currentRoom.is_private)) {
+            lobbyCountdownActive = false;
             id = "homeScreen";
           }
         }
@@ -3174,6 +3194,7 @@
           !bypassGuard &&
           (isPrivateCodeOnlyActive() || (currentRoom && currentRoom.is_private && !hasHumanOpponentInRoom()))
         ) {
+          lobbyCountdownActive = false;
           id = "homeScreen";
         }
 
@@ -3262,6 +3283,7 @@
         const code = makeCode();
         window.__PRIVATE_ONLY_CODE_MODE__ = false;
         privateCodeData = null;
+        lobbyCountdownActive = false;
         chatMessages = [];
         unreadChatCount = 0;
         renderChatUI();
@@ -3360,11 +3382,16 @@
       }
 
       function renderWaitingRoom() {
+        if (isPrivateCodeOnlyActive() || (currentRoom && currentRoom.is_private)) {
+          lobbyCountdownActive = false;
+          window.showScreen("homeScreen");
+          return;
+        }
         if (!currentRoom) return;
         const waitingCount = Math.min(roomPlayers.length || 1, MAX_WAITING_SEATS);
         setText(
           "waitRoomInfo",
-          (currentRoom.is_private ? "Private #" : "Public #") +
+          "Public #" +
             currentRoom.code +
             " (" +
             currentRoom.max_players +
@@ -3476,8 +3503,14 @@
               { event: "*", schema: "public", table: "room_players", filter: "room_id=eq." + roomId },
               async function () {
                 await loadRoomPlayers(roomId);
-                if (currentRoom && (currentRoom.is_private || isPrivateCodeOnlyActive()) && hasHumanOpponentInRoom() && (currentScreen === "homeScreen" || currentScreen === "waitScreen")) {
-                  window.openJokerPreTable();
+                if ((currentRoom && currentRoom.is_private) || isPrivateCodeOnlyActive()) {
+                  if (hasHumanOpponentInRoom() && (currentScreen === "homeScreen" || currentScreen === "waitScreen")) {
+                    window.openJokerPreTable();
+                  } else if (currentScreen !== "homeScreen" && currentScreen !== "jokerPreTableScreen" && currentScreen !== "tableScreen") {
+                    lobbyCountdownActive = false;
+                    window.showScreen("homeScreen");
+                  }
+                  renderAll();
                   return;
                 }
                 if (currentScreen === "waitScreen" && hasHumanOpponentInRoom()) {
@@ -3485,7 +3518,7 @@
                   window.openJokerPreTable();
                   return;
                 }
-                if (!isPrivateCodeOnlyActive() && !(currentRoom && currentRoom.is_private)) {
+                if (currentScreen === "waitScreen") {
                   renderWaitingRoom();
                 }
                 renderAll();
@@ -3578,7 +3611,7 @@
             await loadRoomPlayers(currentRoom.id);
             const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
             if (gData) applyIncomingGameState(gData);
-            if (!isPrivateCodeOnlyActive() && !(currentRoom && currentRoom.is_private)) {
+            if (!isPrivateCodeOnlyActive() && !(currentRoom && currentRoom.is_private) && currentScreen === "waitScreen") {
               renderWaitingRoom();
             }
             renderAll();
@@ -3704,6 +3737,7 @@
         unreadChatCount = 0;
         renderChatUI();
         window.__PRIVATE_ONLY_CODE_MODE__ = false;
+        privateCodeData = null;
         lobbyCountdownActive = false;
 
         if (!sb || !onlineReady) {
@@ -3714,9 +3748,10 @@
             code: code,
             max_players: playerCount,
             joined_count: 2,
-            is_private: true,
+            is_private: false,
             status: "waiting"
           };
+          currentRoom.is_private = false;
           currentRoom.joined_count = Math.min(currentRoom.max_players, Math.max(2, currentRoom.joined_count + 1));
           const hostName = senderRoom ? myDisplayName : "@SenderPlayer";
           const guestName = senderRoom ? "@InvitedPlayer" : myDisplayName;
@@ -3790,7 +3825,7 @@
               .eq("id", room.id);
           }
 
-          currentRoom = room;
+          currentRoom = Object.assign({}, room, { is_private: false });
           await loadRoomPlayers(room.id);
           const { data: gState } = await sb.from("game_state").select("*").eq("room_id", room.id).single();
           if (gState) applyIncomingGameState(gState);
@@ -3868,6 +3903,7 @@
         }
         window.__PRIVATE_ONLY_CODE_MODE__ = false;
         privateCodeData = null;
+        if (currentRoom) currentRoom.is_private = false;
         lobbyCountdownActive = false;
         matchRoundCounter += 1;
         recordedWinnerForMatch = null;
@@ -4192,6 +4228,86 @@
         return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
       }
 
+      function parseMultipleMeldsFromSelection(cards) {
+        if (!Array.isArray(cards) || cards.length < 3) return null;
+        const single = evaluateMeld(cards);
+        if (single.valid) {
+          return {
+            melds: [{
+              type: single.type,
+              label: single.label || single.type.toUpperCase(),
+              points: single.points,
+              cards: single.orderedCards || cards.slice()
+            }],
+            totalPoints: single.points,
+            setCount: single.type === "set" ? 1 : 0
+          };
+        }
+
+        // Check if selection splits into valid melds (for example 3 sets / 3 tris)
+        const n = cards.length;
+        const memo = new Map();
+
+        function solveMask(mask) {
+          if (mask === 0) return { melds: [], points: 0, setCount: 0 };
+          if (memo.has(mask)) return memo.get(mask);
+
+          let firstBit = -1;
+          for (let i = 0; i < n; i++) {
+            if ((mask & (1 << i)) !== 0) {
+              firstBit = i;
+              break;
+            }
+          }
+
+          let best = null;
+          // Enumerate subsets containing firstBit of size >= 3
+          const remaining = mask ^ (1 << firstBit);
+          for (let sub = remaining; ; sub = (sub - 1) & remaining) {
+            const fullSub = sub | (1 << firstBit);
+            let cnt = 0;
+            const picked = [];
+            for (let i = 0; i < n; i++) {
+              if ((fullSub & (1 << i)) !== 0) {
+                cnt++;
+                picked.push(cards[i]);
+              }
+            }
+            if (cnt >= 3) {
+              const ev = evaluateMeld(picked);
+              if (ev.valid) {
+                const rest = solveMask(mask ^ fullSub);
+                if (rest) {
+                  const cand = {
+                    melds: [{
+                      type: ev.type,
+                      label: ev.label || ev.type.toUpperCase(),
+                      points: ev.points,
+                      cards: ev.orderedCards || picked
+                    }].concat(rest.melds),
+                    points: ev.points + rest.points,
+                    setCount: (ev.type === "set" ? 1 : 0) + rest.setCount
+                  };
+                  if (
+                    !best ||
+                    cand.setCount > best.setCount ||
+                    (cand.setCount === best.setCount && cand.points > best.points)
+                  ) {
+                    best = cand;
+                  }
+                }
+              }
+            }
+            if (sub === 0) break;
+          }
+
+          memo.set(mask, best);
+          return best;
+        }
+
+        return solveMask((1 << n) - 1);
+      }
+
       function detectRunsAndSets(cards) {
         const usedIds = new Set();
         const groups = [];
@@ -4326,6 +4442,24 @@
         if (!bar) return;
         bar.innerHTML = "";
         if (!groups.length) return;
+        const setGroups = groups.filter(function (g) { return g.type === "SET"; });
+        if (setGroups.length >= 3 && !hasOpened) {
+          const allThreeSets = setGroups.slice(0, 3);
+          const allCards = [];
+          allThreeSets.forEach(function (sg) {
+            sg.cards.forEach(function (c) { allCards.push(c); });
+          });
+          const threeBtn = document.createElement("span");
+          threeBtn.className = "hint-tag";
+          threeBtn.textContent = "3 ትሪስ (3 SETS) ✅ 41 ሳይሞላ ይከፈታል";
+          threeBtn.onclick = function () {
+            selectedIds.clear();
+            allCards.forEach(function (c) { selectedIds.add(c.id); });
+            renderHand();
+            updateSelectedPointsText();
+          };
+          bar.appendChild(threeBtn);
+        }
         groups.forEach(function (g) {
           const tag = document.createElement("span");
           tag.className = "hint-tag";
@@ -4366,11 +4500,19 @@
           setText("selectedSummary", "A = 11pt" + jokerSuffix);
           return;
         }
-        const res = evaluateMeld(chosen);
-        if (res.valid) {
+        const multi = parseMultipleMeldsFromSelection(chosen);
+        if (multi && multi.melds.length > 0) {
+          if (multi.setCount >= 3 && !hasOpened) {
+            setText(
+              "selectedSummary",
+              "3 ትሪስ (3 SETS) +" + multi.points + " ✅ 41 ባይሞላም ይከፈታል" + jokerSuffix
+            );
+            return;
+          }
+          const res = multi.melds[0];
           setText(
             "selectedSummary",
-            (res.label || res.type.toUpperCase()) + " +" + res.points + " (" + (totalOpenedPoints + res.points) + "/41)" + jokerSuffix
+            (res.label || res.type.toUpperCase()) + " +" + multi.points + " (" + (totalOpenedPoints + multi.points) + "/41)" + jokerSuffix
           );
           return;
         }
@@ -4498,25 +4640,32 @@
           return showToast("ጨዋታውን የሚጀምረው 14 ካርድ የያዘ ሰው መሆን አለበት!");
         }
         const chosen = getSelectedCards();
-        const check = evaluateMeld(chosen);
-        if (!check.valid) return showToast(check.error);
+        const parsed = parseMultipleMeldsFromSelection(chosen);
+        if (!parsed || !parsed.melds.length) {
+          const singleErr = evaluateMeld(chosen);
+          return showToast(singleErr.error || "ትክክለኛ Set ወይም Run አይደለም።");
+        }
 
-        const orderedMeldCards = check.orderedCards || chosen;
-        const nextTotal = totalOpenedPoints + check.points;
-        const nextOpened = nextTotal >= 41;
+        const nextTotal = totalOpenedPoints + parsed.points;
+        const qualifiesByThreeSets = !hasOpened && parsed.setCount >= 3;
+        const nextOpened = hasOpened || nextTotal >= 41 || qualifiesByThreeSets;
         const nextHand = myHand.filter(function (c) { return !selectedIds.has(c.id); });
-        const nextMelds = (Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : []).concat([
-          {
+        const addedMelds = parsed.melds.map(function (m) {
+          return {
             id: Math.random().toString(36).slice(2, 8),
             ownerKey: myPlayerKey,
             ownerName: myDisplayName,
-            type: check.type,
-            label: check.label || check.type.toUpperCase(),
-            cards: orderedMeldCards
-          }
-        ]);
+            type: m.type,
+            label: m.label || m.type.toUpperCase(),
+            cards: m.cards
+          };
+        });
+        const nextMelds = (Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : []).concat(addedMelds);
         selectedIds.clear();
         playSoundCue("open41");
+        if (qualifiesByThreeSets && nextTotal < 41) {
+          showToast("✅ 3 ትሪስ (3 SETS) ስለወረደ 41 ባይሞላም ተከፍቷል!");
+        }
 
         await persistHandAndState(
           nextHand,
@@ -4527,7 +4676,7 @@
 
       window.layOffCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (!hasOpened) return showToast("መጀመሪያ 41 ነጥብ አሳይተው ይክፈቱ።");
+        if (!hasOpened) return showToast("መጀመሪያ 41 ነጥብ (ወይም 3 ትሪስ) አሳይተው ይክፈቱ።");
         const chosen = getSelectedCards();
         if (!chosen.length) return showToast("ገቢ ለማድረግ ካርድ ይምረጡ።");
 
@@ -4561,8 +4710,8 @@
 
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (!hasOpened || totalOpenedPoints < 41) {
-          return showToast("★ ጆከርን መቀየር የሚችሉት 41 ከከፈቱ ብቻ ነው!");
+        if (!hasOpened) {
+          return showToast("★ ጆከርን መቀየር የሚችሉት መጀመሪያ ሲከፍቱ ብቻ ነው!");
         }
         const chosen = getSelectedCards();
         if (chosen.length !== 1) {
@@ -4616,7 +4765,7 @@
           return showToast("ግዴታ መጀመሪያ ይሳቡ!");
         }
         if (mustOpen41BeforeDiscard()) {
-          return showToast("41 ነጥብ ሳይሞላ መጣል አይቻልም! (" + totalOpenedPoints + "/41)");
+          return showToast("41 ነጥብ (ወይም 3 ትሪስ) ሳይወርድ መጣል አይቻልም! (" + totalOpenedPoints + "/41)");
         }
 
         const chosen = getSelectedCards();
@@ -4864,7 +5013,7 @@
           el.className = "card discard-top-card " + colorCls + (realJ ? " real-joker-card" : (isJ ? " joker-card" : ""));
           el.innerHTML = buildCardInnerHTML(cardItem);
 
-          const offsetX = (idx - (recent.length - 1) / 2) * 5;
+          const offsetX = (idx - (recent.length - 1) / 2) * 6;
           const offsetY = (recent.length - 1 - idx) * 1.5;
           const rotDeg = (idx - (recent.length - 1) / 2) * 8;
           el.style.position = "absolute";
