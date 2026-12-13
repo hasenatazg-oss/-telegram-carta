@@ -1373,7 +1373,7 @@
             <div class="row-flex">
               <button class="ghost" id="btnAutoSort" onclick="autoArrangeHand()">ደርድር</button>
               <button class="ghost" id="btnDraw" onclick="drawOneCard()">ስብ</button>
-              <button id="btnOpen" onclick="openMeld41()">ክፈት 41+</button>
+              <button id="btnOpen" onclick="openMeld41()">ውረድ 41</button>
               <button id="btnLayOff" onclick="layOffCard()">ገቢ</button>
               <button class="ghost" id="btnSwapJoker" onclick="swapJokerWithHandCard()">★ ቀይር</button>
               <button id="btnDiscard" onclick="discardCard()">ጣል</button>
@@ -3306,7 +3306,6 @@
         return rank;
       }
 
-      /* Evaluate meld: ONLY designated wildcard Jokers (isJokerCard) can act as wildcards; Real Joker acts ONLY as a normal card */
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) {
           return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
@@ -3410,7 +3409,6 @@
         const groups = [];
         const wildJokersPool = cards.filter(function (c) { return isJokerCard(c) && !usedIds.has(c.id); });
 
-        /* Group normal cards (including Real Joker acting as its designated rank(s)) by rank for SETs */
         const rankBuckets = {};
         cards.forEach(function (c) {
           if (isJokerCard(c)) return;
@@ -3443,7 +3441,6 @@
           }
         });
 
-        /* Detect RUNs across suits (including Real Joker participating as its designated rank/suit) */
         SUITS.forEach(function (suit) {
           const suitCards = cards
             .filter(function (c) {
