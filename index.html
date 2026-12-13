@@ -250,6 +250,27 @@
       color: var(--gold-bright);
     }
 
+    .bot-diff-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .bot-diff-btn {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--gold-soft);
+      padding: 7px 6px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .bot-diff-btn.active {
+      background: linear-gradient(135deg, #c8961e, #facc15);
+      color: #09090b;
+      border-color: var(--gold-bright);
+    }
+
     .stats-table {
       width: 100%;
       border-collapse: collapse;
@@ -563,6 +584,93 @@
     .timer-badge.danger {
       border-color: var(--danger);
       color: #fca5a5;
+    }
+
+    .chat-toggle-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .chat-unread-badge {
+      background: var(--danger);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 0 5px;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .chat-drawer {
+      background: rgba(8, 30, 17, 0.96);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 7px 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 35;
+    }
+
+    .chat-drawer.open {
+      display: flex;
+    }
+
+    .chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .chat-messages {
+      max-height: 92px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 2px;
+    }
+
+    .chat-msg-row {
+      background: rgba(19, 51, 32, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .chat-msg-row.mine {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: rgba(253, 224, 71, 0.45);
+    }
+
+    .chat-sender {
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin-right: 5px;
+    }
+
+    .quick-chat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .quick-chip {
+      background: var(--bg-soft);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 9.5px;
+      font-weight: 800;
     }
 
     .melds-area {
@@ -1233,6 +1341,18 @@
 
         <div class="panel">
           <div class="panel-head">
+            <span class="panel-title">🤖 የኮምፒተር ደረጃ</span>
+            <span id="botLevelBadge" style="font-size:10px; color:var(--gold-bright); font-weight:800;">መለስተኛ</span>
+          </div>
+          <div class="bot-diff-group" id="botDifficultyButtons">
+            <button type="button" class="bot-diff-btn" data-diff="easy" onclick="selectBotDifficulty('easy')">ቀላል</button>
+            <button type="button" class="bot-diff-btn active" data-diff="medium" onclick="selectBotDifficulty('medium')">መለስተኛ</button>
+            <button type="button" class="bot-diff-btn" data-diff="hard" onclick="selectBotDifficulty('hard')">ከባድ</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
             <span class="panel-title">♣ Create New Game</span>
             <span id="selectedCountLabel" style="font-size:10px; color:var(--gold);">2P (54)</span>
           </div>
@@ -1326,6 +1446,35 @@
             <span id="drawTurnStatus">ተራ...</span>
             <span id="openStatus">0/41</span>
             <span class="timer-badge" id="discardTimerBadge">⏱ 60s</span>
+            <button type="button" class="ghost chat-toggle-btn" onclick="toggleChatDrawer()">
+              💬 ቻት <span class="chat-unread-badge" id="chatUnreadBadge" style="display:none;">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-drawer" id="chatDrawer">
+          <div class="chat-head">
+            <span>💬 የጠረጴዛ ቻት</span>
+            <button type="button" class="ghost" style="padding:2px 6px; font-size:9.5px;" onclick="toggleChatDrawer()">✕</button>
+          </div>
+          <div class="chat-messages" id="chatMessagesBox"></div>
+          <div class="quick-chat-row">
+            <button type="button" class="quick-chip" onclick="sendQuickChat('እሺ!')">እሺ!</button>
+            <button type="button" class="quick-chip" onclick="sendQuickChat('ተራዎ ነው')">ተራዎ ነው</button>
+            <button type="button" class="quick-chip" onclick="sendQuickChat('41 ሞላሁ!')">41 ሞላሁ!</button>
+            <button type="button" class="quick-chip" onclick="sendQuickChat('ጥሩ ጨዋታ!')">ጥሩ ጨዋታ!</button>
+            <button type="button" class="quick-chip" onclick="sendQuickChat('ለምን ዘገዩ?')">ለምን ዘገዩ?</button>
+          </div>
+          <div class="row-flex">
+            <input
+              id="chatInput"
+              type="text"
+              placeholder="መልዕክት ይጻፉ..."
+              maxlength="140"
+              style="flex:1;"
+              onkeydown="if(event.key==='Enter'){sendChatMessage();}"
+            />
+            <button type="button" onclick="sendChatMessage()">ላክ</button>
           </div>
         </div>
 
@@ -1485,12 +1634,54 @@
       const SUITS = ["spades", "hearts", "diamonds", "clubs"];
       const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
       const JOKER_MODES = ["ላይ", "ታች", "ጎን", "ላይና ታች"];
+      const BOT_DIFF_LABELS = { easy: "ቀላል", medium: "መለስተኛ", hard: "ከባድ" };
       const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣", joker: "★" };
       const rankSym = { 0: "JK", 1: "A", 11: "J", 12: "Q", 13: "K" };
       const DISCARD_TIMEOUT_SEC = 60;
       const PRIVATE_CODE_TTL_SEC = 60;
       const WAITING_ROOM_MAX_AGE_MS = 120000;
       const APP_BASE_URL = "https://hasenatazg-oss.github.io/-telegram-carta/";
+
+      let botDifficulty = "medium";
+      try {
+        const savedDiff = localStorage.getItem("c41_bot_diff");
+        if (savedDiff && BOT_DIFF_LABELS[savedDiff]) {
+          botDifficulty = savedDiff;
+        }
+      } catch (e) {}
+
+      function getBotLabel(diffKey) {
+        const key = diffKey || botDifficulty || "medium";
+        return "🤖 ኮምፒተር (" + (BOT_DIFF_LABELS[key] || "መለስተኛ") + ")";
+      }
+
+      window.selectBotDifficulty = function (diffKey) {
+        if (!BOT_DIFF_LABELS[diffKey]) return;
+        botDifficulty = diffKey;
+        try {
+          localStorage.setItem("c41_bot_diff", diffKey);
+        } catch (e) {}
+        document.querySelectorAll("#botDifficultyButtons .bot-diff-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-diff") === diffKey);
+        });
+        setText("botLevelBadge", BOT_DIFF_LABELS[diffKey]);
+        roomPlayers.forEach(function (p) {
+          if (isBotPlayer(p)) {
+            p.bot_difficulty = diffKey;
+            p.display_name = getBotLabel(diffKey);
+          }
+        });
+        renderPlayersStrip();
+        renderOpponentTopArc();
+        showToast("🤖 የኮምፒተር ደረጃ: " + BOT_DIFF_LABELS[diffKey]);
+      };
+
+      function initBotDifficultyUI() {
+        document.querySelectorAll("#botDifficultyButtons .bot-diff-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-diff") === botDifficulty);
+        });
+        setText("botLevelBadge", BOT_DIFF_LABELS[botDifficulty] || "መለስተኛ");
+      }
 
       let soundMuted = false;
       try {
@@ -1573,6 +1764,7 @@
         if (btn) btn.textContent = soundMuted ? "🔇" : "🔊";
       }
       renderSoundButton();
+      initBotDifficultyUI();
 
       let toastTimer = null;
       function showToast(msg) {
@@ -1626,6 +1818,10 @@
       let jokerLockedForRound = false;
       let jokerPickerKeyForRound = null;
 
+      let chatMessages = [];
+      let chatDrawerOpen = false;
+      let unreadChatCount = 0;
+
       let rematchState = {
         requesterKey: null,
         requesterName: null,
@@ -1647,6 +1843,152 @@
       let lobbyChannel = null;
       let isSyncingNow = false;
       let botTurnTimer = null;
+
+      function renderChatUI() {
+        const drawer = document.getElementById("chatDrawer");
+        const box = document.getElementById("chatMessagesBox");
+        const badge = document.getElementById("chatUnreadBadge");
+
+        if (drawer) {
+          drawer.classList.toggle("open", chatDrawerOpen);
+        }
+
+        if (badge) {
+          if (unreadChatCount > 0 && !chatDrawerOpen) {
+            badge.style.display = "inline-block";
+            badge.textContent = String(unreadChatCount);
+          } else {
+            badge.style.display = "none";
+            badge.textContent = "0";
+          }
+        }
+
+        if (!box) return;
+        box.innerHTML = "";
+        if (!chatMessages.length) {
+          const empty = document.createElement("div");
+          empty.style.fontSize = "10px";
+          empty.style.color = "var(--text-muted)";
+          empty.style.padding = "2px 4px";
+          empty.textContent = "ገና መልዕክት አልተላከም — ከታች ይጻፉ ወይም ፈጣን ምላሽ ይምረጡ።";
+          box.appendChild(empty);
+          return;
+        }
+
+        chatMessages.slice(-25).forEach(function (m) {
+          const row = document.createElement("div");
+          const isMine = m.senderKey === myPlayerKey;
+          row.className = "chat-msg-row" + (isMine ? " mine" : "");
+
+          const senderSpan = document.createElement("span");
+          senderSpan.className = "chat-sender";
+          senderSpan.textContent = (isMine ? "እርስዎ" : (m.senderName || "ተጫዋች")) + ":";
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = m.text || "";
+
+          row.appendChild(senderSpan);
+          row.appendChild(textSpan);
+          box.appendChild(row);
+        });
+
+        box.scrollTop = box.scrollHeight;
+      }
+
+      window.toggleChatDrawer = function () {
+        chatDrawerOpen = !chatDrawerOpen;
+        if (chatDrawerOpen) {
+          unreadChatCount = 0;
+        }
+        renderChatUI();
+        if (chatDrawerOpen) {
+          const inp = document.getElementById("chatInput");
+          if (inp) {
+            setTimeout(function () {
+              try { inp.focus(); } catch (e) {}
+            }, 40);
+          }
+        }
+      };
+
+      function appendIncomingChatMessage(msgObj, isLocal) {
+        if (!msgObj || !msgObj.text) return;
+        const cleanText = String(msgObj.text).trim().slice(0, 140);
+        if (!cleanText) return;
+
+        const entry = {
+          id: msgObj.id || (Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+          senderKey: msgObj.senderKey || (isLocal ? myPlayerKey : "peer"),
+          senderName: msgObj.senderName || (isLocal ? myDisplayName : "ተጫዋች"),
+          text: cleanText,
+          at: msgObj.at || Date.now()
+        };
+
+        if (chatMessages.some(function (existing) { return existing.id === entry.id; })) {
+          return;
+        }
+
+        chatMessages.push(entry);
+        if (!isLocal && entry.senderKey !== myPlayerKey) {
+          if (!chatDrawerOpen) {
+            unreadChatCount += 1;
+          }
+          showToast("💬 " + entry.senderName + ": " + entry.text);
+        }
+        renderChatUI();
+      }
+
+      function dispatchChatText(rawText) {
+        const text = String(rawText || "").trim().slice(0, 140);
+        if (!text) return;
+
+        const payload = {
+          id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          senderKey: myPlayerKey,
+          senderName: myDisplayName,
+          text: text,
+          at: Date.now()
+        };
+
+        appendIncomingChatMessage(payload, true);
+
+        if (roomChannel && sb && onlineReady && !hasBotInMatch()) {
+          try {
+            roomChannel.send({
+              type: "broadcast",
+              event: "chat_message",
+              payload: payload
+            });
+          } catch (e) {}
+        } else if (hasBotInMatch()) {
+          setTimeout(function () {
+            let reply = "እሺ እንቀጥል!";
+            if (text.includes("41")) reply = "በርታ! 41 ጥሩ ነው";
+            else if (text.includes("ዘገዩ")) reply = "አሁን ካርድ እያሰብኩ ነው...";
+            else if (text.includes("ተራዎ")) reply = "እሺ አሁን እጫወታለሁ";
+            else if (text.includes("ጥሩ")) reply = "አመሰግናለሁ! ጥሩ ጨዋታ";
+            appendIncomingChatMessage({
+              id: "bot_msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+              senderKey: "bot_1",
+              senderName: getBotLabel(botDifficulty),
+              text: reply,
+              at: Date.now()
+            }, false);
+          }, 700);
+        }
+      }
+
+      window.sendChatMessage = function () {
+        const inp = document.getElementById("chatInput");
+        if (!inp) return;
+        const val = inp.value;
+        inp.value = "";
+        dispatchChatText(val);
+      };
+
+      window.sendQuickChat = function (phrase) {
+        dispatchChatText(phrase);
+      };
 
       function isBotPlayer(p) {
         return Boolean(p && (p.is_bot || String(p.player_key || "").startsWith("bot_")));
@@ -1684,6 +2026,7 @@
       }
 
       refreshBadge();
+      renderChatUI();
 
       function isJokerLocked() {
         if (jokerLockedForRound) return true;
@@ -2125,6 +2468,29 @@
         });
       }
 
+      function scoreCardForDiscard(card, level) {
+        if (!card) return 0;
+        if (isJokerCard(card) || isRealJoker(card)) return -1000;
+        let basePts = Number(card.rank) === 1 ? 11 : (Number(card.rank) >= 11 ? 10 : Number(card.rank));
+        if (level === "easy") {
+          return Math.random() * 100;
+        }
+        if (level === "medium") {
+          return basePts + Math.random() * 6;
+        }
+        let neighborBonus = 0;
+        if (gameState && Array.isArray(gameState.table_melds)) {
+          for (let m = 0; m < gameState.table_melds.length; m++) {
+            const candidate = (gameState.table_melds[m].cards || []).concat([card]);
+            if (evaluateMeld(candidate).valid) {
+              neighborBonus -= 50;
+              break;
+            }
+          }
+        }
+        return basePts * 2 + neighborBonus;
+      }
+
       function scheduleBotTurnIfNeeded() {
         if (botTurnTimer) {
           clearTimeout(botTurnTimer);
@@ -2136,6 +2502,9 @@
           return p.player_key === gameState.current_turn_key;
         });
         if (!curPlayer || !isBotPlayer(curPlayer) || curPlayer.is_eliminated) return;
+
+        const level = curPlayer.bot_difficulty || botDifficulty || "medium";
+        const delayMs = level === "easy" ? 1050 : (level === "hard" ? 750 : 900);
 
         botTurnTimer = setTimeout(async function () {
           if (!gameState || gameState.winner_name) return;
@@ -2150,14 +2519,29 @@
           let botOpened = Boolean(bot.has_opened);
           let botPoints = Number(bot.opened_points || 0);
 
-          if (hand.length < 14 && pile.length > 0) {
-            hand.push(pile.pop());
+          if (hand.length < 14) {
+            let tookDiscard = false;
+            if (level === "hard" && disc.length > 0) {
+              const topDisc = disc[disc.length - 1];
+              if (!isJokerCard(topDisc) && !isRealJoker(topDisc)) {
+                const beforeDet = detectRunsAndSets(hand);
+                const afterDet = detectRunsAndSets(hand.concat([topDisc]));
+                if (afterDet.groups.length > beforeDet.groups.length) {
+                  hand.push(disc.pop());
+                  tookDiscard = true;
+                }
+              }
+            }
+            if (!tookDiscard && pile.length > 0) {
+              hand.push(pile.pop());
+            }
           }
 
           const detected = detectRunsAndSets(hand);
           hand = detected.arrangedHand;
 
-          if (!botOpened && detected.groups.length > 0) {
+          const canBotOpenNow = level === "easy" ? Boolean(bot.has_opened_once_before) : true;
+          if (!botOpened && canBotOpenNow && detected.groups.length > 0) {
             const sumPts = detected.groups.reduce(function (s, g) { return s + g.points; }, 0);
             if (botPoints + sumPts >= 41) {
               const meldCardIds = new Set();
@@ -2178,11 +2562,68 @@
             }
           }
 
+          if (botOpened && level !== "easy" && melds.length > 0) {
+            const remaining = [];
+            for (let i = 0; i < hand.length; i++) {
+              const card = hand[i];
+              let laidOff = false;
+              for (let m = 0; m < melds.length; m++) {
+                const cand = melds[m].cards.concat([card]);
+                const ev = evaluateMeld(cand);
+                if (ev.valid) {
+                  melds[m] = Object.assign({}, melds[m], { cards: ev.orderedCards || cand });
+                  laidOff = true;
+                  break;
+                }
+              }
+              if (!laidOff) remaining.push(card);
+            }
+            hand = remaining;
+
+            if (level === "hard") {
+              const postSwapHand = [];
+              for (let i = 0; i < hand.length; i++) {
+                const repCard = hand[i];
+                if (isJokerCard(repCard)) {
+                  postSwapHand.push(repCard);
+                  continue;
+                }
+                let replaced = false;
+                for (let m = 0; m < melds.length && !replaced; m++) {
+                  const mCards = melds[m].cards.slice();
+                  for (let j = 0; j < mCards.length; j++) {
+                    if (isJokerCard(mCards[j])) {
+                      const trial = mCards.slice();
+                      trial[j] = repCard;
+                      const ev = evaluateMeld(trial);
+                      if (ev.valid) {
+                        const stolenJoker = mCards[j];
+                        melds[m] = Object.assign({}, melds[m], { cards: ev.orderedCards || trial });
+                        postSwapHand.push(stolenJoker);
+                        replaced = true;
+                        break;
+                      }
+                    }
+                  }
+                }
+                if (!replaced) postSwapHand.push(repCard);
+              }
+              hand = postSwapHand;
+            }
+          }
+
           let won = false;
           if (hand.length > 0) {
-            let dropIdx = hand.findIndex(function (c) { return !isJokerCard(c); });
-            if (dropIdx === -1) dropIdx = hand.length - 1;
-            const dropped = hand.splice(dropIdx, 1)[0];
+            let bestIdx = 0;
+            let bestScore = -Infinity;
+            for (let i = 0; i < hand.length; i++) {
+              const sc = scoreCardForDiscard(hand[i], level);
+              if (sc > bestScore) {
+                bestScore = sc;
+                bestIdx = i;
+              }
+            }
+            const dropped = hand.splice(bestIdx, 1)[0];
             disc.push(dropped);
             if (hand.length === 0) won = true;
           } else {
@@ -2192,7 +2633,8 @@
           roomPlayers[botIdx] = Object.assign({}, bot, {
             hand: hand,
             has_opened: botOpened,
-            opened_points: botPoints
+            opened_points: botPoints,
+            has_opened_once_before: true
           });
 
           const nextTurnKey = won ? bot.player_key : getNextTurnPlayerKey(bot.player_key);
@@ -2209,7 +2651,7 @@
           });
 
           renderAll();
-        }, 900);
+        }, delayMs);
       }
 
       function renderEndGameOverlay() {
@@ -2474,7 +2916,7 @@
         const badge = document.getElementById("discardTimerBadge");
         if (!badge) return;
         if (hasBotInMatch()) {
-          badge.textContent = "🤖 Bot";
+          badge.textContent = "🤖 " + (BOT_DIFF_LABELS[botDifficulty] || "መለስተኛ");
           badge.classList.remove("danger");
           return;
         }
@@ -2540,6 +2982,7 @@
         if (target) target.classList.add("active");
         if (id === "homeScreen") {
           saveAndRenderStats();
+          initBotDifficultyUI();
           fetchPublicRooms();
           renderPrivateInviteBox();
         }
@@ -2589,14 +3032,15 @@
           roomPlayers.push({
             room_id: currentRoom.id,
             player_key: "bot_" + botIndex + "_" + Math.random().toString(36).slice(2, 6),
-            display_name: "🤖 ኮምፒተር",
+            display_name: getBotLabel(botDifficulty),
             seat_order: roomPlayers.length + 1,
             hand: [],
             is_starter: false,
             has_opened: false,
             opened_points: 0,
             is_eliminated: false,
-            is_bot: true
+            is_bot: true,
+            bot_difficulty: botDifficulty
           });
         }
         window.openJokerPreTable();
@@ -2604,6 +3048,9 @@
 
       window.startSoloVsComputer = async function () {
         const code = makeCode();
+        chatMessages = [];
+        unreadChatCount = 0;
+        renderChatUI();
         currentRoom = {
           id: "bot-room-" + code,
           code: code,
@@ -2628,14 +3075,15 @@
           {
             room_id: currentRoom.id,
             player_key: "bot_1",
-            display_name: "🤖 ኮምፒተር",
+            display_name: getBotLabel(botDifficulty),
             seat_order: 2,
             hand: [],
             is_starter: false,
             has_opened: false,
             opened_points: 0,
             is_eliminated: false,
-            is_bot: true
+            is_bot: true,
+            bot_difficulty: botDifficulty
           }
         ];
         window.openJokerPreTable();
@@ -2738,6 +3186,10 @@
           }
           roomChannel = sb
             .channel("room-" + roomId, { config: { broadcast: { self: false } } })
+            .on("broadcast", { event: "chat_message" }, function (msg) {
+              const p = msg && msg.payload ? msg.payload : null;
+              appendIncomingChatMessage(p, false);
+            })
             .on("broadcast", { event: "rematch_action" }, async function (msg) {
               const p = msg && msg.payload ? msg.payload : {};
               if (p.action === "request") {
@@ -2901,6 +3353,9 @@
 
       window.createGameRoom = async function (isPrivate) {
         const code = makeCode();
+        chatMessages = [];
+        unreadChatCount = 0;
+        renderChatUI();
         waitTimer = 60;
         lobbyCountdownActive = true;
         setText("waitSeconds", String(waitTimer));
@@ -2990,6 +3445,10 @@
           setText("roomStatusText", "የ60s ኮድ ጊዜው አልፏል።");
           return;
         }
+
+        chatMessages = [];
+        unreadChatCount = 0;
+        renderChatUI();
 
         if (!sb || !onlineReady) {
           const found = publicRooms.find(function (r) { return r.code === code; });
@@ -3216,6 +3675,7 @@
             is_starter: idx === starterIndex,
             has_opened: false,
             opened_points: 0,
+            has_opened_once_before: false,
             is_eliminated: false
           });
         });
@@ -3300,8 +3760,6 @@
         return rank;
       }
 
-      /* Orders cards of a valid run in exact ascending sequence (6 -> 7 -> 8 -> 9)
-         placing wildcards/jokers in the exact missing rank slots */
       function orderRunCardsInSequence(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return cards.slice();
         const wilds = cards.filter(function (c) { return isJokerCard(c); });
@@ -4260,6 +4718,7 @@
         renderDiscardTimer();
         syncDrawStatusText();
         syncActionButtons();
+        renderChatUI();
         renderEndGameOverlay();
         scheduleBotTurnIfNeeded();
       }
