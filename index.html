@@ -565,7 +565,6 @@
       color: #fca5a5;
     }
 
-    /* Opened melds rendered directly as cards in place without enclosing boxes or badges */
     .melds-area {
       display: flex;
       flex-wrap: wrap;
@@ -1188,7 +1187,6 @@
       </div>
     </div>
 
-    <!-- 1. Home / Create & Join Screen (Pre-game Lobby) -->
     <div id="homeScreen" class="screen active">
       <div class="home-grid">
         <div class="panel">
@@ -1280,7 +1278,6 @@
       </div>
     </div>
 
-    <!-- 2. Waiting Lobby Screen -->
     <div id="waitScreen" class="screen">
       <div class="wait-card">
         <div class="brand" style="font-size:15px;">Waiting for Players (ሎቢ)</div>
@@ -1304,7 +1301,6 @@
       </div>
     </div>
 
-    <!-- 2B. Standalone Joker Naming Table strictly between Waiting Screen and Card Board -->
     <div id="jokerPreTableScreen" class="screen">
       <div class="joker-pre-table-card">
         <div class="joker-pre-title" id="jokerPreTableTitle">★ የጆከር መሰየሚያ ጠረጴዛ</div>
@@ -1322,7 +1318,6 @@
       </div>
     </div>
 
-    <!-- 3. Card Table Screen -->
     <div id="tableScreen" class="screen">
       <div class="table-wrap">
         <div class="status-bar">
@@ -1336,7 +1331,6 @@
 
         <div class="players-strip" id="playersStrip"></div>
 
-        <!-- Opened Melds rendered as cards in place without enclosing boxes or badges -->
         <div class="melds-area" id="meldsContainer"></div>
 
         <div class="board">
@@ -1385,7 +1379,6 @@
       </div>
     </div>
 
-    <!-- End of Game & Rematch Screen -->
     <div id="endOverlay" class="end-overlay">
       <div class="end-title" id="endTitleText">You Lost</div>
       <div class="end-subtitle" id="endSubtitleText">Winner's melds</div>
@@ -1971,7 +1964,10 @@
         const rawMode = (gameState && gameState.joker_direction) || drawnJokerMode || "ላይ";
         const mode = JOKER_MODES.includes(rawMode) ? rawMode : "ላይ";
         const jokerRanks = getDesignatedJokerRanks(turned, mode);
-        const wantBlack = isBlackSuit(turned.suit);
+
+        const turnedIsBlack = isBlackSuit(turned.suit);
+        const wantBlack = mode === "ጎን" ? !turnedIsBlack : turnedIsBlack;
+
         const rankLabel = jokerRanks
           .map(function (rk) { return rankSym[rk] || String(rk); })
           .join(" & ");
@@ -1985,14 +1981,12 @@
         };
       }
 
-      /* Designated wildcard Jokers only (Real Joker is NOT a wildcard) */
       function isJokerCard(card) {
         if (!card || isRealJoker(card)) return false;
         const cfg = getJokerConfig();
         return cfg.jokerRanks.includes(Number(card.rank)) && isBlackSuit(card.suit, card) === cfg.wantBlack;
       }
 
-      /* Normal card identity for a card: Real Joker acts ONLY as a normal card of designated rank(s) */
       function getNormalCardOptions(card) {
         if (isRealJoker(card)) {
           const cfg = getJokerConfig();
@@ -4062,7 +4056,6 @@
         });
       }
 
-      /* Render ONLY the cards of opened melds in place without enclosing boxes or owner badges */
       function renderMelds() {
         const box = document.getElementById("meldsContainer");
         if (!box) return;
