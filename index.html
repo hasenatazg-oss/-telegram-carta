@@ -250,6 +250,42 @@
       color: var(--gold-bright);
     }
 
+    .online-presence-bar {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .online-presence-head {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #86efac;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .online-users-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .online-user-chip {
+      background: rgba(9, 34, 19, 0.92);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: var(--gold-bright);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
     .bot-diff-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1408,6 +1444,15 @@
               <button type="button" class="ghost" onclick="fetchPublicRooms()">↻</button>
             </div>
           </div>
+
+          <div class="online-presence-bar" id="onlinePresenceBox">
+            <div class="online-presence-head">
+              <span id="onlineUsersCountLabel">🟢 ኦንላይን ያሉ (1)</span>
+              <span id="onlinePresenceHint" style="font-size:9.5px; color:var(--text-muted);">መጠባበቂያ</span>
+            </div>
+            <div class="online-users-chips" id="onlineUsersChips"></div>
+          </div>
+
           <div class="lobby-waiting-banner">
             <span id="totalWaitingPlayersText">⏳ የሚጠብቁ ተጫዋቾች: 0</span>
             <button type="button" onclick="startSoloVsComputer()">🤖 Bot</button>
@@ -1638,7 +1683,7 @@
         navigator.serviceWorker.getRegistrations().then(function (regs) {
           regs.forEach(function (r) { r.update(); });
         }).catch(function () {});
-        navigator.serviceWorker.register("service-worker.js?v=20261214b").catch(function () {});
+        navigator.serviceWorker.register("service-worker.js?v=20261214c").catch(function () {});
       });
     }
 
@@ -1942,8 +1987,121 @@
       let laidOffCardIdsThisTurn = new Set();
       let roomChannel = null;
       let lobbyChannel = null;
+      let presenceChannel = null;
+      let onlineLobbyUsers = [];
       let isSyncingNow = false;
       let botTurnTimer = null;
+
+      function getCurrentAreaLabel() {
+        if (currentScreen === "tableScreen") return "ጠረጴዛ";
+        if (currentScreen === "jokerPreTableScreen") return "ጆከር ሎቢ";
+        if (currentScreen === "waitScreen") return "በመጠባበቅ ላይ";
+        return "መጠባበቂያ";
+      }
+
+      function renderOnlinePresenceUsers() {
+        const list = Array.isArray(onlineLobbyUsers) && onlineLobbyUsers.length
+          ? onlineLobbyUsers
+          : [{
+              player_key: myPlayerKey,
+              display_name: myDisplayName,
+              area: getCurrentAreaLabel(),
+              online_at: new Date().toISOString()
+            }];
+
+        setText("onlineUsersCountLabel", "🟢 ኦንላይን ያሉ (" + list.length + ")");
+        setText("onlinePresenceHint", onlineReady ? "ቀጥታ ኦንላይን" : "Local");
+
+        const wrap = document.getElementById("onlineUsersChips");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        list.forEach(function (u) {
+          const chip = document.createElement("span");
+          chip.className = "online-user-chip";
+          const isMe = u.player_key === myPlayerKey;
+          chip.textContent =
+            (u.display_name || "Player") +
+            (isMe ? " (እርስዎ)" : "") +
+            (u.area ? " • " + u.area : "");
+          wrap.appendChild(chip);
+        });
+      }
+
+      function syncPresenceStateFromChannel() {
+        if (!presenceChannel || typeof presenceChannel.presenceState !== "function") {
+          renderOnlinePresenceUsers();
+          return;
+        }
+        try {
+          const stateMap = presenceChannel.presenceState();
+          const mapByKey = new Map();
+          Object.keys(stateMap || {}).forEach(function (k) {
+            const entries = stateMap[k] || [];
+            entries.forEach(function (entry) {
+              const pKey = String(entry.player_key || k || "");
+              if (!pKey) return;
+              mapByKey.set(pKey, {
+                player_key: pKey,
+                display_name: entry.display_name || "Player",
+                area: entry.area || "መጠባበቂያ",
+                online_at: entry.online_at || ""
+              });
+            });
+          });
+          mapByKey.set(myPlayerKey, {
+            player_key: myPlayerKey,
+            display_name: myDisplayName,
+            area: getCurrentAreaLabel(),
+            online_at: new Date().toISOString()
+          });
+          onlineLobbyUsers = Array.from(mapByKey.values());
+          renderOnlinePresenceUsers();
+        } catch (e) {
+          renderOnlinePresenceUsers();
+        }
+      }
+
+      async function announceOnlinePresence() {
+        renderOnlinePresenceUsers();
+        if (!sb || !onlineReady || !presenceChannel) return;
+        try {
+          await presenceChannel.track({
+            player_key: myPlayerKey,
+            display_name: myDisplayName,
+            area: getCurrentAreaLabel(),
+            online_at: new Date().toISOString()
+          });
+          syncPresenceStateFromChannel();
+        } catch (e) {}
+      }
+
+      function startOnlinePresenceChannel() {
+        renderOnlinePresenceUsers();
+        if (!sb || !onlineReady) return;
+        try {
+          if (presenceChannel) {
+            sb.removeChannel(presenceChannel);
+          }
+          presenceChannel = sb
+            .channel("online-lobby-presence", {
+              config: { presence: { key: myPlayerKey } }
+            })
+            .on("presence", { event: "sync" }, function () {
+              syncPresenceStateFromChannel();
+            })
+            .on("presence", { event: "join" }, function () {
+              syncPresenceStateFromChannel();
+            })
+            .on("presence", { event: "leave" }, function () {
+              syncPresenceStateFromChannel();
+            })
+            .subscribe(async function (status) {
+              if (status === "SUBSCRIBED") {
+                await announceOnlinePresence();
+              }
+            });
+        } catch (e) {}
+      }
 
       function syncLaidOffIdsFromHand(cards) {
         if (!Array.isArray(cards)) return;
@@ -3042,7 +3200,14 @@
         window.showScreen("homeScreen");
       };
 
+      let presenceTickCounter = 0;
+
       setInterval(async function () {
+        presenceTickCounter += 1;
+        if (presenceTickCounter % 8 === 0) {
+          await announceOnlinePresence();
+        }
+
         if (lobbyCountdownActive && currentScreen === "waitScreen") {
           if (isPrivateCodeOnlyActive() || (currentRoom && currentRoom.is_private)) {
             lobbyCountdownActive = false;
@@ -3253,6 +3418,7 @@
           }
         }
         currentScreen = id;
+        announceOnlinePresence();
         document.querySelectorAll(".screen").forEach(function (s) {
           s.classList.remove("active");
         });
@@ -3261,6 +3427,7 @@
         if (id === "homeScreen") {
           saveAndRenderStats();
           initBotDifficultyUI();
+          renderOnlinePresenceUsers();
           fetchPublicRooms();
           renderPrivateInviteBox();
         }
@@ -3641,6 +3808,7 @@
       }
 
       window.syncAllFromServer = async function () {
+        await announceOnlinePresence();
         if (!sb || !onlineReady || hasBotInMatch()) {
           autoArrangeHand(true);
           renderAll();
@@ -5243,6 +5411,7 @@
         scheduleBotTurnIfNeeded();
       }
 
+      startOnlinePresenceChannel();
       subscribeToLobby();
       fetchPublicRooms();
       renderAll();
