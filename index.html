@@ -736,7 +736,7 @@
         navigator.serviceWorker.getRegistrations().then(function (regs) {
           regs.forEach(function (r) { r.update(); });
         }).catch(function () {});
-        navigator.serviceWorker.register("service-worker.js?v=20261214h").catch(function () {});
+        navigator.serviceWorker.register("service-worker.js?v=20261214i").catch(function () {});
       });
     }
 
@@ -1484,7 +1484,7 @@
       }
 
       function isWildInMeldContext(card, allCardsInContext) {
-        if (isRealJoker(card)) return false;
+        if (isRealJoker(card)) return true;
         if (!isJokerCard(card)) return false;
         const wildsInCtx = (allCardsInContext || []).filter(function (c) { return isJokerCard(c); });
         if (wildsInCtx.length <= 1) return true;
@@ -1496,7 +1496,25 @@
       }
 
       function getNormalCardOptions(card, allCardsInContext) {
-        if (isRealJoker(card)) return SUITS.map(function (s) { return { suit: s, rank: safeNum(card.rank, 1) }; });
+        if (isRealJoker(card)) {
+          const cfg = getJokerConfig();
+          const opts = [];
+          const ranksToSub = (cfg && Array.isArray(cfg.jokerRanks) && cfg.jokerRanks.length) ? cfg.jokerRanks : RANKS;
+          const suitsToSub = (cfg && cfg.turnedCard && cfg.turnedCard.suit) ? [cfg.turnedCard.suit] : SUITS;
+          suitsToSub.forEach(function (s) {
+            ranksToSub.forEach(function (rk) {
+              opts.push({ suit: s, rank: safeNum(rk, 1) });
+            });
+          });
+          RANKS.forEach(function (rk) {
+            SUITS.forEach(function (s) {
+              if (!opts.some(function (o) { return o.suit === s && o.rank === rk; })) {
+                opts.push({ suit: s, rank: rk });
+              }
+            });
+          });
+          return opts;
+        }
         if (isJokerCard(card) && !isWildInMeldContext(card, allCardsInContext)) return [{ suit: card.suit, rank: safeNum(card.rank, 0) }];
         return [{ suit: card.suit, rank: safeNum(card.rank, 0) }];
       }
@@ -2225,12 +2243,7 @@
       function cardPointValue(rank, isAceLowRun) { if (rank === 1) return isAceLowRun ? 1 : 11; if (rank >= 11) return 10; return rank; }
       function countWildCardsInList(cards) {
         if (!Array.isArray(cards)) return 0;
-        const cfg = getJokerConfig();
-        return cards.filter(function (c) {
-          if (isJokerCard(c)) return true;
-          if (isRealJoker(c)) return !(cfg && Array.isArray(cfg.jokerRanks) && cfg.jokerRanks.length > 0);
-          return false;
-        }).length;
+        return cards.filter(function (c) { return isWildInMeldContext(c, cards); }).length;
       }
 
       function orderRunCardsInSequence(cards) {
@@ -2304,7 +2317,9 @@
                 let pts = 0;
                 for (let step = 0; step < totalLen; step++) pts += cardPointValue(start + step, isAceLowRun);
                 if (isAceHighRun) pts += 11;
-                return { valid: true, type: "run", label: (totalLen === 4 && start === 10) ? "RUN JQK1" : "RUN", points: safeNum(pts, 0), orderedCards: orderRunCardsInSequence(cards) };
+                if (totalLen === 4 && start === 10) pts = 41;
+                else if (totalLen === 3 && start === 11) pts = 31;
+                return { valid: true, type: "run", label: (totalLen === 4 && start === 10) ? "RUN JQK1 (41)" : ((totalLen === 3 && start === 11) ? "RUN QKA (31)" : "RUN"), points: safeNum(pts, 0), orderedCards: orderRunCardsInSequence(cards) };
               }
             }
           }
