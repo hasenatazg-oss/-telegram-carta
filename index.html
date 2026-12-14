@@ -1018,6 +1018,7 @@
       let presenceChannel = null;
       let onlineLobbyUsers = [];
       let isSyncingNow = false;
+      let isFetchingRooms = false;
       let botTurnTimer = null;
 
       function getCurrentAreaLabel() {
@@ -1758,7 +1759,12 @@
       let presenceTickCounter = 0;
       setInterval(async function () {
         presenceTickCounter += 1;
-        if (presenceTickCounter % 8 === 0) await announceOnlinePresence();
+        if (presenceTickCounter % 6 === 0) {
+          await announceOnlinePresence();
+          if (sb && onlineReady && currentScreen === "homeScreen") {
+            await fetchPublicRooms();
+          }
+        }
         if (incomingJoinRequest) {
           if (incomingJoinRequest.remainingSec > 1) { incomingJoinRequest.remainingSec -= 1; renderIncomingInviteModal(); }
           else { incomingJoinRequest = null; renderIncomingInviteModal(); }
@@ -1777,7 +1783,6 @@
             currentRoom = null; roomPlayers = []; window.showScreen("homeScreen"); return;
           }
         }
-        renderLobbyWaitingSummary();
         if (currentScreen === "tableScreen" && gameState && gameState.current_turn_key && !gameState.winner_name) {
           const startedMs = new Date(gameState.turn_started_at || Date.now()).getTime();
           const duration = safeNum(gameState.turn_duration_sec, DISCARD_TIMEOUT_SEC);
@@ -1785,7 +1790,6 @@
           renderDiscardTimer(remSec);
           if (remSec <= 0) { await handleTurnTimeoutLoss(); return; }
         }
-        if (sb && onlineReady && currentScreen === "homeScreen") await fetchPublicRooms();
         if (sb && onlineReady && currentRoom && !String(currentRoom.id || "").startsWith("join_room_") && !hasBotInMatch() && (currentScreen === "homeScreen" || currentScreen === "jokerPreTableScreen" || currentScreen === "tableScreen")) {
           await silentBackgroundSync();
         }
@@ -1872,7 +1876,7 @@
         document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
         const target = document.getElementById(id);
         if (target) target.classList.add("active");
-        if (id === "homeScreen") { saveAndRenderStats(); initBotDifficultyUI(); renderOnlinePresenceUsers(); fetchPublicRooms(); renderPrivateInviteBox(); }
+        if (id === "homeScreen") { saveAndRenderStats(); initBotDifficultyUI(); renderOnlinePresenceUsers(); renderRooms(); renderPrivateInviteBox(); fetchPublicRooms(); }
         if (id === "waitScreen") renderWaitingRoom();
         if (id === "jokerPreTableScreen") renderJokerPreTable();
         if (id === "tableScreen") { syncTelegramViewport(); window.syncAllFromServer(); renderAll(); }
@@ -1917,11 +1921,15 @@
       };
 
       async function fetchPublicRooms() {
-        if (!sb || !onlineReady) { renderRooms(); return; }
+        if (!sb || !onlineReady || isFetchingRooms) { renderRooms(); return; }
+        isFetchingRooms = true;
         try {
           const { data, error } = await sb.from("rooms").select("*").eq("is_private", false).eq("status", "waiting").order("created_at", { ascending: false });
           if (!error && data) { publicRooms = data.filter(isFreshWaitingRoom); refreshBadge(); renderRooms(); }
-        } catch (e) {}
+        } catch (e) {
+        } finally {
+          isFetchingRooms = false;
+        }
       }
 
       function renderRooms() {
