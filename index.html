@@ -3,1581 +3,729 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b3d1f" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>CONQUER 41 — Online Green & Red</title>
-  <link rel="manifest" href="manifest.json" />
+  <title>ካርታ ኮንከር — CONQUER 41</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-main: #07140c;
-      --bg-card: #0d2416;
-      --bg-soft: #133320;
-      --gold: #d4af37;
-      --gold-bright: #fde047;
-      --gold-star: #eab308;
-      --gold-soft: rgba(212, 175, 55, 0.28);
-      --text-main: #f8fafc;
-      --text-muted: #bbf7d0;
-      --suit-red: #dc2626;
-      --suit-black: #111827;
-      --green: #22c55e;
-      --danger: #ef4444;
-      --tg-vh: 100dvh;
+      --tg-vh: 100vh;
+      --bg-dark: #06180d;
+      --bg-green-1: #0c331c;
+      --bg-green-2: #124828;
+      --felt-light: #1a6338;
+      --felt-dark: #0b3019;
+      --gold: #f5c84c;
+      --gold-soft: rgba(245, 200, 76, 0.25);
+      --text-main: #f4fbf6;
+      --text-muted: #b7d4c2;
+      --danger: #e5484d;
       --card-w: 39px;
-      --card-h: 60px;
+      --card-h: 58px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      width: 100%;
-      min-height: var(--tg-vh);
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-variant-numeric: tabular-nums;
-      touch-action: manipulation;
-      overflow-x: hidden;
+      margin: 0; padding: 0; width: 100%; height: var(--tg-vh);
+      max-height: var(--tg-vh); overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-green-2), var(--bg-dark) 80%);
+      color: var(--text-main); user-select: none;
     }
 
-    @media (max-width: 360px) {
-      :root {
-        --card-w: 34px;
-        --card-h: 53px;
-      }
-    }
+    .app { width: 100%; height: var(--tg-vh); max-height: var(--tg-vh); display: flex; flex-direction: column; overflow: hidden; }
+    .screen { display: none; width: 100%; height: 100%; flex-direction: column; padding: 6px 8px; gap: 6px; overflow-y: auto; overflow-x: hidden; }
+    .screen.active { display: flex; }
 
-    @media (min-width: 480px) {
-      :root {
-        --card-w: 44px;
-        --card-h: 66px;
-      }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(5, 22, 12, 0.88); border: 1px solid var(--gold-soft);
+      border-radius: 12px; padding: 6px 10px; flex-shrink: 0;
     }
-
-    .app-shell {
-      width: 100vw;
-      min-height: var(--tg-vh);
-      padding: 6px 6px 10px;
-      background:
-        radial-gradient(circle at 50% 25%, rgba(28, 122, 66, 0.55) 0%, rgba(11, 56, 29, 0.85) 62%, rgba(6, 28, 14, 0.96) 100%),
-        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
-        #0b3d1f;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      position: relative;
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: var(--gold); letter-spacing: 0.3px; }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; color: var(--text-main);
+      max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; flex-shrink: 0; }
+    .dot.offline { background: #f39c12; }
 
-    @media (orientation: landscape) {
-      :root {
-        --card-w: 48px;
-        --card-h: 72px;
-      }
-      .app-shell {
-        padding: 8px 16px 12px;
-      }
+    .lobby-card {
+      background: rgba(8, 31, 17, 0.9); border: 1px solid rgba(245, 200, 76, 0.22);
+      border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
     }
+    .lobby-title { font-size: 13px; font-weight: 700; color: var(--gold); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .lobby-sub { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
 
-    .toast-banner {
-      position: fixed;
-      top: 52px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-12px);
-      z-index: 90;
-      background: rgba(8, 30, 17, 0.96);
-      color: var(--gold-bright);
-      border: 1.5px solid var(--gold);
-      border-radius: 10px;
-      padding: 7px 14px;
-      font-size: 11.5px;
-      font-weight: 800;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 92vw;
-      text-align: center;
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: rgba(4, 17, 9, 0.72); border: 1px solid rgba(245, 200, 76, 0.22);
+      border-radius: 10px; padding: 6px 8px; align-items: center;
     }
+    .stat-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; }
+    .stat-num { font-size: 13px; font-weight: 900; color: var(--gold); }
+    .stat-lbl { font-size: 9px; color: var(--text-muted); font-weight: 700; }
 
-    .toast-banner.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .bot-diff-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(4, 17, 9, 0.65); border: 1px solid rgba(245, 200, 76, 0.18);
+      border-radius: 10px; padding: 6px 8px; flex-wrap: wrap;
     }
-
-    .invite-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(3, 14, 7, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .invite-modal-backdrop.active {
-      display: flex;
-    }
-
-    .invite-modal-card {
-      max-width: 380px;
-      width: 100%;
-      background: rgba(9, 34, 19, 0.98);
-      border: 2px solid var(--gold-bright);
-      border-radius: 16px;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-    }
-
-    .invite-modal-title {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--gold-bright);
-    }
-
-    .invite-modal-sub {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .invite-timer-pill {
-      align-self: center;
-      background: rgba(212, 175, 55, 0.16);
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 11px;
-      font-weight: 900;
-    }
-
-    .top-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-      background: rgba(9, 34, 19, 0.92);
-      border: 1px solid var(--gold-soft);
-      border-radius: 12px;
-      padding: 4px 8px;
-    }
-
-    .brand {
-      font-size: 13px;
-      font-weight: 900;
-      color: var(--gold-bright);
-      letter-spacing: 0.3px;
-    }
-
-    .player-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold-bright);
-      background: var(--bg-soft);
-      border: 1px solid var(--gold-soft);
-      border-radius: 999px;
-      padding: 3px 8px;
-    }
-
-    .online-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-    }
-
-    .online-dot.offline {
-      background: var(--danger);
-    }
-
-    .row-flex {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    select, input, button {
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      touch-action: manipulation;
-    }
-
-    select, input {
-      background: var(--bg-soft);
-      color: var(--text-main);
-      border: 1px solid var(--gold-soft);
-      padding: 5px 8px;
-      outline: none;
-    }
-
-    button {
-      background: linear-gradient(135deg, #c8961e, #facc15);
-      color: #09090b;
-      border: none;
-      padding: 5px 8px;
-      cursor: pointer;
-    }
-
-    button.ghost {
-      background: rgba(13, 44, 25, 0.88);
-      color: var(--gold-bright);
-      border: 1px solid var(--gold-soft);
-    }
-
-    button.danger-btn {
-      background: linear-gradient(135deg, #dc2626, #991b1b);
-      color: #ffffff;
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .screen {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    .home-grid {
-      max-width: 640px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .panel {
-      background: rgba(10, 38, 21, 0.92);
-      border: 1px solid var(--gold-soft);
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
-      padding-bottom: 6px;
-    }
-
-    .panel-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .online-presence-bar {
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      border-radius: 9px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .online-presence-head {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #86efac;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .online-users-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .online-user-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(9, 34, 19, 0.92);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .online-user-join-btn {
-      padding: 3px 9px;
-      font-size: 10px;
-      border-radius: 7px;
-    }
-
-    .bot-diff-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
+    .bot-diff-label { font-size: 10px; font-weight: 800; color: var(--gold); }
+    .bot-diff-buttons { display: flex; gap: 4px; }
     .bot-diff-btn {
-      background: var(--bg-soft);
-      color: var(--text-main);
-      border: 1px solid var(--gold-soft);
-      padding: 7px 6px;
-      text-align: center;
-      font-weight: 800;
+      padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 800;
+      border: 1px solid rgba(245, 200, 76, 0.32); background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main); cursor: pointer;
     }
+    .bot-diff-btn.active { background: var(--gold); color: #092012; border-color: var(--gold); }
 
-    .bot-diff-btn.active {
-      background: linear-gradient(135deg, #c8961e, #facc15);
-      color: #09090b;
-      border-color: var(--gold-bright);
+    .count-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .count-btn {
+      padding: 8px 4px; border-radius: 10px; border: 1px solid rgba(245, 200, 76, 0.3);
+      background: rgba(255, 255, 255, 0.05); color: var(--text-main);
+      font-weight: 700; font-size: 12px; cursor: pointer;
     }
+    .count-btn.active { background: var(--gold); color: #092012; border-color: var(--gold); }
 
-    .stats-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11px;
+    .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    button.primary {
+      background: linear-gradient(180deg, #ffd86b, #e0ad2b); color: #092012;
+      border: none; border-radius: 10px; padding: 9px 10px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
-
-    .stats-table th,
-    .stats-table td {
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      padding: 6px 8px;
-      text-align: center;
+    button.secondary {
+      background: rgba(255, 255, 255, 0.08); color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px;
+      padding: 9px 10px; font-weight: 700; font-size: 12px; cursor: pointer;
     }
-
-    .stats-table th {
-      background: rgba(212, 175, 55, 0.14);
-      color: var(--gold-bright);
-      font-weight: 800;
+    button.bot-btn {
+      background: linear-gradient(180deg, #38bdf8, #0284c7); color: #04131c;
+      border: none; border-radius: 10px; padding: 9px 10px; font-weight: 800; font-size: 12px; cursor: pointer;
     }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .win-num {
-      color: #4ade80;
-      font-weight: 900;
-    }
-
-    .loss-num {
-      color: #f87171;
-      font-weight: 900;
-    }
-
-    .joker-pre-table-card {
-      margin: auto;
-      max-width: 460px;
-      width: 100%;
-      background: radial-gradient(circle at 50% 35%, rgba(34, 139, 75, 0.36) 0%, rgba(10, 44, 24, 0.96) 85%);
-      border: 2px solid var(--gold);
-      border-radius: 16px;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      text-align: center;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.45);
-    }
-
-    .joker-pre-title {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--gold-bright);
-    }
-
-    .joker-pre-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .joker-choice-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      width: 100%;
-    }
-
-    .joker-choice-btn {
-      background: rgba(9, 34, 19, 0.95);
-      color: var(--text-main);
-      border: 1.5px solid var(--gold-soft);
-      padding: 10px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      text-align: center;
-      border-radius: 10px;
-    }
-
-    .joker-choice-btn.active {
-      background: linear-gradient(135deg, #c8961e, #facc15);
-      color: #09090b;
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
-    }
-
-    .lobby-waiting-banner {
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid var(--gold-soft);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold-bright);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+    .join-row { display: flex; gap: 6px; }
+    .join-row input {
+      flex: 1; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(245, 200, 76, 0.35);
+      border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 13px;
+      text-transform: uppercase; outline: none;
     }
 
     .private-invite-box {
-      background: rgba(250, 204, 21, 0.14);
-      border: 1.5px solid var(--gold-bright);
-      border-radius: 10px;
-      padding: 9px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
+      display: none; flex-direction: column; gap: 6px;
+      background: rgba(5, 24, 13, 0.92); border: 1px solid rgba(245, 200, 76, 0.45);
+      border-radius: 11px; padding: 8px;
     }
-
-    .private-invite-box.active {
-      display: flex;
+    .private-invite-box.active { display: flex; }
+    .private-invite-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; color: var(--gold); }
+    .private-code-val {
+      font-family: monospace; font-size: 14px; font-weight: 900; letter-spacing: 1.5px;
+      color: #fff; background: rgba(0, 0, 0, 0.45); border: 1px dashed rgba(245, 200, 76, 0.55);
+      border-radius: 8px; padding: 5px 8px; text-align: center;
     }
+    .private-invite-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .private-invite-actions button { padding: 6px 6px; font-size: 10px; border-radius: 8px; font-weight: 800; cursor: pointer; }
 
-    .invite-code-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+    .rooms-list { display: flex; flex-direction: column; gap: 5px; max-height: 110px; overflow-y: auto; }
+    .online-users-box {
+      display: flex; flex-direction: column; gap: 5px;
+      background: rgba(4, 18, 10, 0.78); border: 1px solid rgba(46, 204, 113, 0.28);
+      border-radius: 10px; padding: 7px 8px;
     }
-
-    .invite-code-val {
-      font-size: 17px;
-      font-weight: 900;
-      letter-spacing: 2.5px;
-      color: var(--gold-bright);
-      background: #071b0f;
-      border: 1px solid var(--gold);
-      border-radius: 7px;
-      padding: 5px 10px;
+    .online-users-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; color: #6ee7b7; }
+    .online-users-list { display: flex; flex-direction: column; gap: 4px; max-height: 92px; overflow-y: auto; }
+    .online-user-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px; padding: 5px 8px; font-size: 11px;
     }
-
-    .empty-box {
-      border: 1px dashed var(--gold-soft);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 11px;
+    .online-user-join-btn {
+      background: linear-gradient(180deg, #ffd86b, #e0ad2b); color: #092012;
+      border: none; border-radius: 7px; padding: 4px 9px; font-size: 10px; font-weight: 800; cursor: pointer;
     }
-
-    .player-count-group {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .count-btn {
-      background: var(--bg-soft);
-      color: var(--text-main);
-      border: 1px solid var(--gold-soft);
-      padding: 7px 6px;
-      text-align: center;
-    }
-
-    .count-btn.active {
-      background: linear-gradient(135deg, #c8961e, #facc15);
-      color: #09090b;
-      border-color: var(--gold-bright);
-    }
-
     .list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-soft);
-      border: 1px solid rgba(212, 175, 55, 0.18);
-      border-radius: 9px;
-      padding: 7px 9px;
-      font-size: 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px; padding: 6px 8px; font-size: 11px;
+    }
+    .room-meta { display: flex; flex-direction: column; gap: 2px; }
+    .room-sub { font-size: 10px; color: var(--text-muted); }
+    .list-item button {
+      background: var(--gold); color: #092012; border: none; border-radius: 7px;
+      padding: 5px 10px; font-weight: 800; font-size: 11px; cursor: pointer;
     }
 
-    .room-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    .wait-center {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 10px; background: rgba(8, 31, 17, 0.88);
+      border: 1px solid var(--gold-soft); border-radius: 16px; padding: 16px;
     }
-
-    .room-sub {
-      font-size: 10px;
-      color: var(--gold);
-    }
-
-    .wait-card {
-      margin: auto;
-      max-width: 440px;
-      width: 100%;
-      background: rgba(10, 38, 21, 0.94);
-      border: 1.5px solid var(--gold);
-      border-radius: 16px;
-      padding: 16px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .ring {
-      width: 82px;
-      height: 82px;
-      margin: 0 auto;
-      border-radius: 50%;
-      border: 3.5px solid var(--gold-bright);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 18px rgba(253, 224, 71, 0.22);
-    }
-
-    .ring-num {
-      font-size: 22px;
-      font-weight: 900;
-      color: var(--gold-bright);
-      line-height: 1;
-    }
-
-    .ring-sub {
-      font-size: 9px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .joined-players-box {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-    }
-
+    .countdown-num { font-size: 40px; font-weight: 900; color: var(--gold); line-height: 1; }
+    .players-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .p-chip {
-      background: var(--bg-soft);
-      border: 1px solid var(--gold-soft);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 10px;
-      color: var(--gold-bright);
-      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(245, 200, 76, 0.35);
+      padding: 4px 9px; border-radius: 999px; font-size: 11px;
     }
 
-    .table-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 5px;
+    .joker-pre-card {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; text-align: center; background: rgba(7, 29, 16, 0.92);
+      border: 1px solid rgba(245, 200, 76, 0.42); border-radius: 16px; padding: 16px 12px;
     }
-
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-      font-size: 10px;
-      color: var(--gold-bright);
-      padding: 0 2px;
+    .joker-pre-title { font-size: 16px; font-weight: 900; color: var(--gold); }
+    .joker-pre-sub { font-size: 11px; color: var(--text-muted); max-width: 320px; line-height: 1.4; }
+    .joker-pre-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-width: 320px; }
+    .joker-choice-btn {
+      padding: 12px 10px; border-radius: 12px; border: 1.5px solid rgba(245, 200, 76, 0.45);
+      background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 13px; font-weight: 900; cursor: pointer;
     }
+    .joker-choice-btn.active { background: var(--gold); color: #092012; border-color: var(--gold); box-shadow: 0 0 14px rgba(245, 200, 76, 0.45); }
 
-    .players-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      align-items: center;
+    .table-hud {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      background: rgba(5, 21, 12, 0.9); border: 1px solid rgba(245, 200, 76, 0.25);
+      border-radius: 10px; padding: 4px 8px; font-size: 10px; flex-shrink: 0;
     }
-
-    .seat-tag {
-      background: rgba(12, 46, 25, 0.88);
-      border: 1px solid var(--gold-soft);
-      border-radius: 7px;
-      padding: 2px 7px;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-main);
+    .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px; padding: 2px 7px; font-weight: 700; white-space: nowrap;
     }
-
-    .seat-tag.active-turn {
-      border-color: var(--gold-bright);
-      color: var(--gold-bright);
-      box-shadow: 0 0 7px rgba(253, 224, 71, 0.3);
+    .timer-pill {
+      background: rgba(245, 200, 76, 0.16); border: 1px solid rgba(245, 200, 76, 0.55);
+      color: var(--gold); border-radius: 999px; padding: 2px 8px; font-weight: 900; font-size: 10px; white-space: nowrap;
     }
-
-    .timer-badge {
-      background: rgba(12, 46, 25, 0.92);
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 10px;
-      font-weight: 800;
+    .timer-pill.danger { background: rgba(229, 72, 77, 0.28); border-color: #ff6b6b; color: #ffd6d6; }
+    .mini-btn {
+      background: rgba(245, 200, 76, 0.16); color: var(--gold); border: 1px solid rgba(245, 200, 76, 0.45);
+      border-radius: 7px; padding: 3px 7px; font-size: 10px; font-weight: 800; cursor: pointer; position: relative;
     }
-
-    .timer-badge.danger {
-      border-color: var(--danger);
-      color: #fca5a5;
-    }
-
-    .chat-toggle-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .chat-unread-badge {
-      background: var(--danger);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 0 5px;
-      font-size: 9px;
-      font-weight: 900;
-      line-height: 1.35;
+    .chat-badge {
+      position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; border-radius: 999px;
+      background: #e5484d; color: #fff; font-size: 9px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 3px;
     }
 
     .chat-drawer {
-      background: rgba(8, 30, 17, 0.96);
-      border: 1.5px solid var(--gold);
-      border-radius: 12px;
-      padding: 7px 8px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 35;
+      display: none; flex-direction: column; gap: 5px;
+      background: rgba(5, 20, 11, 0.95); border: 1px solid rgba(245, 200, 76, 0.45);
+      border-radius: 10px; padding: 6px 8px; flex-shrink: 0; max-height: 112px;
+    }
+    .chat-drawer.open { display: flex; }
+    .chat-messages { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; max-height: 52px; font-size: 10px; }
+    .chat-msg-row { display: flex; gap: 4px; align-items: baseline; line-height: 1.25; }
+    .chat-msg-row.mine { color: #fde68a; }
+    .chat-sender { font-weight: 800; color: var(--gold); flex-shrink: 0; }
+    .chat-quick-row { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 1px; }
+    .chat-quick-btn {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(245, 200, 76, 0.3);
+      color: var(--text-main); border-radius: 999px; padding: 2px 7px; font-size: 9px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chat-input-row { display: flex; gap: 4px; }
+    .chat-input-row input {
+      flex: 1; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(245, 200, 76, 0.35);
+      border-radius: 7px; padding: 4px 7px; color: #fff; font-size: 11px; outline: none;
+    }
+    .chat-input-row button {
+      background: var(--gold); color: #092012; border: none; border-radius: 7px;
+      padding: 4px 9px; font-size: 10px; font-weight: 800; cursor: pointer;
     }
 
-    .chat-drawer.open {
-      display: flex;
+    .players-strip { display: flex; gap: 4px; overflow-x: auto; flex-shrink: 0; padding-bottom: 1px; }
+    .seat-tag {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px; padding: 2px 7px; font-size: 10px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
     }
-
-    .chat-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .chat-messages {
-      max-height: 92px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 2px;
-    }
-
-    .chat-msg-row {
-      background: rgba(19, 51, 32, 0.85);
-      border: 1px solid rgba(212, 175, 55, 0.22);
-      border-radius: 8px;
-      padding: 4px 7px;
-      font-size: 10.5px;
-      line-height: 1.25;
-      word-break: break-word;
-    }
-
-    .chat-msg-row.mine {
-      background: rgba(212, 175, 55, 0.18);
-      border-color: rgba(253, 224, 71, 0.45);
-    }
-
-    .chat-sender {
-      font-weight: 900;
-      color: var(--gold-bright);
-      margin-right: 5px;
-    }
-
-    .quick-chat-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .quick-chip {
-      background: var(--bg-soft);
-      color: var(--gold-bright);
-      border: 1px solid var(--gold-soft);
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 9.5px;
-      font-weight: 800;
-    }
-
-    .joker-picker-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: rgba(250, 204, 21, 0.14);
-      border: 1.5px solid var(--gold-bright);
-      border-radius: 10px;
-      padding: 5px 8px;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .joker-picker-bar.active {
-      display: flex;
-    }
-
-    .joker-opt-btn {
-      padding: 4px 9px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 900;
-      background: rgba(9, 34, 19, 0.95);
-      color: var(--text-main);
-      border: 1.5px solid var(--gold-soft);
-    }
-
-    .joker-opt-btn.picked {
-      background: linear-gradient(135deg, #c8961e, #facc15);
-      color: #09090b;
-      border-color: var(--gold-bright);
-    }
-
-    .wide-discard-zone {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 220px;
-      border-radius: 16px;
-      padding: 8px 8px 10px;
-      border: 1.5px dashed rgba(253, 224, 71, 0.34);
-      background: rgba(8, 36, 19, 0.28);
-      cursor: pointer;
-    }
-
-    .wide-discard-zone.ready-to-drop {
-      border-color: rgba(253, 224, 71, 0.72);
-      background: rgba(212, 175, 55, 0.08);
-    }
+    .seat-tag.active-turn { border-color: var(--gold); background: rgba(245, 200, 76, 0.2); color: var(--gold); font-weight: 800; }
 
     .melds-area {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      min-height: 52px;
-      padding: 4px 6px;
-      overflow: visible;
+      background: rgba(4, 18, 10, 0.72); border: 1px dashed rgba(245, 200, 76, 0.28);
+      border-radius: 10px; padding: 4px 6px; min-height: 46px; max-height: 112px;
+      overflow-y: auto; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; flex-shrink: 0;
     }
-
     .meld-chip {
-      background: transparent;
-      border: none;
-      padding: 0;
-      display: flex;
-      align-items: center;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(245, 200, 76, 0.35);
+      border-radius: 8px; padding: 2px 4px; display: inline-flex; align-items: center; gap: 2px;
+    }
+    .melds-area.compact-melds { max-height: 88px; gap: 3px; padding: 3px 5px; }
+    .melds-area.compact-melds .meld-chip { padding: 1px 3px; border-radius: 6px; }
+    .melds-area.compact-melds .card.mini { width: 23px; height: 34px; border-radius: 4px; }
+    .melds-area.dense-melds { max-height: 76px; gap: 2px; padding: 2px 4px; }
+    .melds-area.dense-melds .meld-chip { padding: 1px 2px; border-radius: 5px; }
+    .melds-area.dense-melds .card.mini { width: 19px; height: 29px; border-radius: 3px; }
+
+    .felt-board {
+      flex: 1; min-height: 150px;
+      background: radial-gradient(circle at center, var(--felt-light), var(--felt-dark) 82%);
+      border: 2px solid rgba(245, 200, 76, 0.42); border-radius: 16px;
+      padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between;
+      align-items: center; position: relative; box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55); overflow: hidden;
     }
 
-    .meld-chip .card.mini {
-      margin-left: -12px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
+    .opponent-arc-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 2; }
+    .opponent-top-label {
+      font-size: 10px; font-weight: 800; color: #fef08a;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(245, 200, 76, 0.35);
+      border-radius: 999px; padding: 1px 8px;
     }
-
-    .meld-chip .card.mini:first-child {
-      margin-left: 0;
-    }
-
-    .melds-area.compact-melds { gap: 7px; }
-    .melds-area.compact-melds .card.mini { width: 27px; height: 40px; margin-left: -11px; }
-    .melds-area.compact-melds .card.mini:first-child { margin-left: 0; }
-
-    .melds-area.dense-melds { gap: 5px; }
-    .melds-area.dense-melds .card.mini { width: 24px; height: 36px; margin-left: -10px; }
-    .melds-area.dense-melds .card.mini:first-child { margin-left: 0; }
-
-    .board {
-      border: 2px solid var(--gold);
-      border-radius: 16px;
-      padding: 10px 10px 12px;
-      background-color: #145a32;
-      background-image:
-        radial-gradient(circle at 50% 42%, rgba(46, 158, 92, 0.35) 0%, rgba(15, 76, 40, 0.65) 68%, rgba(8, 42, 22, 0.9) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%230b3b1e' fill-opacity='0.34'%3E%3Ctext x='8' y='22' font-size='14'%3E%E2%99%A0%3C/text%3E%3Ctext x='38' y='22' font-size='14'%3E%E2%99%A5%3C/text%3E%3Ctext x='8' y='52' font-size='14'%3E%E2%99%A6%3C/text%3E%3Ctext x='38' y='52' font-size='14'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E");
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.42), 0 6px 16px rgba(0, 0, 0, 0.4);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .opponents-top-zone {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .opp-label-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      background: rgba(7, 29, 15, 0.55);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .opp-arc-row {
-      width: 100%;
-      min-height: 30px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding-top: 1px;
-      overflow: hidden;
-    }
-
+    .opponent-arc-row { display: flex; align-items: center; justify-content: center; height: 34px; }
     .opp-back-card {
-      width: 21px;
-      height: 31px;
-      border-radius: 5px;
-      border: 1.5px solid #e2e8f0;
-      background:
-        repeating-linear-gradient(45deg, rgba(147, 197, 253, 0.25) 0px, rgba(147, 197, 253, 0.25) 2px, transparent 2px, transparent 5px),
-        linear-gradient(155deg, #2563eb 0%, #1e3a8a 100%);
-      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.45);
-      margin-left: -8px;
-      flex-shrink: 1;
-      min-width: 0;
+      width: 22px; height: 32px; border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 4px, #1e3a8a 4px, #1e3a8a 8px);
+      margin-left: -9px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
     }
-
     .opp-back-card:first-child { margin-left: 0; }
 
-    .piles {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
+    .piles-row {
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      z-index: 2; width: 100%; padding: 6px 10px; border-radius: 12px; cursor: pointer;
     }
+    .piles-row.ready-to-drop { background: rgba(245, 200, 76, 0.12); box-shadow: inset 0 0 0 1px rgba(245, 200, 76, 0.45); }
+    .pile-box { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .pile-visual-wrap { position: relative; width: 52px; height: 68px; display: flex; align-items: center; justify-content: center; }
 
-    .pile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
+    .deck-card {
+      width: 46px; height: 66px; border-radius: 7px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: repeating-linear-gradient(45deg, #1e3c72, #1e3c72 5px, #2a5298 5px, #2a5298 10px);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; color: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      position: relative; z-index: 2;
     }
-
-    .discard-pile-zone {
-      padding: 6px 12px;
-      border-radius: 14px;
-      background: rgba(7, 31, 17, 0.35);
-      border: 1px dashed rgba(253, 224, 71, 0.38);
-    }
-
-    .deck-combo {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      position: relative;
-    }
-
     .turned-card {
-      width: 28px;
-      height: 42px;
-      border-radius: 6px;
-      background: #ffffff;
-      color: var(--suit-black);
-      border: 1.5px solid #cbd5e1;
-      box-shadow: -2px 3px 8px rgba(0, 0, 0, 0.42);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 2px 3px;
-      font-size: 9px;
-      font-weight: 900;
-      margin-right: -7px;
-      z-index: 1;
+      position: absolute; left: -16px; top: 8px; width: 34px; height: 48px; border-radius: 5px;
+      background: #fffdf7; border: 1.5px solid var(--gold); box-shadow: 0 3px 7px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 2px 3px;
+      font-size: 9px; font-weight: 900; z-index: 1; transform: rotate(-14deg);
     }
+    .turned-card.red { color: #c62828; }
+    .turned-card.black { color: #16202a; }
+    .turned-card .turned-center { font-size: 13px; line-height: 1; text-align: center; }
 
-    .turned-card.red { color: var(--suit-red); }
-    .turned-card.black { color: var(--suit-black); }
-    .turned-center { font-size: 11px; line-height: 1; text-align: center; }
-
-    .dir-pill {
-      background: rgba(8, 31, 17, 0.8);
-      color: var(--gold-bright);
-      border: 1px solid rgba(253, 224, 71, 0.55);
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 9px;
-      font-weight: 800;
-    }
-
-    .pile-back {
-      width: 40px;
-      height: 56px;
-      border-radius: 7px;
-      border: 2px solid #ffffff;
-      background:
-        repeating-linear-gradient(45deg, rgba(147, 197, 253, 0.22) 0px, rgba(147, 197, 253, 0.22) 2px, transparent 2px, transparent 6px),
-        linear-gradient(145deg, #2563eb 0%, #1e3a8a 100%);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 12px;
-      z-index: 2;
-    }
-
-    .discard-stack-slot {
-      position: relative;
-      width: 72px;
-      height: 78px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .discard-stack-slot { position: relative; width: 48px; height: 66px; display: flex; align-items: center; justify-content: center; }
     .pile-empty {
-      width: 56px;
-      height: 74px;
-      border-radius: 8px;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: rgba(248, 250, 252, 0.88);
+      width: 46px; height: 66px; border-radius: 7px; border: 1.5px dashed rgba(255, 255, 255, 0.45);
+      display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.22);
     }
-
-    .pile-lbl {
-      font-size: 9.5px;
-      font-weight: 800;
-      color: rgba(248, 250, 252, 0.92);
-      letter-spacing: 0.4px;
+    .pile-label { font-size: 10px; font-weight: 800; color: var(--gold); letter-spacing: 0.4px; }
+    .joker-dir-tag {
+      background: rgba(245, 200, 76, 0.2); border: 1px solid var(--gold); color: var(--gold);
+      border-radius: 999px; padding: 1px 7px; font-size: 9px; font-weight: 800;
     }
+    .table-center-hint { font-size: 10px; color: var(--text-muted); text-align: center; z-index: 2; }
 
-    .auto-hint-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      align-items: center;
-      font-size: 10px;
-      color: var(--gold-bright);
-      padding: 0 6px 2px;
+    .my-hand-panel {
+      background: rgba(6, 24, 13, 0.94); border: 1px solid rgba(245, 200, 76, 0.34);
+      border-radius: 13px; padding: 5px 7px 6px; display: flex; flex-direction: column; gap: 4px;
+      flex-shrink: 0; overflow: visible;
     }
+    .hand-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; flex-wrap: wrap; }
+    .hand-actions { display: flex; gap: 3px; flex-wrap: nowrap; align-items: center; overflow-x: auto; }
+    .act-btn {
+      padding: 4px 6px; border-radius: 7px; border: none; font-weight: 800; font-size: 10px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .act-draw { background: #38bdf8; color: #051923; }
+    .act-open { background: #f5c84c; color: #1a1200; }
+    .act-layoff { background: #34d399; color: #042014; }
+    .act-swap { background: #c084fc; color: #19052e; }
+    .act-discard { background: #fb7185; color: #2b040c; }
+    .act-sort { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
 
+    .joker-card-picker-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 5px;
+      background: rgba(192, 132, 252, 0.14); border: 1px solid rgba(192, 132, 252, 0.5);
+      border-radius: 8px; padding: 3px 6px; font-size: 10px; flex-wrap: wrap;
+    }
+    .joker-card-picker-bar.active { display: flex; }
+    .joker-picker-label { color: #f3e8ff; font-weight: 800; }
+    .joker-picker-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
+    .joker-opt-btn {
+      padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(245, 200, 76, 0.55);
+      background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .joker-opt-btn.picked { background: var(--gold); color: #092012; border-color: var(--gold); }
+
+    .detected-groups { display: flex; gap: 4px; overflow-x: auto; min-height: 18px; align-items: center; }
     .hint-tag {
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid var(--gold-soft);
-      border-radius: 7px;
-      padding: 2px 6px;
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      cursor: pointer;
+      background: rgba(245, 200, 76, 0.15); border: 1px solid rgba(245, 200, 76, 0.4);
+      color: #ffe58f; border-radius: 999px; padding: 1px 7px; font-size: 9px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
     }
 
-    .dock {
-      background: rgba(9, 34, 19, 0.95);
-      border: 1.2px solid rgba(212, 175, 55, 0.4);
-      border-radius: 14px;
-      padding: 5px 4px 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      position: relative;
-      z-index: 20;
-    }
-
-    .dock-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 0 4px;
-    }
-
-    .selected-info {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .fan-hand {
-      width: 100%;
-      height: 86px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px 8px 4px;
-      overflow: visible;
-      position: relative;
-      z-index: 25;
+    .hand-row {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; min-height: 76px; padding: 14px 4px 4px;
+      overflow: visible; position: relative;
     }
 
     .card {
-      position: relative;
-      border-radius: 7px;
-      background: #ffffff;
-      color: var(--suit-black);
-      border: 1.2px solid #cbd5e1;
-      box-shadow: -2px 3px 9px rgba(0, 0, 0, 0.45);
+      width: var(--card-w); height: var(--card-h); border-radius: 6px;
+      background: #fffdf7; border: 1px solid #d7dce2;
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.38);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 2px 3px; position: relative; flex-shrink: 0; font-weight: 800;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
       overflow: hidden;
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 900;
     }
-
-    .card.red { color: var(--suit-red); }
-    .card.black { color: var(--suit-black); }
-
-    .card.joker-card {
-      border: 2px solid var(--gold-star);
-      background: radial-gradient(circle at center, #fefce8 0%, #ffffff 74%);
-      box-shadow: 0 0 12px rgba(234, 179, 8, 0.65), 0 4px 10px rgba(0, 0, 0, 0.42);
-    }
-
-    .card.real-joker-card {
-      border: 2px solid var(--gold-star);
-      background: linear-gradient(160deg, #fffbeb 0%, #ffffff 55%, #fef3c7 100%);
-      box-shadow: 0 0 13px rgba(250, 204, 21, 0.72), 0 4px 10px rgba(0, 0, 0, 0.45);
-    }
-
-    .hand-card {
-      width: var(--card-w);
-      height: var(--card-h);
-      flex-shrink: 0;
-      cursor: pointer;
-      transform-origin: center center;
-      touch-action: manipulation;
-    }
-
-    .hand-card:first-child { margin-left: 0 !important; }
-
-    .hand-card.selected {
-      border: 2px solid var(--gold-star);
-      box-shadow: 0 6px 16px rgba(253, 224, 71, 0.95);
-    }
-
-    .card.discard-top-card {
-      width: 52px;
-      height: 72px;
-      border: 1.5px solid #e2e8f0;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
-    }
-
-    .card.mini {
-      width: 31px;
-      height: 45px;
-      border-radius: 5px;
-    }
+    .card.red { color: #c62828; }
+    .card.black { color: #16202a; }
 
     .corner-tl, .corner-br {
-      position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 0.95;
-      z-index: 2;
-      pointer-events: none;
+      position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center;
+      line-height: 0.95; width: fit-content;
+      background: rgba(255, 253, 247, 0.9); border-radius: 2px; padding: 0 1px;
     }
-
-    .corner-tl { top: 2px; left: 2px; }
-    .corner-br { bottom: 2px; right: 2px; transform: rotate(180deg); }
-
-    .c-rank { font-size: 9px; font-weight: 900; letter-spacing: -0.4px; }
-    .c-suit { font-size: 8px; line-height: 1; }
-
-    .card.mini .corner-tl { top: 2px; left: 2px; }
-    .card.mini .corner-br { bottom: 2px; right: 2px; }
-    .card.mini .c-rank { font-size: 7px; }
-    .card.mini .c-suit { font-size: 6.5px; }
+    .corner-br { align-self: flex-end; transform: rotate(180deg); }
+    .c-rank { font-size: 10px; font-weight: 900; letter-spacing: -0.4px; }
+    .c-suit { font-size: 8.5px; line-height: 0.95; }
 
     .clean-center-wrap {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; z-index: 1;
     }
-
-    .clean-center-suit { font-size: 14px; line-height: 1; font-family: system-ui, -apple-system, sans-serif; }
-    .card.mini .clean-center-suit { font-size: 10px; }
+    .clean-center-suit { font-size: 16px; line-height: 1; opacity: 0.92; }
 
     .court-frame {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 8px;
-      right: 8px;
-      border: 1px solid #94a3b8;
-      background: #f8fafc;
-      overflow: hidden;
-      pointer-events: none;
+      position: absolute; inset: 2px; border-radius: 4px; overflow: hidden;
+      border: 1px solid rgba(217, 119, 6, 0.45); background: #fffdf7; z-index: 1; pointer-events: none;
     }
-
-    .card.mini .court-frame { top: 3px; bottom: 3px; left: 6px; right: 6px; }
     .court-frame svg { width: 100%; height: 100%; display: block; }
 
-    .joker-badge-star {
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      color: var(--gold-star);
-      font-size: 8px;
-      line-height: 1;
-      z-index: 3;
-      text-shadow: 0 0 3px rgba(161, 98, 7, 0.75);
-      pointer-events: none;
-    }
-
     .joker-center-wrap {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      pointer-events: none;
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none; z-index: 2; gap: 1px;
     }
+    .gold-star-center { font-size: 15px; color: #eab308; text-shadow: 0 0 4px rgba(250, 204, 21, 0.85); line-height: 1; }
+    .real-joker-crown { font-size: 13px; line-height: 1; }
+    .real-joker-word { font-size: 6.5px; font-weight: 900; letter-spacing: 0.4px; color: #7e22ce; background: rgba(255, 255, 255, 0.88); padding: 0 2px; border-radius: 2px; }
+    .joker-badge-star { position: absolute; top: 2px; right: 3px; font-size: 9px; color: #eab308; z-index: 4; text-shadow: 0 0 3px rgba(0, 0, 0, 0.45); }
 
-    .gold-star-center {
-      color: var(--gold-star);
-      font-size: 16px;
-      line-height: 1;
-      text-shadow: 0 1px 4px rgba(161, 98, 7, 0.65);
+    .card.joker-card { border: 1.5px solid #f5c84c; box-shadow: 0 0 8px rgba(245, 200, 76, 0.55); }
+    .card.real-joker-card { background: linear-gradient(160deg, #fffbeb, #fef3c7 55%, #fde68a); border: 1.5px solid #eab308; color: #7e22ce; box-shadow: 0 0 9px rgba(234, 179, 8, 0.65); }
+
+    .card.hand-card { cursor: pointer; }
+    .card.hand-card.selected {
+      box-shadow: 0 0 0 2px #ffef9f, 0 0 14px 3px rgba(250, 204, 21, 0.9), 0 10px 18px rgba(0, 0, 0, 0.6);
+      border-color: #fde047;
     }
-
-    .real-joker-crown { font-size: 17px; line-height: 1; }
-    .real-joker-word { font-size: 6px; font-weight: 900; letter-spacing: 0.4px; font-family: system-ui, -apple-system, sans-serif; }
-    .card.mini .gold-star-center { font-size: 12px; }
-    .card.mini .real-joker-crown { font-size: 13px; }
+    .card.mini { width: 28px; height: 41px; border-radius: 4px; padding: 1px 2px; cursor: default; }
+    .card.mini .c-rank { font-size: 8px; }
+    .card.mini .c-suit { font-size: 7px; }
+    .card.mini .clean-center-suit { font-size: 11px; }
+    .card.mini .gold-star-center { font-size: 11px; }
+    .card.mini .real-joker-crown { font-size: 10px; }
     .card.mini .real-joker-word { font-size: 5px; }
+    .card.mini .joker-badge-star { font-size: 7px; top: 1px; right: 2px; }
+    .card.discard-top-card { width: 46px; height: 66px; cursor: default; }
 
     .end-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px 14px;
-      gap: 12px;
-      background-color: #145a32;
-      background-image:
-        radial-gradient(circle at 50% 42%, rgba(46, 158, 92, 0.35) 0%, rgba(15, 76, 40, 0.72) 68%, rgba(8, 42, 22, 0.94) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%230b3b1e' fill-opacity='0.34'%3E%3Ctext x='8' y='22' font-size='14'%3E%E2%99%A0%3C/text%3E%3Ctext x='38' y='22' font-size='14'%3E%E2%99%A5%3C/text%3E%3Ctext x='8' y='52' font-size='14'%3E%E2%99%A6%3C/text%3E%3Ctext x='38' y='52' font-size='14'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E");
+      position: fixed; inset: 0; background: rgba(3, 12, 7, 0.88);
+      display: none; align-items: center; justify-content: center; z-index: 120; padding: 14px;
     }
-
     .end-overlay.active { display: flex; }
-
     .end-card {
-      max-width: 420px;
-      width: 100%;
-      background: rgba(8, 30, 17, 0.94);
-      border: 2px solid var(--danger);
-      border-radius: 16px;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      width: 100%; max-width: 350px; background: linear-gradient(180deg, #103820, #081e11);
+      border: 1.5px solid rgba(251, 113, 133, 0.55); border-radius: 16px; padding: 16px 14px;
+      display: flex; flex-direction: column; gap: 10px; text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
-
-    .end-card.won-card { border-color: var(--gold-bright); }
-    .end-title { font-size: 24px; font-weight: 900; color: #f87171; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); text-align: center; }
-    .end-title.won { color: var(--gold-bright); }
-    .end-subtitle { font-size: 12px; font-weight: 800; color: var(--gold-bright); text-align: center; }
-
-    .loss-summary-box {
-      width: 100%;
-      background: rgba(19, 51, 32, 0.85);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+    .end-card.won-card { border-color: var(--gold); }
+    .end-title { font-size: 18px; font-weight: 900; color: #fda4af; }
+    .end-title.won { color: var(--gold); }
+    .end-sub { font-size: 11px; color: var(--text-muted); }
+    .loss-stats-box {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px; padding: 7px; font-size: 10px; font-weight: 800; color: #fef08a;
     }
-
-    .end-card.won-card .loss-summary-box { border-color: rgba(253, 224, 71, 0.4); }
-
     .winner-melds-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      max-height: 44vh;
-      overflow-y: auto;
-      padding: 6px;
-      width: 100%;
+      display: flex; flex-direction: column; gap: 6px; max-height: 185px; overflow-y: auto;
+      background: rgba(0, 0, 0, 0.28); border: 1px dashed rgba(245, 200, 76, 0.35);
+      border-radius: 10px; padding: 8px; align-items: center;
     }
-
-    .winner-meld-row { display: flex; align-items: center; }
-    .winner-meld-row .card.mini { width: 44px; height: 64px; margin-left: -14px; }
-    .winner-meld-row .card.mini:first-child { margin-left: 0; }
-
-    .rematch-status-banner {
-      background: rgba(8, 32, 17, 0.85);
-      border: 1px solid var(--gold-soft);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      text-align: center;
+    .winner-meld-row { display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; }
+    .rematch-status {
+      font-size: 11px; font-weight: 800; color: #fde68a;
+      background: rgba(245, 200, 76, 0.14); border: 1px solid rgba(245, 200, 76, 0.4);
+      border-radius: 8px; padding: 6px 8px; display: none;
     }
+    .end-actions { display: flex; gap: 8px; justify-content: center; margin-top: 2px; flex-wrap: wrap; }
 
-    .end-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
-    .end-actions button { padding: 10px 16px; font-size: 12px; border-radius: 10px; }
+    .invite-modal {
+      position: fixed; inset: 0; background: rgba(3, 12, 7, 0.84);
+      display: none; align-items: center; justify-content: center; z-index: 130; padding: 16px;
+    }
+    .invite-modal.active { display: flex; }
+    .invite-modal-card {
+      width: 100%; max-width: 320px; background: linear-gradient(180deg, #103820, #081e11);
+      border: 1.5px solid var(--gold); border-radius: 15px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; text-align: center;
+    }
+    .invite-modal-title { font-size: 14px; font-weight: 900; color: var(--gold); }
+    .invite-modal-sub { font-size: 12px; color: var(--text-main); line-height: 1.35; }
+    .invite-modal-timer { font-size: 12px; font-weight: 900; color: #fde68a; }
+    .invite-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .toast {
+      position: fixed; top: 46px; left: 50%; transform: translateX(-50%);
+      background: rgba(10, 28, 17, 0.96); border: 1px solid var(--gold); color: #fff;
+      padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      z-index: 150; display: none; max-width: 92vw; text-align: center;
+    }
+    .toast.show { display: block; }
+    .empty-box { text-align: center; color: var(--text-muted); font-size: 11px; padding: 10px; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div id="toastBanner" class="toast-banner"></div>
+  <div class="app">
+    <div id="toastBanner" class="toast"></div>
 
-    <div id="incomingInviteModal" class="invite-modal-backdrop">
+    <div id="incomingInviteModal" class="invite-modal">
       <div class="invite-modal-card">
         <div class="invite-modal-title">📩 የጨዋታ Join ጥያቄ</div>
-        <div class="invite-modal-sub" id="incomingInviteFromText">@Player አብረን እንጫወት ብሎ Join ጠይቆዎታል</div>
-        <div class="invite-timer-pill" id="incomingInviteTimer">⏱ 60s</div>
-        <div class="row-flex" style="justify-content:center; margin-top:4px;">
-          <button type="button" onclick="respondToJoinInvite(true)">✅ ተቀበል (Join)</button>
-          <button type="button" class="danger-btn" onclick="respondToJoinInvite(false)">❌ አልቀበልም</button>
+        <div class="invite-modal-sub" id="incomingInviteFromText">@Player Join ብሎ ጠይቆዎታል</div>
+        <div class="invite-modal-timer" id="incomingInviteTimer">⏱ 60s</div>
+        <div class="invite-modal-actions">
+          <button type="button" class="primary" onclick="respondToJoinInvite(true)">✅ ተቀበል</button>
+          <button type="button" class="secondary" onclick="respondToJoinInvite(false)">❌ አልቀበልም</button>
         </div>
       </div>
     </div>
 
-    <div class="top-header">
-      <div class="brand">👑 CONQUER 41</div>
-      <div class="row-flex">
-        <div class="player-pill">
-          <span class="online-dot offline" id="syncDot"></span>
-          <span id="tgUserBadge">@Player</span>
+    <section id="homeScreen" class="screen active">
+      <div class="topbar">
+        <div class="brand"><span>👑 CONQUER 41</span></div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button type="button" class="mini-btn" id="btnSoundToggle" onclick="toggleSoundMute()" title="ድምጽ">🔊</button>
+          <div class="user-pill" id="tgUserBadge"><span class="dot" id="syncDot"></span><span>Loading...</span></div>
         </div>
-        <button class="ghost" id="btnSoundToggle" onclick="toggleSoundMute()">🔊</button>
-        <button class="ghost" onclick="showScreen('homeScreen')">Lobby</button>
-        <button class="ghost" onclick="showScreen('tableScreen')">ጠረጴዛ</button>
-        <button class="ghost" onclick="syncAllFromServer()">↻</button>
-        <button onclick="goFullscreen()">⛶</button>
       </div>
-    </div>
 
-    <div id="homeScreen" class="screen active">
-      <div class="home-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">🏆 የድል እና የሽንፈት ሰንጠረዥ</span>
-            <button type="button" class="ghost" onclick="resetMatchStats()">ዳግም አስጀምር</button>
-          </div>
-          <table class="stats-table">
-            <thead>
-              <tr>
-                <th>ተጫዋች</th>
-                <th>አሸነፈ</th>
-                <th>ተሸነፈ</th>
-                <th>ጠቅላላ</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td id="statsPlayerName">@Player</td>
-                <td class="win-num" id="statsWinsCount">0</td>
-                <td class="loss-num" id="statsLossesCount">0</td>
-                <td id="statsTotalCount">0</td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="lobby-card">
+        <div class="stats-strip">
+          <div class="stat-box"><span class="stat-num" id="statsWinsCount">0</span><span class="stat-lbl">ድል (W)</span></div>
+          <div class="stat-box"><span class="stat-num" id="statsLossesCount">0</span><span class="stat-lbl">ሽንፈት (L)</span></div>
+          <div class="stat-box"><span class="stat-num" id="statsTotalCount">0</span><span class="stat-lbl">ጠቅላላ</span></div>
+          <div class="stat-box"><span class="stat-num" id="botLevelBadge">መለስተኛ</span><span class="stat-lbl">🤖 ደረጃ</span></div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title" id="waitingRoomsTitle">♦ የሚጠብቁ ቦታዎች (0)</span>
-            <div class="row-flex">
-              <button type="button" class="ghost" onclick="cleanupStaleWaitingRooms()">🗑 አጽዳ</button>
-              <button type="button" class="ghost" onclick="fetchPublicRooms()">↻</button>
-            </div>
-          </div>
-
-          <div class="online-presence-bar" id="onlinePresenceBox">
-            <div class="online-presence-head">
-              <span id="onlineUsersCountLabel">🟢 ኦንላይን ያሉ (1)</span>
-              <span id="onlinePresenceHint" style="font-size:9.5px; color:var(--text-muted);">Join ብለው ይጠይቁ</span>
-            </div>
-            <div class="online-users-list" id="onlineUsersList"></div>
-          </div>
-
-          <div class="lobby-waiting-banner">
-            <span id="totalWaitingPlayersText">⏳ የሚጠብቁ ተጫዋቾች: 0</span>
-            <button type="button" onclick="startSoloVsComputer()">🤖 Bot</button>
-          </div>
-          <div id="availableRoomsList">
-            <div class="empty-box">♠ ♥ ኦንላይን ካለ ሰው «Join» ይጠይቁ ወይም «🤖 Bot» ይጫኑ</div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">🤖 የኮምፒተር ደረጃ</span>
-            <span id="botLevelBadge" style="font-size:10px; color:var(--gold-bright); font-weight:800;">መለስተኛ</span>
-          </div>
-          <div class="bot-diff-group" id="botDifficultyButtons">
+        <div class="bot-diff-bar">
+          <span class="bot-diff-label">🤖 የኮምፒተር ደረጃ:</span>
+          <div class="bot-diff-buttons" id="botDifficultyButtons">
             <button type="button" class="bot-diff-btn" data-diff="easy" onclick="selectBotDifficulty('easy')">ቀላል</button>
             <button type="button" class="bot-diff-btn active" data-diff="medium" onclick="selectBotDifficulty('medium')">መለስተኛ</button>
             <button type="button" class="bot-diff-btn" data-diff="hard" onclick="selectBotDifficulty('hard')">ከባድ</button>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">♣ Create New Game</span>
-            <span id="selectedCountLabel" style="font-size:10px; color:var(--gold);">2P (54)</span>
-          </div>
-          <div class="player-count-group" id="playerCountButtons">
-            <button type="button" class="count-btn active" data-count="2" onclick="selectPlayerCount(2)">2P (54)</button>
-            <button type="button" class="count-btn" data-count="3" onclick="selectPlayerCount(3)">3P (108)</button>
-            <button type="button" class="count-btn" data-count="4" onclick="selectPlayerCount(4)">4P (108)</button>
-            <button type="button" class="count-btn" data-count="5" onclick="selectPlayerCount(5)">5P (108)</button>
-          </div>
-          <div class="row-flex">
-            <button style="flex:1;" onclick="createGameRoom(false)">+ Create Game</button>
-            <button class="ghost" style="flex:1;" onclick="createGameRoom(true)">🔒 Private Game</button>
-            <button class="ghost" style="flex:1;" onclick="startSoloVsComputer()">🤖 Bot</button>
-          </div>
+        <div class="lobby-title">
+          <span>ተጫዋች ብዛት</span>
+          <span id="selectedCountLabel" style="font-size:11px;color:var(--text-muted);">2P (54)</span>
+        </div>
+        <div class="count-grid">
+          <button class="count-btn active" data-count="2" onclick="selectPlayerCount(2)">2P</button>
+          <button class="count-btn" data-count="3" onclick="selectPlayerCount(3)">3P</button>
+          <button class="count-btn" data-count="4" onclick="selectPlayerCount(4)">4P</button>
+          <button class="count-btn" data-count="5" onclick="selectPlayerCount(5)">5P</button>
+        </div>
 
-          <div id="privateInviteBox" class="private-invite-box">
-            <div class="invite-code-banner">
-              <div class="row-flex">
-                <span style="font-size:10.5px; color:var(--gold-bright); font-weight:800;">🔒 Private Code:</span>
-                <span class="invite-code-val" id="privateInviteCodeVal">------</span>
-              </div>
-              <span style="font-size:10px; color:var(--gold-bright); font-weight:800;">ኮዱን ይላኩ — ሞልቶ Join ሲል ወደ ጆከር ሎቢ ትገባላችሁ</span>
-            </div>
-            <div class="row-flex">
-              <button style="flex:1;" onclick="sendPrivateCodeToSelected()">✈ ላክ</button>
-              <button class="ghost" style="flex:1;" onclick="copyPrivateInviteCode()">📋 ቅዳ</button>
-              <button class="ghost" onclick="renewPrivateCode()">↻ አዲስ ኮድ</button>
-            </div>
-            <div id="privateInviteHint" style="font-size:10px; color:var(--gold);"></div>
+        <div class="action-grid">
+          <button class="primary" onclick="createGameRoom(false)">Public ክፍል</button>
+          <button class="secondary" onclick="createGameRoom(true)">Private ኮድ</button>
+        </div>
+
+        <div class="action-grid">
+          <button class="bot-btn" onclick="startSoloVsComputer()">🤖 ከኮምፒተር ጋር ተጫወት</button>
+          <button class="secondary" onclick="addComputerBotAndStart()">➕ ኮምፒተር ጨምር</button>
+        </div>
+
+        <div id="privateInviteBox" class="private-invite-box">
+          <div class="private-invite-head">
+            <span>🔒 Private ኮድ (ከዚህ በታች ያለውን ያጋሩ)</span>
+            <span id="privateInviteHint" style="color:#6ee7b7;font-size:10px;">ዝግጁ</span>
+          </div>
+          <div class="private-code-val" id="privateInviteCodeVal">------</div>
+          <div class="private-invite-actions">
+            <button type="button" class="primary" onclick="sendPrivateCodeToSelected()">✈ ላክ</button>
+            <button type="button" class="secondary" onclick="copyPrivateInviteCode()">📋 ቅዳ</button>
+            <button type="button" class="secondary" onclick="renewPrivateCode()">🔄 ቀይር</button>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <span class="panel-title">♥ Join Private Game</span>
-          </div>
-          <div class="row-flex">
-            <input id="roomCodeInput" type="text" placeholder="6-char code" maxlength="6" style="flex:1; text-transform:uppercase;" />
-            <button onclick="joinByCode()">Join</button>
-          </div>
-          <div id="roomStatusText" style="font-size:11px; color:var(--gold-bright);"></div>
+        <div class="join-row">
+          <input id="roomCodeInput" maxlength="8" placeholder="ኮድ ያስገቡ" />
+          <button class="primary" onclick="joinByCode()">ግባ</button>
         </div>
-      </div>
-    </div>
+        <div id="roomStatusText" class="lobby-sub"></div>
 
-    <div id="waitScreen" class="screen">
-      <div class="wait-card">
-        <div class="brand" style="font-size:15px;" id="waitScreenTitle">Join ጥያቄ ተልኳል — እየተጠበቀ ነው</div>
-        <div class="ring">
-          <div class="ring-num" id="waitSeconds">60</div>
-          <div class="ring-sub">SEC</div>
-        </div>
-        <div id="waitRoomInfo" style="font-size:11px; color:var(--gold-bright); font-weight:700;">ምላሽ እየተጠበቀ ነው...</div>
-        <div id="waitPlayersCountText" style="font-size:10px; color:var(--gold);">60 ሰከንድ ውስጥ ካልመለሰ ወደ ሎቢ ይመለሳሉ</div>
-        <div class="joined-players-box" id="waitPlayersChips"></div>
-        <div class="row-flex" style="justify-content:center;">
-          <button class="danger-btn" onclick="cancelOutgoingJoinRequest()">✕ ሰርዝና ወደ ሎቢ</button>
-          <button onclick="addComputerBotAndStart()">🤖 Bot</button>
+        <div class="online-users-box">
+          <div class="online-users-head">
+            <span id="onlineUsersCountLabel">🟢 ኦንላይን ያሉ (1)</span>
+            <span id="onlinePresenceHint" style="font-size:10px;color:var(--text-muted);">Join ብለው ይጠይቁ</span>
+          </div>
+          <div id="onlineUsersList" class="online-users-list"></div>
         </div>
       </div>
-    </div>
 
-    <div id="jokerPreTableScreen" class="screen">
-      <div class="joker-pre-table-card">
+      <div class="lobby-card">
+        <div class="lobby-title">
+          <span id="waitingRoomsTitle">♦ የሚጠብቁ ቦታዎች</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <span id="totalWaitingPlayersText" style="font-size:10px;color:#fde68a;">⏳ የሚጠብቁ ተጫዋቾች: 0</span>
+            <button class="mini-btn" onclick="cleanupStaleWaitingRooms()">🧹 አጽዳ</button>
+            <button class="mini-btn" onclick="fetchPublicRooms()">↻</button>
+          </div>
+        </div>
+        <div id="availableRoomsList" class="rooms-list">
+          <div class="empty-box">በመጫን ላይ...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitScreen" class="screen">
+      <div class="topbar">
+        <div class="brand"><span>⏳ በመጠባበቅ ላይ</span></div>
+        <button class="mini-btn" onclick="cancelOutgoingJoinRequest()">ተመለስ</button>
+      </div>
+      <div class="wait-center">
+        <div class="lobby-title" id="waitScreenTitle">Join ጥያቄ ተልኳል</div>
+        <div class="countdown-num" id="waitSeconds">60</div>
+        <div class="lobby-sub" id="waitRoomInfo">የተጠየቀው ተጫዋች ምላሽ እየተጠበቀ ነው...</div>
+        <div id="waitPlayersChips" class="players-chips"></div>
+        <div class="lobby-sub" id="waitPlayersCountText">60 ሰከንድ ውስጥ ካልመለሰ ወደ ሎቢ ይመለሳሉ</div>
+        <button class="secondary" onclick="cancelOutgoingJoinRequest()">ሰርዝና ተመለስ</button>
+      </div>
+    </section>
+
+    <section id="jokerPreTableScreen" class="screen">
+      <div class="topbar">
+        <div class="brand"><span>★ ጆከር መሰየሚያ</span></div>
+        <button class="mini-btn" onclick="returnToLobby()">Lobby</button>
+      </div>
+      <div class="joker-pre-card">
         <div class="joker-pre-title" id="jokerPreTableTitle">★ የጆከር ሎቢ (መሰየሚያ)</div>
         <div class="joker-pre-sub" id="jokerPreTableSub">አንዱን ሲመርጡ ወዲያው ወደ መጫወቻው ጠረጴዛ ይገባሉ</div>
-        <div class="joker-choice-grid" id="jokerPreTableChoices">
-          <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="selectAndLockJokerInPreTable('ላይ')">ላይ</button>
-          <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="selectAndLockJokerInPreTable('ታች')">ታች</button>
-          <button type="button" class="joker-choice-btn" data-joker-mode="ጎን" onclick="selectAndLockJokerInPreTable('ጎን')">ጎን</button>
-          <button type="button" class="joker-choice-btn" data-joker-mode="ላይና ታች" onclick="selectAndLockJokerInPreTable('ላይና ታች')">ላይና ታች</button>
+        <div class="joker-pre-choices" id="jokerPreTableChoices">
+          <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="selectAndLockJokerInPreTable('ላይ')">⬆ ላይ</button>
+          <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="selectAndLockJokerInPreTable('ታች')">⬇ ታች</button>
+          <button type="button" class="joker-choice-btn" data-joker-mode="ጎን" onclick="selectAndLockJokerInPreTable('ጎን')">↔ ጎን</button>
+          <button type="button" class="joker-choice-btn" data-joker-mode="ላይና ታች" onclick="selectAndLockJokerInPreTable('ላይና ታች')">↕ ላይና ታች</button>
+        </div>
+        <button type="button" class="primary" id="btnProceedToCardBoard" style="width:100%;max-width:320px;" onclick="proceedToCardBoard()">▶ ወደ ካርታ ጠረጴዛ ግባ</button>
+      </div>
+    </section>
+
+    <section id="tableScreen" class="screen">
+      <div class="table-hud">
+        <div class="hud-group">
+          <span class="hud-pill" id="statsPlayerName">@Player</span>
+          <span class="hud-pill" id="deckInfo">2P (54)</span>
+          <span class="hud-pill" id="openStatus">0/41</span>
+        </div>
+        <div class="hud-group">
+          <span class="timer-pill" id="discardTimerBadge">⏱ 60s</span>
+          <button class="mini-btn" onclick="toggleChatDrawer()">💬 ቻት<span class="chat-badge" id="chatUnreadBadge" style="display:none;">0</span></button>
+          <button class="mini-btn" onclick="returnToLobby()">Lobby</button>
+          <button class="mini-btn" onclick="showScreen('homeScreen')">ጠረጴዛ</button>
+          <button class="mini-btn" onclick="syncAllFromServer()" title="አድስ">↻</button>
+          <button class="mini-btn" onclick="goFullscreen()" title="ሙሉ ስክሪን">⛶</button>
         </div>
       </div>
-    </div>
 
-    <div id="tableScreen" class="screen">
-      <div class="table-wrap">
-        <div class="status-bar">
-          <span id="deckInfo">2P (54) • ጆከር: ★ ጥቁር 2 + 2 እውነተኛ</span>
-          <div class="row-flex">
-            <span id="drawTurnStatus">ተራ...</span>
-            <span id="openStatus">0/41</span>
-            <span class="timer-badge" id="discardTimerBadge">⏱ 60s</span>
-            <button type="button" class="ghost chat-toggle-btn" onclick="toggleChatDrawer()">
-              💬 ቻት <span class="chat-unread-badge" id="chatUnreadBadge" style="display:none;">0</span>
-            </button>
-          </div>
+      <div id="chatDrawer" class="chat-drawer">
+        <div id="chatMessagesBox" class="chat-messages"></div>
+        <div class="chat-quick-row">
+          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('እሺ እንቀጥል!')">እሺ እንቀጥል!</button>
+          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('በርታ! 41 ጥሩ ነው')">በርታ! 41 ጥሩ ነው</button>
+          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('ትንሽ ዘገዩ እኮ 😅')">ትንሽ ዘገዩ እኮ 😅</button>
+          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('የእርስዎ ተራ ነው')">የእርስዎ ተራ ነው</button>
+          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('ጥሩ ጨዋታ! 👏')">ጥሩ ጨዋታ! 👏</button>
         </div>
-
-        <div class="chat-drawer" id="chatDrawer">
-          <div class="chat-head">
-            <span>💬 የጠረጴዛ ቻት</span>
-            <button type="button" class="ghost" style="padding:2px 6px; font-size:9.5px;" onclick="toggleChatDrawer()">✕</button>
-          </div>
-          <div class="chat-messages" id="chatMessagesBox"></div>
-          <div class="quick-chat-row">
-            <button type="button" class="quick-chip" onclick="sendQuickChat('እሺ!')">እሺ!</button>
-            <button type="button" class="quick-chip" onclick="sendQuickChat('ተራዎ ነው')">ተራዎ ነው</button>
-            <button type="button" class="quick-chip" onclick="sendQuickChat('41 ሞላሁ!')">41 ሞላሁ!</button>
-            <button type="button" class="quick-chip" onclick="sendQuickChat('ጥሩ ጨዋታ!')">ጥሩ ጨዋታ!</button>
-            <button type="button" class="quick-chip" onclick="sendQuickChat('ለምን ዘገዩ?')">ለምን ዘገዩ?</button>
-          </div>
-          <div class="row-flex">
-            <input id="chatInput" type="text" placeholder="መልዕክት ይጻፉ..." maxlength="140" style="flex:1;" onkeydown="if(event.key==='Enter'){sendChatMessage();}" />
-            <button type="button" onclick="sendChatMessage()">ላክ</button>
-          </div>
-        </div>
-
-        <div class="joker-picker-bar" id="jokerCardPickerBar">
-          <span id="jokerCardPickerLabel">★ የጆከር ካርድ ይምረጡ:</span>
-          <div class="row-flex" id="jokerCardPickerButtons"></div>
-        </div>
-
-        <div class="players-strip" id="playersStrip"></div>
-
-        <div class="wide-discard-zone" id="wideDiscardZone" onclick="handleWideDiscardTap(event)">
-          <div class="melds-area" id="meldsContainer"></div>
-
-          <div class="board">
-            <div class="opponents-top-zone">
-              <div class="opp-label-row" id="opponentTopLabel">ተቃራኒ</div>
-              <div class="opp-arc-row" id="opponentArcRow"></div>
-            </div>
-
-            <div class="piles">
-              <div class="pile" id="deckPileZone" onclick="event.stopPropagation(); drawOneCard();">
-                <div class="deck-combo">
-                  <div class="turned-card" id="turnedJokerCard">
-                    <span>A</span>
-                    <span class="turned-center">♠</span>
-                    <span>♠</span>
-                  </div>
-                  <div class="pile-back" id="deckCount">0</div>
-                </div>
-                <div class="pile-lbl">DECK</div>
-                <div class="dir-pill" id="jokerDirectionBadge">ላይ</div>
-              </div>
-              <div class="pile discard-pile-zone" id="discardPileZone" onclick="handleDiscardPileTap(event)">
-                <div class="discard-stack-slot" id="discardStackSlot">
-                  <div class="pile-empty" id="discardTop">ባዶ</div>
-                </div>
-                <div class="pile-lbl">DISCARD</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="dock">
-          <div class="dock-top">
-            <span class="selected-info" id="selectedSummary">ተመርጠዋል: 0</span>
-            <div class="row-flex">
-              <button class="ghost" id="btnAutoSort" onclick="autoArrangeHand()">ደርድር</button>
-              <button class="ghost" id="btnDraw" onclick="drawOneCard()">ስብ</button>
-              <button id="btnOpen" onclick="openMeld41()">ውረድ 41</button>
-              <button id="btnLayOff" onclick="layOffCard()">ገቢ</button>
-              <button class="ghost" id="btnSwapJoker" onclick="swapJokerWithHandCard()">★ ቀይር</button>
-              <button id="btnDiscard" onclick="discardCard()">ጣል</button>
-            </div>
-          </div>
-          <div class="auto-hint-bar" id="detectedGroupsBar"></div>
-          <div class="fan-hand" id="handRow"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" maxlength="140" placeholder="መልዕክት ይጻፉ..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage();}" />
+          <button type="button" onclick="sendChatMessage()">ላክ</button>
         </div>
       </div>
-    </div>
 
-    <div id="endOverlay" class="end-overlay">
-      <div class="end-card" id="endResultCard">
-        <div class="end-title" id="endTitleText">ተሸንፈዋል (You Lost)</div>
-        <div class="end-subtitle" id="endSubtitleText">አሸናፊው ያወረዳቸው ጥምረቶች</div>
-        <div class="loss-summary-box" id="lossSummaryBox">
-          <span id="lossRemainingCardsText">ቀሪ ካርድ: 0</span>
-          <span id="lossOpenedPointsText">የተከፈተ ነጥብ: 0</span>
-          <span id="lossRecordText">ድል / ሽንፈት: 0 / 0</span>
+      <div id="playersStrip" class="players-strip"></div>
+      <div id="meldsContainer" class="melds-area" title="የወረዱ Set እና Run ጥምረቶች"></div>
+
+      <div class="felt-board" id="feltBoard">
+        <div class="opponent-arc-wrap">
+          <div class="opponent-top-label" id="opponentTopLabel">OPP</div>
+          <div class="opponent-arc-row" id="opponentArcRow"></div>
         </div>
-        <div class="winner-melds-stack" id="winnerMeldsStack"></div>
+
+        <div class="piles-row" id="wideDiscardZone" onclick="handleWideDiscardTap(event)">
+          <div class="pile-box" onclick="event.stopPropagation(); drawOneCard();">
+            <div class="pile-visual-wrap">
+              <div class="turned-card black" id="turnedJokerCard" title="የተገለበጠ ካርድ">♠</div>
+              <div class="deck-card" id="deckCount">26</div>
+            </div>
+            <div class="pile-label">DECK</div>
+            <div class="joker-dir-tag" id="jokerDirectionBadge">ላይ</div>
+          </div>
+
+          <div class="pile-box" onclick="handleDiscardPileTap(event)">
+            <div class="discard-stack-slot" id="discardStackSlot">
+              <div class="pile-empty" id="discardTop">ባዶ</div>
+            </div>
+            <div class="pile-label">DISCARD</div>
+          </div>
+        </div>
+
+        <div class="table-center-hint" id="drawTurnStatus">...</div>
       </div>
-      <div class="rematch-status-banner" id="rematchStatusBanner" style="display:none;"></div>
+
+      <div class="my-hand-panel">
+        <div class="hand-top-bar">
+          <span id="selectedSummary" style="color:var(--gold);font-weight:800;">ተመርጠዋል: 0</span>
+          <div class="hand-actions">
+            <button class="act-btn act-sort" id="btnAutoSort" onclick="autoArrangeHand()">ደርድር</button>
+            <button class="act-btn act-draw" id="btnDraw" onclick="drawOneCard()">ስብ</button>
+            <button class="act-btn act-open" id="btnOpen" onclick="openMeld41()">ውረድ 41</button>
+            <button class="act-btn act-layoff" id="btnLayOff" onclick="layOffCard()">ገቢ</button>
+            <button class="act-btn act-swap" id="btnSwapJoker" onclick="swapJokerWithHandCard()">★ ቀይር</button>
+            <button class="act-btn act-discard" id="btnDiscard" onclick="discardCard()">ጣል</button>
+          </div>
+        </div>
+
+        <div id="jokerCardPickerBar" class="joker-card-picker-bar">
+          <span class="joker-picker-label" id="jokerCardPickerLabel">★ እንደ ጆከር የሚገባውን ይምረጡ:</span>
+          <div class="joker-picker-buttons" id="jokerCardPickerButtons"></div>
+        </div>
+
+        <div id="detectedGroupsBar" class="detected-groups"></div>
+        <div id="handRow" class="hand-row"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="endOverlay" class="end-overlay">
+    <div class="end-card" id="endResultCard">
+      <div class="end-title" id="endTitleText">❌ ተሸንፈዋል (You Lost)</div>
+      <div class="end-sub" id="endSubtitleText">አሸናፊው ያወረዳቸው ጥምረቶች</div>
+      <div class="loss-stats-box">
+        <span id="lossRemainingCardsText">ቀሪ ካርድ: 0</span>
+        <span id="lossOpenedPointsText">የተከፈተ ነጥብ: 0</span>
+        <span id="lossRecordText">ድል / ሽንፈት: 0 / 0</span>
+      </div>
+      <div class="winner-melds-stack" id="winnerMeldsStack"></div>
+      <div class="rematch-status" id="rematchStatusBanner"></div>
       <div class="end-actions" id="endDefaultActions">
-        <button class="danger-btn" id="btnRequestRematch" onclick="requestRematch()">እንደገና ይጫወቱ</button>
-        <button class="ghost" onclick="returnToLobby()">ወደ ሎቢ ይመለሱ</button>
+        <button type="button" class="primary" id="btnRematchRequest" onclick="requestRematch()">እንደገና ይጫወቱ</button>
+        <button type="button" class="secondary" onclick="returnToLobby()">ወደ ሎቢ ይመለሱ</button>
       </div>
       <div class="end-actions" id="endIncomingPromptActions" style="display:none;">
-        <button id="btnAcceptRematch" onclick="respondToRematch(true)">ተቀበል (ወደ ጨዋታ)</button>
-        <button class="danger-btn" id="btnDeclineRematch" onclick="respondToRematch(false)">አልተቀበልም (ወደ ሎቢ)</button>
+        <button type="button" class="primary" onclick="respondToRematch(true)">✅ እቀበላለሁ</button>
+        <button type="button" class="secondary" onclick="respondToRematch(false)">❌ አልቀበልም</button>
       </div>
     </div>
   </div>
@@ -3422,13 +2570,12 @@
         await persistHandAndState(nextHand, null, { table_melds: nextMelds });
       };
 
-      // ጆከር መቀየር (★ ቀይር) — በጠረጴዛው ላይ ያለውን ጆከር በእጅ ባለ ካርድ (እንደ 5♥ ወይም 5♠) ይቀይራል
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         const chosen = getSelectedCards();
-        if (chosen.length !== 1) return showToast("በእጅዎ ያለ 1 ካርድ (ለምሳሌ 5♥) ይምረጡ።");
+        if (chosen.length !== 1) return showToast("በእጅዎ ያለ 1 ካርድ (ለምሳሌ 8♠) ይምረጡ።");
         const replacementCard = chosen[0];
-        if (isCardLaidOffBlocked(replacementCard)) return showToast("ገቢ የሆነን ካርድ መጠቀም/መጣል አይቻልም!");
+        if (isCardLaidOffBlocked(replacementCard)) return showToast("ገቢ የሆነን ካርድ ለጆከር ቅያሬ መጠቀም አይቻልም!");
         if (isRealJoker(replacementCard)) return showToast("እውነተኛ ጆከርን በጆከር መቀየር አይቻልም።");
 
         const melds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : [];
@@ -3448,8 +2595,11 @@
               });
               if (ev.valid || matchedRank) {
                 swappedJokerCard = targetCard;
+                const orderedAfterSwap = ev.valid
+                  ? (ev.orderedCards || trialCards)
+                  : orderRunCardsInSequence(trialCards);
                 melds[mIdx] = Object.assign({}, melds[mIdx], {
-                  cards: (ev && ev.orderedCards) ? ev.orderedCards : trialCards
+                  cards: orderedAfterSwap
                 });
                 swappedDone = true;
                 break;
