@@ -689,7 +689,6 @@
       border-color: var(--gold-bright);
     }
 
-    /* ሰፊ የመጣያ ክፍል (Wide Discard Zone) ከተጫዋቾች መስመር በታች */
     .wide-discard-zone {
       flex: 1;
       display: flex;
@@ -1560,7 +1559,6 @@
 
         <div class="players-strip" id="playersStrip"></div>
 
-        <!-- በቀይ የተሰመረው ሰፊ የመጣያ ክፍል (Wide Discard Zone) -->
         <div class="wide-discard-zone" id="wideDiscardZone" onclick="handleWideDiscardTap(event)">
           <div class="melds-area" id="meldsContainer"></div>
 
@@ -1640,7 +1638,7 @@
         navigator.serviceWorker.getRegistrations().then(function (regs) {
           regs.forEach(function (r) { r.update(); });
         }).catch(function () {});
-        navigator.serviceWorker.register("service-worker.js?v=20261214a").catch(function () {});
+        navigator.serviceWorker.register("service-worker.js?v=20261214b").catch(function () {});
       });
     }
 
@@ -1946,6 +1944,24 @@
       let lobbyChannel = null;
       let isSyncingNow = false;
       let botTurnTimer = null;
+
+      function syncLaidOffIdsFromHand(cards) {
+        if (!Array.isArray(cards)) return;
+        cards.forEach(function (c) {
+          if (c && c.laid_off_this_turn) {
+            laidOffCardIdsThisTurn.add(c.id);
+          }
+        });
+      }
+
+      function isCardLaidOffBlocked(card) {
+        if (!card) return false;
+        return Boolean(card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id));
+      }
+
+      function canUserPerformLayOff() {
+        return Boolean(hasOpened);
+      }
 
       function isPrivateCodeOnlyActive() {
         return Boolean(window.__PRIVATE_ONLY_CODE_MODE__ || privateCodeData);
@@ -2738,7 +2754,7 @@
                   break;
                 }
               }
-              if (!laidOff) remaining.push(card);
+              if (!laidOff) remaining.push(Object.assign({}, card, { laid_off_this_turn: false }));
             }
             hand = remaining;
 
@@ -2779,6 +2795,7 @@
             let bestIdx = 0;
             let bestScore = -Infinity;
             for (let i = 0; i < hand.length; i++) {
+              if (hand[i] && hand[i].laid_off_this_turn) continue;
               const sc = scoreCardForDiscard(hand[i], level);
               if (sc > bestScore) {
                 bestScore = sc;
@@ -3173,8 +3190,8 @@
         if (btnAutoSort) btnAutoSort.disabled = false;
         if (btnDraw) btnDraw.disabled = !canAct || alreadyDrawn;
         if (btnOpen) btnOpen.disabled = !canAct;
-        if (btnLayOff) btnLayOff.disabled = !canAct;
-        if (btnSwap) btnSwap.disabled = !canAct || !hasOpened;
+        if (btnLayOff) btnLayOff.disabled = !canAct || !canUserPerformLayOff();
+        if (btnSwap) btnSwap.disabled = !canAct || !canUserPerformLayOff();
         if (btnDiscard) btnDiscard.disabled = !canAct;
       }
 
@@ -3613,6 +3630,7 @@
             const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
             if (me) {
               myHand = Array.isArray(me.hand) ? me.hand : [];
+              syncLaidOffIdsFromHand(myHand);
               const serverOpened = Boolean(me.has_opened);
               const serverPts = safeNum(me.opened_points, 0);
               hasOpened = hasOpened || serverOpened || serverPts >= 41;
@@ -4558,6 +4576,7 @@
 
       async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields, skipReorder) {
         myHand = skipReorder ? nextHand.slice() : detectRunsAndSets(nextHand).arrangedHand;
+        syncLaidOffIdsFromHand(myHand);
         if (extraPlayerFields && typeof extraPlayerFields.has_opened === "boolean") {
           hasOpened = Boolean(extraPlayerFields.has_opened);
         }
@@ -4732,7 +4751,9 @@
 
       window.layOffCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (!hasOpened) return showToast("መጀመሪያ 41 ነጥብ (ወይም 3 ትሪስ) አሳይተው ይክፈቱ።");
+        if (!canUserPerformLayOff()) {
+          return showToast("ገቢ ለማድረግ መጀመሪያ 41 መክፈት አለበት!");
+        }
         const chosen = getSelectedCards();
         if (!chosen.length) return showToast("ገቢ ለማድረግ ካርድ ይምረጡ።");
 
@@ -4758,7 +4779,13 @@
 
         if (!addedIds.size) return showToast("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
 
-        const nextHand = myHand.filter(function (c) { return !addedIds.has(c.id); });
+        const nextHand = myHand
+          .filter(function (c) { return !addedIds.has(c.id); })
+          .map(function (c) {
+            return Object.assign({}, c, {
+              laid_off_this_turn: Boolean(c.laid_off_this_turn || laidOffCardIdsThisTurn.has(c.id))
+            });
+          });
         addedIds.forEach(function (id) { selectedIds.delete(id); });
         playSoundCue("open41");
         await persistHandAndState(nextHand, null, { table_melds: nextMelds });
@@ -4766,14 +4793,17 @@
 
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (!hasOpened) {
-          return showToast("★ ጆከርን መቀየር የሚችሉት መጀመሪያ ሲከፍቱ ብቻ ነው!");
+        if (!canUserPerformLayOff()) {
+          return showToast("★ ጆከርን መቀየር የሚችሉት መጀመሪያ 41 ሲከፍቱ ብቻ ነው!");
         }
         const chosen = getSelectedCards();
         if (chosen.length !== 1) {
           return showToast("በእጅዎ ያለ 1 ተስማሚ ካርድ ይምረጡ።");
         }
         const replacementCard = chosen[0];
+        if (isCardLaidOffBlocked(replacementCard)) {
+          return showToast("ገቢ የሆነን ካርድ መጠቀም/መጣል አይቻልም!");
+        }
         if (isJokerCard(replacementCard)) {
           return showToast("የጆከር ካርድን በራሱ ጆከር መቀየር አይቻልም።");
         }
@@ -4828,12 +4858,18 @@
         if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
 
-        if (card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id)) {
+        if (isCardLaidOffBlocked(card)) {
           return showToast("ገቢ የሆነን ካርድ መጣል አይቻልም!");
         }
 
-        const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
-        const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([card]);
+        const nextHand = myHand
+          .filter(function (c) { return c.id !== card.id; })
+          .map(function (c) {
+            return Object.assign({}, c, { laid_off_this_turn: false });
+          });
+        const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([
+          Object.assign({}, card, { laid_off_this_turn: false })
+        ]);
         selectedIds.clear();
         laidOffCardIdsThisTurn.clear();
         pickedDiscardThisTurn = false;
@@ -5186,6 +5222,7 @@
 
       function renderAll(skipReorder) {
         totalOpenedPoints = safeNum(totalOpenedPoints, 0);
+        syncLaidOffIdsFromHand(myHand);
         if (!skipReorder) {
           autoArrangeHand(true);
         } else {
