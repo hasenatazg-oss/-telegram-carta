@@ -1620,7 +1620,7 @@
     <div id="jokerPreTableScreen" class="screen">
       <div class="joker-pre-table-card">
         <div class="joker-pre-title" id="jokerPreTableTitle">★ የጆከር ሎቢ (መሰየሚያ)</div>
-        <div class="joker-pre-sub" id="jokerPreTableSub">ጆከር ከተሰየመ በኋላ ሁለታችሁም ወደ መጫወቻው ጠረጴዛ ትሄዳላችሁ</div>
+        <div class="joker-pre-sub" id="jokerPreTableSub">አንዱን ሲመርጡ ወዲያው ወደ መጫወቻው ጠረጴዛ ይገባሉ</div>
         <div class="joker-choice-grid" id="jokerPreTableChoices">
           <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="selectAndLockJokerInPreTable('ላይ')">ላይ</button>
           <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="selectAndLockJokerInPreTable('ታች')">ታች</button>
@@ -1756,7 +1756,7 @@
         navigator.serviceWorker.getRegistrations().then(function (regs) {
           regs.forEach(function (r) { r.update(); });
         }).catch(function () {});
-        navigator.serviceWorker.register("service-worker.js?v=20261214d").catch(function () {});
+        navigator.serviceWorker.register("service-worker.js?v=20261214e").catch(function () {});
       });
     }
 
@@ -2051,8 +2051,8 @@
       window.__PRIVATE_ONLY_CODE_MODE__ = false;
       let waitTimer = JOIN_REQUEST_TIMEOUT_SEC;
       let lobbyCountdownActive = false;
-      let outgoingJoinTarget = null; // { targetKey, targetName, requestId }
-      let incomingJoinRequest = null; // { requestId, fromKey, fromName, remainingSec, roomId, roomCode, maxPlayers }
+      let outgoingJoinTarget = null;
+      let incomingJoinRequest = null;
       let currentScreen = "homeScreen";
 
       let myHand = [];
@@ -2270,7 +2270,9 @@
           } catch (e) {}
         }
 
-        window.openJokerPreTable();
+        // ጥያቄውን የተቀበለው ተጫዋች ጆከር ሎቢ ውስጥ አይቆይም፤ ጠያቂው ጆከር ሲመርጥ ወዲያው ወደ ጠረጴዛ ይገባል
+        showToast("✅ ተቀብለዋል! " + (req.fromName || "@Player") + " ጆከር ሲመርጥ ወደ ጨዋታ ይገባሉ");
+        window.showScreen("homeScreen");
       };
 
       function renderOnlinePresenceUsers() {
@@ -2461,7 +2463,7 @@
                   }
                 ];
                 subscribeToRoom(activeRoomId);
-                showToast("✅ " + targetName + " ተቀብሏል! ወደ ጆከር ሎቢ...");
+                showToast("✅ " + targetName + " ተቀብሏል! ጆከር ይሰይሙ");
                 window.openJokerPreTable();
               } else {
                 currentRoom = null;
@@ -2766,8 +2768,8 @@
         setText(
           "jokerPreTableSub",
           locked
-            ? "✅ ጆከሩ ተሰይሟል (" + activeMode + ") — ወደ መጫወቻው ጠረጴዛ በመሄድ ላይ..."
-            : "ጆከር ከተሰየመ በኋላ ሁለታችሁም ወደ መጫወቻው ጠረጴዛ ትሄዳላችሁ"
+            ? "✅ ጆከሩ ተሰይሟል (" + activeMode + ") — ወደ ጨዋታ በመግባት ላይ..."
+            : "አንዱን ሲመርጡ ወዲያው ወደ መጫወቻው ጠረጴዛ ይገባሉ"
         );
 
         document.querySelectorAll("#jokerPreTableChoices .joker-choice-btn").forEach(function (btn) {
@@ -2812,25 +2814,6 @@
         }
 
         renderJokerPreTable();
-
-        if (sb && onlineReady && currentRoom && !hasBotInMatch() && gameState) {
-          try {
-            await sb
-              .from("game_state")
-              .update({
-                joker_direction: mode,
-                joker_picker_key: null,
-                updated_at: new Date().toISOString()
-              })
-              .eq("room_id", currentRoom.id);
-            broadcastTableUpdate({
-              joker_direction: mode,
-              joker_picker_key: null,
-              joker_locked: true,
-              go_to_table: true
-            });
-          } catch (e) {}
-        }
 
         await window.startOnlineMatch();
       };
@@ -3810,7 +3793,8 @@
         if (id === "tableScreen") {
           const canEnterTable =
             (gameState && gameState.winner_name) ||
-            (currentRoom && currentRoom.status === "playing" && hasAnyOpponentInRoom());
+            (currentRoom && currentRoom.status === "playing" && hasAnyOpponentInRoom()) ||
+            (currentRoom && hasAnyOpponentInRoom());
           if (!canEnterTable) {
             showToast("ተጫዋች ከሌለ ብቻውን ወደ ጠረጴዛ መግባት አይቻልም!");
             return;
@@ -3988,7 +3972,7 @@
           item.innerHTML =
             '<div class="room-meta">' +
               "<span><b>#" + r.code + "</b> • " + currentWaiting + "/" + MAX_WAITING_SEATS + " (ለ " + r.max_players + "P)</span>" +
-              '<span class="room-sub">Join ሲሉ ቀጥታ ወደ ጆከር ሎቢ</span>' +
+              '<span class="room-sub">Join ሲሉ ቀጥታ ወደ ጨዋታ</span>' +
             "</div>" +
             '<button onclick="joinRoomByCode(\'' + r.code + "')\">Join</button>";
           wrap.appendChild(item);
@@ -4064,6 +4048,20 @@
             })
             .on("broadcast", { event: "table_move" }, async function (msg) {
               const p = msg && msg.payload ? msg.payload : {};
+              if (Array.isArray(p.room_players) && p.room_players.length) {
+                roomPlayers = p.room_players;
+                const me = roomPlayers.find(function (rp) { return rp.player_key === myPlayerKey; });
+                if (me && Array.isArray(me.hand)) {
+                  myHand = me.hand;
+                  syncLaidOffIdsFromHand(myHand);
+                }
+              } else if (p.player_key && Array.isArray(p.player_hand)) {
+                const idx = roomPlayers.findIndex(function (rp) { return rp.player_key === p.player_key; });
+                if (idx !== -1) {
+                  roomPlayers[idx] = Object.assign({}, roomPlayers[idx], { hand: p.player_hand });
+                }
+              }
+
               applyIncomingGameState({
                 discard_pile: p.discard_pile || (gameState ? gameState.discard_pile : []),
                 draw_pile: Array.isArray(p.draw_pile) ? p.draw_pile : (gameState ? gameState.draw_pile : []),
@@ -4077,7 +4075,10 @@
                 joker_locked: true,
                 turn_started_at: p.turn_started_at || new Date().toISOString()
               });
-              if (p.go_to_table && currentScreen === "jokerPreTableScreen") {
+
+              if (currentRoom) currentRoom.status = "playing";
+
+              if (p.go_to_table && currentScreen !== "tableScreen") {
                 window.showScreen("tableScreen", { bypassPrivateGuard: true });
               } else {
                 renderAll();
@@ -4251,7 +4252,7 @@
           if (isPrivate) {
             lobbyCountdownActive = false;
             setPrivateCodeData(code, localRoom);
-            setText("privateInviteHint", "🔒 ኮድዎ: " + code + " — ሞልቶ Join ሲል ወደ ጆከር ሎቢ ትገባላችሁ");
+            setText("privateInviteHint", "🔒 ኮድዎ: " + code + " — ሞልቶ Join ሲል ወደ ጨዋታ ትገባላችሁ");
             setText("roomStatusText", "Private Code: " + code);
             window.showScreen("homeScreen");
             return;
@@ -4296,7 +4297,7 @@
           if (isPrivate) {
             lobbyCountdownActive = false;
             setPrivateCodeData(code, currentRoom);
-            setText("privateInviteHint", "🔒 ኮድዎ: " + code + " — ሞልቶ Join ሲል ወደ ጆከር ሎቢ ትገባላችሁ");
+            setText("privateInviteHint", "🔒 ኮድዎ: " + code + " — ሞልቶ Join ሲል ወደ ጨዋታ ትገባላችሁ");
             setText("roomStatusText", "Private Code: " + code);
             window.showScreen("homeScreen");
             return;
@@ -4418,7 +4419,8 @@
           if (room.status === "playing" && gState && hasAnyOpponentInRoom()) {
             window.showScreen("tableScreen", { bypassPrivateGuard: true });
           } else {
-            window.openJokerPreTable();
+            showToast("✅ #" + code + " ተቀላቅለዋል — ጨዋታ እየተጀመረ ነው...");
+            window.showScreen("homeScreen");
           }
         } catch (e) {
           setText("roomStatusText", "መቀላቀል አልተቻለም።");
@@ -4576,7 +4578,8 @@
             go_to_table: true,
             current_turn_key: gameState.current_turn_key,
             draw_pile: gameState.draw_pile,
-            discard_pile: gameState.discard_pile
+            discard_pile: gameState.discard_pile,
+            room_players: roomPlayers
           });
           window.showScreen("tableScreen", { bypassPrivateGuard: true });
           return;
@@ -4615,7 +4618,8 @@
             go_to_table: true,
             current_turn_key: gameState.current_turn_key,
             draw_pile: gameState.draw_pile,
-            discard_pile: gameState.discard_pile
+            discard_pile: gameState.discard_pile,
+            room_players: roomPlayers
           });
           selectedIds.clear();
           window.showScreen("tableScreen", { bypassPrivateGuard: true });
@@ -5142,7 +5146,8 @@
           }
           broadcastTableUpdate(Object.assign({}, nextGameFields || {}, {
             player_key: myPlayerKey,
-            player_hand: myHand
+            player_hand: myHand,
+            room_players: roomPlayers
           }));
           renderAll(skipReorder);
           return;
@@ -5169,7 +5174,7 @@
             );
             await sb.from("game_state").update(gUpdate).eq("room_id", currentRoom.id);
             applyIncomingGameState(gUpdate);
-            broadcastTableUpdate(gUpdate);
+            broadcastTableUpdate(Object.assign({}, gUpdate, { room_players: roomPlayers }));
           }
 
           await loadRoomPlayers(currentRoom.id);
