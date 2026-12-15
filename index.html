@@ -765,21 +765,12 @@
         return Number.isFinite(n) ? n : (fallback || 0);
       }
 
-      // ተጫዋቹ 41 ነጥብ (ወይም 3 ትሪስ) ሙሉ በሙሉ ማሟላቱን ያረጋግጣል
+      // 41 ነጥብ (ወይም 3 ትሪስ) ሙሉ በሙሉ መሟላቱን ያረጋግጣል
       function hasOpened41() {
         if (safeNum(totalOpenedPoints, 0) >= 41) return true;
         const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
         if (me && safeNum(me.opened_points, 0) >= 41) return true;
         return false;
-      }
-
-      // በደረጃ (1 set መጀመሪያ ከዚያ ሌላ) መክፈት መጀመሩን ያሳያል
-      function hasStartedOpening() {
-        if (hasOpened || safeNum(totalOpenedPoints, 0) > 0) return true;
-        const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
-        if (me && (Boolean(me.has_opened) || safeNum(me.opened_points, 0) > 0)) return true;
-        const melds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds : [];
-        return melds.some(function (m) { return m && m.ownerKey === myPlayerKey; });
       }
 
       function has14StarterCards() {
@@ -792,10 +783,10 @@
         return !gameState.has_drawn_this_turn;
       }
 
+      // አንድ ተጫዋች 41 የሚከተው የሚገደደው ተቃራኒው የጣለውን ካርድ ካነሳ (pickedDiscardThisTurn) ብቻ ነው
       function mustOpen41BeforeDiscard() {
         if (hasOpened41()) return false;
-        if (Array.isArray(myHand) && myHand.length >= 14 && gameState && gameState.is_opening_phase) return false;
-        return true;
+        return Boolean(pickedDiscardThisTurn);
       }
 
       // ገቢ የሆነ ማንኛውም ካርታ መጣል በፍጹም አይቻልም
@@ -1073,7 +1064,7 @@
         };
       }
 
-      // ጆከር የሚሆኑት በጨዋታው የተሰየሙት 2 ካርዶች ብቻ ናቸው (ለምሳሌ የተገለበጠው 4♦ ከሆነ እና "ላይ" ከተባለ 2 ቀይ 5)
+      // ጆከር የሚሆኑት በጨዋታው የተሰየሙት 2 ካርዶች ብቻ ናቸው
       function isNamedJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
         const cfg = getJokerConfig();
@@ -1739,21 +1730,19 @@
           }
 
           let won = false;
-          if (botPoints >= 41) {
-            if (hand.length > 0) {
-              let bestIdx = -1, bestScore = -Infinity;
-              for (let i = 0; i < hand.length; i++) {
-                if (hand[i] && isCardLaidOffBlocked(hand[i])) continue;
-                const sc = scoreCardForDiscard(hand[i], level);
-                if (sc > bestScore) { bestScore = sc; bestIdx = i; }
-              }
-              if (bestIdx !== -1) {
-                disc.push(hand.splice(bestIdx, 1)[0]);
-                if (hand.length === 0) won = true;
-              }
-            } else {
-              won = true;
+          if (hand.length > 0) {
+            let bestIdx = -1, bestScore = -Infinity;
+            for (let i = 0; i < hand.length; i++) {
+              if (hand[i] && isCardLaidOffBlocked(hand[i])) continue;
+              const sc = scoreCardForDiscard(hand[i], level);
+              if (sc > bestScore) { bestScore = sc; bestIdx = i; }
             }
+            if (bestIdx !== -1) {
+              disc.push(hand.splice(bestIdx, 1)[0]);
+              if (hand.length === 0) won = true;
+            }
+          } else {
+            won = true;
           }
 
           roomPlayers[botIdx] = Object.assign({}, bot, {
@@ -1972,7 +1961,7 @@
         if (isMyTurn()) {
           if (myHand.length >= 14) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይክፈቱ/ይጣሉ");
           else if (!gameState.has_drawn_this_turn) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
-          else if (!hasOpened41()) setText("drawTurnStatus", "41 እስኪሞላ ይክፈቱ (" + safeNum(totalOpenedPoints, 0) + "/41 — መጣል አይቻልም)");
+          else if (mustOpen41BeforeDiscard()) setText("drawTurnStatus", "የተጣለውን ስለወሰዱ 41 ሞልቶ ይክፈቱ (" + safeNum(totalOpenedPoints, 0) + "/41)");
           else setText("drawTurnStatus", "የእርስዎ ተራ ✅");
         } else {
           setText("drawTurnStatus", "የ" + turnName + " ተራ");
@@ -2595,7 +2584,7 @@
           const nextPts = safePts + mPts;
           if (multi.setCount >= 3 && !hasOpened41()) { setText("selectedSummary", "3 ትሪስ (3 SETS) +" + mPts + " ✅ 41 ባይሞላም ይከፈታል" + jokerSuffix); return; }
           const res = multi.melds[0];
-          const statusNote = nextPts >= 41 ? " ✅ መጣል ይቻላል" : " (41 ሳይሞላ መጣል አይቻልም)";
+          const statusNote = !pickedDiscardThisTurn ? " ✅ መጣል ይቻላል" : (nextPts >= 41 ? " ✅ 41 ተሞልቷል" : " (የተጣለ ስለወሰዱ 41 ያስፈልጋል)");
           setText("selectedSummary", (res.label || res.type.toUpperCase()) + " +" + mPts + " (" + nextPts + "/41)" + statusNote + jokerSuffix);
           return;
         }
@@ -2639,7 +2628,7 @@
 
       window.drawOneCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (myHand.length >= 14) return showToast("14 ካርድ ስላለ 41 ሞልቶ 1 ካርድ ይጣሉ!");
+        if (myHand.length >= 14) return showToast("14 ካርድ ስላለ 1 ካርድ ይጣሉ!");
         if (!gameState || gameState.has_drawn_this_turn) return showToast("በተራዎ አንዴ ብቻ መሳብ ይችላሉ!");
         const pile = Array.isArray(gameState.draw_pile) ? gameState.draw_pile.slice() : [];
         if (!pile.length) return showToast("DECK አልቋል።");
@@ -2650,7 +2639,7 @@
 
       window.drawFromDiscard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (myHand.length >= 14) return showToast("14 ካርድ ስላለ 41 ሞልቶ 1 ካርድ ይጣሉ!");
+        if (myHand.length >= 14) return showToast("14 ካርድ ስላለ 1 ካርድ ይጣሉ!");
         if (!gameState || gameState.has_drawn_this_turn) return showToast("በተራዎ አንዴ ብቻ መውሰድ ይችላሉ!");
         const disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
         if (!disc.length) return showToast("DISCARD ባዶ ነው።");
@@ -2691,7 +2680,6 @@
         return null;
       }
 
-      // በደረጃ መክፈት ይቻላል (ለምሳሌ 1 SET መጀመሪያ ከዚያ ሌላ) — 41 እስኪሞላ ግን መጣል አይቻልም
       window.openMeld41 = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
@@ -2710,17 +2698,12 @@
         const nextMelds = (Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : []).concat(addedMelds);
         selectedIds.clear();
         playSoundCue("open41");
-        if (effectivePoints >= 41) {
-          showToast("✅ 41 ተሞልቷል (" + effectivePoints + "pt) — አሁን መጣል ይችላሉ!");
-        } else {
-          showToast("✅ +" + addPts + "pt ወርዷል (ድምር: " + effectivePoints + "/41) — 41 እስኪሞላ መጣል አይቻልም!");
-        }
+        showToast("✅ +" + addPts + "pt ወርዷል (ድምር: " + effectivePoints + ")");
         await persistHandAndState(nextHand, { has_opened: true, opened_points: effectivePoints }, { table_melds: nextMelds, is_opening_phase: false });
       };
 
       window.layOffCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (!hasOpened41()) return showToast("41 ያልሞላ ተጫዋች ገቢ ማስገባት አይችልም! (" + safeNum(totalOpenedPoints, 0) + "/41)");
         const chosen = getSelectedCards();
         if (!chosen.length) return showToast("ገቢ ለማድረግ ካርድ ይምረጡ።");
         const nextMelds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : [];
@@ -2750,7 +2733,6 @@
 
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (!hasOpened41()) return showToast("41 ያልሞላ ተጫዋች ጆከር መቀየር አይችልም!");
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("1 ካርድ ይምረጡ (የተሰየመውን ጆከር የሚተካ ካርድ)።");
         const replacementCard = chosen[0];
@@ -2800,8 +2782,8 @@
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
-        if (!hasOpened41()) {
-          return showToast("41 ነጥብ (ወይም 3 ትሪስ) ሳይሞላ መጣል አይቻልም! (" + safeNum(totalOpenedPoints, 0) + "/41)");
+        if (mustOpen41BeforeDiscard()) {
+          return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው! (" + safeNum(totalOpenedPoints, 0) + "/41)");
         }
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
@@ -2901,7 +2883,7 @@
         }
         const maxP = safeNum(currentRoom && currentRoom.max_players, playerCount);
         setText("deckInfo", maxP + "P (" + (maxP === 2 ? 54 : 108) + ") • ጆከር: 2 " + cfg.colorLabel + " " + cfg.rankLabel);
-        setText("openStatus", hasOpened41() ? safePts + "pt ✅" : safePts + "/41");
+        setText("openStatus", hasOpened41() ? safePts + "pt ✅" : (pickedDiscardThisTurn ? safePts + "/41 ⚠️" : safePts + "pt"));
         const wideZone = document.getElementById("wideDiscardZone");
         if (wideZone) wideZone.classList.toggle("ready-to-drop", selectedIds.size === 1 && isMyTurn());
         const slot = document.getElementById("discardStackSlot");
