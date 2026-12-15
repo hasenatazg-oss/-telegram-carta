@@ -2,912 +2,2071 @@
 <html lang="am">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ካርታ ኮንከር — CONQUER 41</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CONQUER 41 - ኮንከር 41</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --tg-vh: 100vh;
-      --bg-dark: #06180d;
-      --bg-green-1: #0c331c;
-      --bg-green-2: #124828;
-      --felt-light: #1a6338;
-      --felt-dark: #0b3019;
-      --gold: #f5c84c;
-      --gold-soft: rgba(245, 200, 76, 0.25);
-      --text-main: #f4fbf6;
-      --text-muted: #b7d4c2;
-      --danger: #e5484d;
+      --bg-dark: #061811;
+      --bg-table: #0b2b1e;
+      --bg-table-deep: #071d14;
+      --card-bg: #fffdf7;
+      --card-border: #d9d2c3;
+      --ink-dark: #102018;
+      --gold: #f5c542;
+      --gold-deep: #c79316;
+      --emerald: #19a968;
+      --emerald-dark: #0f7647;
+      --crimson: #e03e3e;
+      --text-main: #f4fbf7;
+      --text-muted: #9bc2ae;
+      --panel-bg: rgba(8, 30, 21, 0.92);
+      --panel-border: rgba(245, 197, 66, 0.24);
       --card-w: 39px;
-      --card-h: 58px;
+      --card-h: 57px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
     html, body {
-      margin: 0; padding: 0; width: 100%; height: var(--tg-vh);
-      max-height: var(--tg-vh); overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, var(--bg-green-2), var(--bg-dark) 80%);
-      color: var(--text-main); user-select: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 18%, #12442f 0%, var(--bg-table) 55%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      font-family: "Noto Sans Ethiopic", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
     }
 
-    .app { width: 100%; height: var(--tg-vh); max-height: var(--tg-vh); display: flex; flex-direction: column; overflow: hidden; }
-    .screen { display: none; width: 100%; height: 100%; flex-direction: column; padding: 6px 8px; gap: 6px; overflow-y: auto; overflow-x: hidden; }
-    .screen.active { display: flex; }
-
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: rgba(5, 22, 12, 0.88); border: 1px solid var(--gold-soft);
-      border-radius: 12px; padding: 6px 10px; flex-shrink: 0;
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
     }
-    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: var(--gold); letter-spacing: 0.3px; }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      background: rgba(5, 20, 14, 0.86);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
     .user-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 3px 8px; border-radius: 999px; font-size: 11px; color: var(--text-main);
-      max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #e6f7ee;
+      max-width: 175px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; flex-shrink: 0; }
-    .dot.offline { background: #f39c12; }
 
-    .lobby-card {
-      background: rgba(8, 31, 17, 0.9); border: 1px solid rgba(245, 200, 76, 0.22);
-      border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #25e082;
+      box-shadow: 0 0 6px #25e082;
+      flex-shrink: 0;
     }
-    .lobby-title { font-size: 13px; font-weight: 700; color: var(--gold); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .lobby-sub { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    .dot.offline {
+      background: #f59e0b;
+      box-shadow: none;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.96);
+    }
+
+    .lobby-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
 
     .stats-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: rgba(4, 17, 9, 0.72); border: 1px solid rgba(245, 200, 76, 0.22);
-      border-radius: 10px; padding: 6px 8px; align-items: center;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
     }
-    .stat-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; }
-    .stat-num { font-size: 13px; font-weight: 900; color: var(--gold); }
-    .stat-lbl { font-size: 9px; color: var(--text-muted); font-weight: 700; }
 
-    .bot-diff-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: rgba(4, 17, 9, 0.65); border: 1px solid rgba(245, 200, 76, 0.18);
-      border-radius: 10px; padding: 6px 8px; flex-wrap: wrap;
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 5px 6px;
+      text-align: center;
     }
-    .bot-diff-label { font-size: 10px; font-weight: 800; color: var(--gold); }
-    .bot-diff-buttons { display: flex; gap: 4px; }
-    .bot-diff-btn {
-      padding: 4px 8px; border-radius: 7px; font-size: 10px; font-weight: 800;
-      border: 1px solid rgba(245, 200, 76, 0.32); background: rgba(255, 255, 255, 0.06);
-      color: var(--text-main); cursor: pointer;
-    }
-    .bot-diff-btn.active { background: var(--gold); color: #092012; border-color: var(--gold); }
 
-    .count-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .stat-num {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .count-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
     .count-btn {
-      padding: 8px 4px; border-radius: 10px; border: 1px solid rgba(245, 200, 76, 0.3);
-      background: rgba(255, 255, 255, 0.05); color: var(--text-main);
-      font-weight: 700; font-size: 12px; cursor: pointer;
-    }
-    .count-btn.active { background: var(--gold); color: #092012; border-color: var(--gold); }
-
-    .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-    button.primary {
-      background: linear-gradient(180deg, #ffd86b, #e0ad2b); color: #092012;
-      border: none; border-radius: 10px; padding: 9px 10px; font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    button.secondary {
-      background: rgba(255, 255, 255, 0.08); color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px;
-      padding: 9px 10px; font-weight: 700; font-size: 12px; cursor: pointer;
-    }
-    button.bot-btn {
-      background: linear-gradient(180deg, #38bdf8, #0284c7); color: #04131c;
-      border: none; border-radius: 10px; padding: 9px 10px; font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    button:disabled { opacity: 0.42; cursor: not-allowed; }
-
-    .join-row { display: flex; gap: 6px; }
-    .join-row input {
-      flex: 1; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(245, 200, 76, 0.35);
-      border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 13px;
-      text-transform: uppercase; outline: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
     }
 
-    .private-invite-box {
-      display: none; flex-direction: column; gap: 6px;
-      background: rgba(5, 24, 13, 0.92); border: 1px solid rgba(245, 200, 76, 0.45);
-      border-radius: 11px; padding: 8px;
+    .count-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #161204;
+      border-color: #ffe28a;
     }
-    .private-invite-box.active { display: flex; }
-    .private-invite-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; color: var(--gold); }
-    .private-code-val {
-      font-family: monospace; font-size: 14px; font-weight: 900; letter-spacing: 1.5px;
-      color: #fff; background: rgba(0, 0, 0, 0.45); border: 1px dashed rgba(245, 200, 76, 0.55);
-      border-radius: 8px; padding: 5px 8px; text-align: center;
-    }
-    .private-invite-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .private-invite-actions button { padding: 6px 6px; font-size: 10px; border-radius: 8px; font-weight: 800; cursor: pointer; }
 
-    .rooms-list { display: flex; flex-direction: column; gap: 5px; max-height: 110px; overflow-y: auto; }
-    .online-users-box {
-      display: flex; flex-direction: column; gap: 5px;
-      background: rgba(4, 18, 10, 0.78); border: 1px solid rgba(46, 204, 113, 0.28);
-      border-radius: 10px; padding: 7px 8px;
+    .bot-diff-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
     }
-    .online-users-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; color: #6ee7b7; }
-    .online-users-list { display: flex; flex-direction: column; gap: 4px; max-height: 120px; overflow-y: auto; }
+
+    .bot-diff-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #dff5ea;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .bot-diff-btn.active {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff;
+      border-color: #86efac;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 7px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 118, 71, 0.35);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #171204;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-bot {
+      width: 100%;
+      margin-top: 7px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .join-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .code-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      padding: 7px 9px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .status-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      min-height: 14px;
+      line-height: 1.35;
+    }
+
+    .online-users-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+
     .online-user-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px; padding: 5px 8px; font-size: 11px;
-    }
-    .online-user-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .online-user-name { font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .online-user-sub { font-size: 9px; color: var(--text-muted); }
-    .online-user-join-btn {
-      background: linear-gradient(180deg, #ffd86b, #e0ad2b); color: #092012;
-      border: none; border-radius: 7px; padding: 4px 9px; font-size: 10px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-    }
-    .list-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 9px; padding: 6px 8px; font-size: 11px;
-    }
-    .room-meta { display: flex; flex-direction: column; gap: 2px; }
-    .room-sub { font-size: 10px; color: var(--text-muted); }
-    .list-item button {
-      background: var(--gold); color: #092012; border: none; border-radius: 7px;
-      padding: 5px 10px; font-weight: 800; font-size: 11px; cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(20, 83, 45, 0.32);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
     }
 
-    .wait-center {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: 10px; background: rgba(8, 31, 17, 0.88);
-      border: 1px solid var(--gold-soft); border-radius: 16px; padding: 16px;
+    .online-user-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
     }
-    .countdown-num { font-size: 40px; font-weight: 900; color: var(--gold); line-height: 1; }
-    .players-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-    .p-chip {
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(245, 200, 76, 0.35);
-      padding: 4px 9px; border-radius: 999px; font-size: 11px;
+
+    .online-user-name {
+      font-weight: 800;
+      color: #ecfdf5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .online-user-sub {
+      font-size: 9.5px;
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .online-user-join-btn {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border: 1px solid rgba(187, 247, 208, 0.45);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .room-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+
+    .list-item button {
+      background: var(--emerald);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .empty-box {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 10px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    .rules-box {
+      font-size: 10.5px;
+      line-height: 1.42;
+      color: #d9efe3;
+    }
+
+    .rules-box p {
+      margin: 0 0 4px;
+    }
+
+    .joker-pre-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px;
     }
 
     .joker-pre-card {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; text-align: center; background: rgba(7, 29, 16, 0.92);
-      border: 1px solid rgba(245, 200, 76, 0.42); border-radius: 16px; padding: 16px 12px;
+      background: var(--panel-bg);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
     }
-    .joker-pre-title { font-size: 16px; font-weight: 900; color: var(--gold); }
-    .joker-pre-sub { font-size: 11px; color: var(--text-muted); max-width: 320px; line-height: 1.4; }
-    .joker-pre-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; max-width: 320px; }
+
+    .joker-pre-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .joker-pre-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .joker-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .joker-choice-btn {
-      padding: 11px 8px; border-radius: 11px; border: 1.5px solid rgba(245, 200, 76, 0.45);
-      background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 13px; font-weight: 900; cursor: pointer;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      color: #fff;
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
     }
-    .joker-choice-btn.active { background: var(--gold); color: #092012; border-color: var(--gold); box-shadow: 0 0 14px rgba(245, 200, 76, 0.45); }
 
-    .table-hud {
-      display: flex; align-items: center; justify-content: space-between; gap: 5px;
-      background: rgba(5, 21, 12, 0.9); border: 1px solid rgba(245, 200, 76, 0.25);
-      border-radius: 10px; padding: 4px 8px; font-size: 10px; flex-shrink: 0; flex-wrap: wrap;
+    .joker-choice-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #161204;
+      border-color: #fff0b3;
     }
-    .hud-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+    .table-screen {
+      position: relative;
+      justify-content: space-between;
+      background: radial-gradient(ellipse at 50% 42%, #155238 0%, #0b2d1f 62%, #061911 100%);
+    }
+
+    .table-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 6px;
+      background: rgba(4, 17, 12, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
     .hud-pill {
-      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px; padding: 2px 7px; font-weight: 700; white-space: nowrap;
-    }
-    .timer-pill {
-      background: rgba(245, 200, 76, 0.16); border: 1px solid rgba(245, 200, 76, 0.55);
-      color: var(--gold); border-radius: 999px; padding: 2px 8px; font-weight: 900; font-size: 10px; white-space: nowrap;
-    }
-    .timer-pill.danger { background: rgba(229, 72, 77, 0.28); border-color: #ff6b6b; color: #ffd6d6; }
-    .mini-btn {
-      background: rgba(245, 200, 76, 0.16); color: var(--gold); border: 1px solid rgba(245, 200, 76, 0.45);
-      border-radius: 7px; padding: 3px 7px; font-size: 10px; font-weight: 800; cursor: pointer; position: relative;
-    }
-    .chat-badge {
-      position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; border-radius: 999px;
-      background: #e5484d; color: #fff; font-size: 9px; font-weight: 900;
-      display: inline-flex; align-items: center; justify-content: center; padding: 0 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #f2fbf6;
+      white-space: nowrap;
     }
 
-    .chat-drawer {
-      display: none; flex-direction: column; gap: 5px;
-      background: rgba(5, 20, 11, 0.95); border: 1px solid rgba(245, 200, 76, 0.45);
-      border-radius: 10px; padding: 6px 8px; flex-shrink: 0; max-height: 112px;
-    }
-    .chat-drawer.open { display: flex; }
-    .chat-messages { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; max-height: 52px; font-size: 10px; }
-    .chat-msg-row { display: flex; gap: 4px; align-items: baseline; line-height: 1.25; }
-    .chat-msg-row.mine { color: #fde68a; }
-    .chat-sender { font-weight: 800; color: var(--gold); flex-shrink: 0; }
-    .chat-quick-row { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 1px; }
-    .chat-quick-btn {
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(245, 200, 76, 0.3);
-      color: var(--text-main); border-radius: 999px; padding: 2px 7px; font-size: 9px; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
-    }
-    .chat-input-row { display: flex; gap: 4px; }
-    .chat-input-row input {
-      flex: 1; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(245, 200, 76, 0.35);
-      border-radius: 7px; padding: 4px 7px; color: #fff; font-size: 11px; outline: none;
-    }
-    .chat-input-row button {
-      background: var(--gold); color: #092012; border: none; border-radius: 7px;
-      padding: 4px 9px; font-size: 10px; font-weight: 800; cursor: pointer;
+    .hud-pill.gold {
+      color: var(--gold);
+      border-color: rgba(245, 197, 66, 0.35);
     }
 
-    .players-strip { display: flex; gap: 4px; overflow-x: auto; flex-shrink: 0; padding-bottom: 1px; }
-    .seat-tag {
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 8px; padding: 2px 7px; font-size: 10px; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .seat-tag.active-turn { border-color: var(--gold); background: rgba(245, 200, 76, 0.2); color: var(--gold); font-weight: 800; }
-
-    .melds-area {
-      background: rgba(4, 18, 10, 0.72); border: 1px dashed rgba(245, 200, 76, 0.28);
-      border-radius: 10px; padding: 4px 6px; min-height: 46px; max-height: 112px;
-      overflow-y: auto; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; flex-shrink: 0;
-    }
-    .meld-chip {
-      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(245, 200, 76, 0.35);
-      border-radius: 8px; padding: 2px 4px; display: inline-flex; align-items: center; gap: 2px;
-    }
-    .melds-area.compact-melds { max-height: 88px; gap: 3px; padding: 3px 5px; }
-    .melds-area.compact-melds .meld-chip { padding: 1px 3px; border-radius: 6px; }
-    .melds-area.compact-melds .card.mini { width: 23px; height: 34px; border-radius: 4px; }
-    .melds-area.dense-melds { max-height: 76px; gap: 2px; padding: 2px 4px; }
-    .melds-area.dense-melds .meld-chip { padding: 1px 2px; border-radius: 5px; }
-    .melds-area.dense-melds .card.mini { width: 19px; height: 29px; border-radius: 3px; }
-
-    .felt-board {
-      flex: 1; min-height: 145px;
-      background: radial-gradient(circle at center, var(--felt-light), var(--felt-dark) 82%);
-      border: 2px solid rgba(245, 200, 76, 0.42); border-radius: 16px;
-      padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between;
-      align-items: center; position: relative; box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55); overflow: hidden;
+    .hud-pill.danger {
+      color: #fecaca;
+      background: rgba(185, 28, 28, 0.45);
+      border-color: rgba(248, 113, 113, 0.7);
     }
 
-    .opponent-arc-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; z-index: 2; }
+    .opponent-arc-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px 0;
+      flex-shrink: 0;
+      min-height: 36px;
+      position: relative;
+      z-index: 6;
+    }
+
     .opponent-top-label {
-      font-size: 10px; font-weight: 800; color: #fef08a;
-      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(245, 200, 76, 0.35);
-      border-radius: 999px; padding: 1px 8px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #cce9da;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .opponent-arc-row { display: flex; align-items: center; justify-content: center; height: 34px; }
+
+    .opponent-arc-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+    }
+
     .opp-back-card {
-      width: 22px; height: 32px; border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 4px, #1e3a8a 4px, #1e3a8a 8px);
-      margin-left: -9px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      width: 18px;
+      height: 26px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 3px, #1e3a8a 3px, #1e3a8a 6px);
+      margin-left: -7px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      transform-origin: center bottom;
     }
-    .opp-back-card:first-child { margin-left: 0; }
+
+    .opp-back-card:first-child {
+      margin-left: 0;
+    }
+
+    .players-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 2px 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      flex-shrink: 0;
+      z-index: 6;
+    }
+
+    .seat-tag {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .seat-tag.active-turn {
+      background: rgba(25, 169, 104, 0.25);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .center-table-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 6px;
+      gap: 4px;
+      overflow: hidden;
+      position: relative;
+    }
 
     .piles-row {
-      display: flex; align-items: center; justify-content: center; gap: 18px;
-      z-index: 2; width: 100%; padding: 6px 10px; border-radius: 12px; cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 8;
     }
-    .piles-row.ready-to-drop { background: rgba(245, 200, 76, 0.12); box-shadow: inset 0 0 0 1px rgba(245, 200, 76, 0.45); }
-    .pile-box { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .pile-visual-wrap { position: relative; width: 52px; height: 68px; display: flex; align-items: center; justify-content: center; }
 
-    .deck-card {
-      width: 46px; height: 66px; border-radius: 7px;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      background: repeating-linear-gradient(45deg, #1e3c72, #1e3c72 5px, #2a5298 5px, #2a5298 10px);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 13px; color: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-      position: relative; z-index: 2;
+    .pile-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
     }
-    .turned-card {
-      position: absolute; left: -16px; top: 8px; width: 34px; height: 48px; border-radius: 5px;
-      background: #fffdf7; border: 1.5px solid var(--gold); box-shadow: 0 3px 7px rgba(0, 0, 0, 0.45);
-      display: flex; flex-direction: column; justify-content: space-between; padding: 2px 3px;
-      font-size: 9px; font-weight: 900; z-index: 1; transform: rotate(-14deg);
-    }
-    .turned-card.red { color: #c62828; }
-    .turned-card.black { color: #16202a; }
-    .turned-card .turned-center { font-size: 13px; line-height: 1; text-align: center; }
 
-    .discard-stack-slot { position: relative; width: 48px; height: 66px; display: flex; align-items: center; justify-content: center; }
+    .pile-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.2px;
+      text-align: center;
+    }
+
+    .pile-back {
+      width: 44px;
+      height: 62px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #1d4ed8, #172554);
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .discard-stack-slot {
+      position: relative;
+      width: 48px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .pile-empty {
-      width: 46px; height: 66px; border-radius: 7px; border: 1.5px dashed rgba(255, 255, 255, 0.45);
-      display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text-muted);
-      background: rgba(0, 0, 0, 0.22);
-    }
-    .pile-label { font-size: 10px; font-weight: 800; color: var(--gold); letter-spacing: 0.4px; }
-    .joker-dir-tag {
-      background: rgba(245, 200, 76, 0.2); border: 1px solid var(--gold); color: var(--gold);
-      border-radius: 999px; padding: 1px 7px; font-size: 9px; font-weight: 800;
-    }
-    .table-center-hint { font-size: 10px; color: var(--text-muted); text-align: center; z-index: 2; }
-
-    .my-hand-panel {
-      background: rgba(6, 24, 13, 0.94); border: 1px solid rgba(245, 200, 76, 0.34);
-      border-radius: 13px; padding: 5px 7px 6px; display: flex; flex-direction: column; gap: 4px;
-      flex-shrink: 0; overflow: visible;
-    }
-    .hand-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; flex-wrap: wrap; }
-    .hand-actions { display: flex; gap: 3px; flex-wrap: nowrap; align-items: center; overflow-x: auto; }
-    .act-btn {
-      padding: 4px 6px; border-radius: 7px; border: none; font-weight: 800; font-size: 10px;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
-    .act-draw { background: #38bdf8; color: #051923; }
-    .act-open { background: #f5c84c; color: #1a1200; }
-    .act-layoff { background: #34d399; color: #042014; }
-    .act-swap { background: #c084fc; color: #19052e; }
-    .act-discard { background: #fb7185; color: #2b040c; }
-    .act-sort { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
-
-    .joker-card-picker-bar {
-      display: none; align-items: center; justify-content: space-between; gap: 5px;
-      background: rgba(192, 132, 252, 0.14); border: 1px solid rgba(192, 132, 252, 0.5);
-      border-radius: 8px; padding: 3px 6px; font-size: 10px; flex-wrap: wrap;
-    }
-    .joker-card-picker-bar.active { display: flex; }
-    .joker-picker-label { color: #f3e8ff; font-weight: 800; }
-    .joker-picker-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
-    .joker-opt-btn {
-      padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(245, 200, 76, 0.55);
-      background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 10px; font-weight: 800; cursor: pointer;
-    }
-    .joker-opt-btn.picked { background: var(--gold); color: #092012; border-color: var(--gold); }
-
-    .detected-groups { display: flex; gap: 4px; overflow-x: auto; min-height: 18px; align-items: center; }
-    .hint-tag {
-      background: rgba(245, 200, 76, 0.15); border: 1px solid rgba(245, 200, 76, 0.4);
-      color: #ffe58f; border-radius: 999px; padding: 1px 7px; font-size: 9px; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
+      width: 44px;
+      height: 62px;
+      border-radius: 6px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
-    .hand-row {
-      display: flex; align-items: center; justify-content: center;
-      width: 100%; min-height: 78px; padding: 14px 4px 4px;
-      overflow: visible; position: relative;
+    .turned-card-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 8px;
+      padding: 3px 6px;
+    }
+
+    .turned-card {
+      width: 30px;
+      height: 42px;
+      border-radius: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px;
+      font-weight: 900;
+      font-size: 9.5px;
+      line-height: 1;
+      color: var(--ink-dark);
+    }
+
+    .turned-card.red {
+      color: var(--crimson);
+    }
+
+    .turned-card .turned-center {
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .joker-dir-badge {
+      font-size: 8.5px;
+      font-weight: 900;
+      color: #161204;
+      background: var(--gold);
+      border-radius: 999px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+
+    .wide-discard-zone {
+      width: 100%;
+      flex: 1;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1px dashed rgba(245, 197, 66, 0.22);
+      background: rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
+    }
+
+    .wide-discard-zone.ready-to-drop {
+      border-color: var(--gold);
+      background: rgba(245, 197, 66, 0.12);
+    }
+
+    .wide-discard-hint {
+      font-size: 8.5px;
+      color: rgba(244, 251, 247, 0.62);
+      font-weight: 700;
+      margin-bottom: 2px;
+      pointer-events: none;
+    }
+
+    .melds-container {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 6px;
+      overflow-y: auto;
+      max-height: 100%;
+    }
+
+    .meld-chip {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 197, 66, 0.32);
+      border-radius: 6px;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    .meld-chip .card.mini {
+      width: 24px;
+      height: 35px;
+      margin-left: -6px;
+      border-radius: 4px;
+    }
+
+    .meld-chip .card.mini:first-child {
+      margin-left: 0;
+    }
+
+    .melds-container.compact-melds .meld-chip .card.mini {
+      width: 21px;
+      height: 31px;
+      margin-left: -7px;
+    }
+
+    .melds-container.compact-melds .meld-chip .card.mini:first-child {
+      margin-left: 0;
+    }
+
+    .melds-container.dense-melds .meld-chip .card.mini {
+      width: 18px;
+      height: 27px;
+      margin-left: -8px;
+    }
+
+    .melds-container.dense-melds .meld-chip .card.mini:first-child {
+      margin-left: 0;
     }
 
     .card {
-      width: var(--card-w); height: var(--card-h); border-radius: 6px;
-      background: #fffdf7; border: 1px solid #d7dce2;
-      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.38);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 2px 3px; position: relative; flex-shrink: 0; font-weight: 800;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      border-radius: 5px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--ink-dark);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.38);
+      flex-shrink: 0;
       overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
-    .card.red { color: #c62828; }
-    .card.black { color: #16202a; }
 
-    .corner-tl, .corner-br {
-      position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center;
-      line-height: 0.95; width: fit-content;
-      background: rgba(255, 253, 247, 0.9); border-radius: 2px; padding: 0 1px;
+    .card.red {
+      color: var(--crimson);
     }
-    .corner-br { align-self: flex-end; transform: rotate(180deg); }
-    .c-rank { font-size: 10px; font-weight: 900; letter-spacing: -0.4px; }
-    .c-suit { font-size: 8.5px; line-height: 0.95; }
+
+    .card.black {
+      color: #102018;
+    }
+
+    .card.joker-card {
+      background: linear-gradient(160deg, #fffdf4 0%, #fff0b8 100%);
+      border: 1.5px solid #e0a800;
+      box-shadow: 0 0 8px rgba(245, 197, 66, 0.55);
+    }
+
+    .card.real-joker-card {
+      background: linear-gradient(160deg, #fffbeb 0%, #fde68a 55%, #fcd34d 100%);
+      border: 1.5px solid #d97706;
+      box-shadow: 0 0 10px rgba(217, 119, 6, 0.65);
+    }
+
+    .corner-tl {
+      position: absolute;
+      top: 2px;
+      left: 2.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      z-index: 3;
+    }
+
+    .corner-br {
+      position: absolute;
+      bottom: 2px;
+      right: 2.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      transform: rotate(180deg);
+      z-index: 3;
+    }
+
+    .c-rank {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+    }
+
+    .c-suit {
+      font-size: 8px;
+      line-height: 1;
+      margin-top: 0.5px;
+    }
 
     .clean-center-wrap {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      pointer-events: none; z-index: 1;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
     }
-    .clean-center-suit { font-size: 16px; line-height: 1; opacity: 0.92; }
 
-    .court-frame {
-      position: absolute; inset: 2px; border-radius: 4px; overflow: hidden;
-      border: 1px solid rgba(217, 119, 6, 0.45); background: #fffdf7; z-index: 1; pointer-events: none;
+    .clean-center-suit {
+      font-size: 16px;
+      line-height: 1;
     }
-    .court-frame svg { width: 100%; height: 100%; display: block; }
 
     .joker-center-wrap {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; pointer-events: none; z-index: 2; gap: 1px;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
     }
-    .gold-star-center { font-size: 15px; color: #eab308; text-shadow: 0 0 4px rgba(250, 204, 21, 0.85); line-height: 1; }
-    .real-joker-crown { font-size: 13px; line-height: 1; }
-    .real-joker-word { font-size: 6.5px; font-weight: 900; letter-spacing: 0.4px; color: #7e22ce; background: rgba(255, 255, 255, 0.88); padding: 0 2px; border-radius: 2px; }
-    .joker-badge-star { position: absolute; top: 2px; right: 3px; font-size: 9px; color: #eab308; z-index: 4; text-shadow: 0 0 3px rgba(0, 0, 0, 0.45); }
 
-    .card.joker-card { border: 1.5px solid #f5c84c; box-shadow: 0 0 8px rgba(245, 200, 76, 0.55); }
-    .card.real-joker-card { background: linear-gradient(160deg, #fffbeb, #fef3c7 55%, #fde68a); border: 1.5px solid #eab308; color: #7e22ce; box-shadow: 0 0 9px rgba(234, 179, 8, 0.65); }
+    .gold-star-center {
+      font-size: 15px;
+      line-height: 1;
+      color: #d97706;
+    }
 
-    .card.hand-card { cursor: pointer; }
+    .real-joker-crown {
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .real-joker-word {
+      font-size: 7.5px;
+      font-weight: 900;
+      color: #78350f;
+      letter-spacing: 0.3px;
+      margin-top: 1px;
+    }
+
+    .joker-badge-star {
+      position: absolute;
+      top: 1.5px;
+      right: 2px;
+      font-size: 8px;
+      line-height: 1;
+      color: #d97706;
+      font-weight: 900;
+      z-index: 4;
+    }
+
+    .court-frame {
+      position: absolute;
+      top: 11px;
+      bottom: 11px;
+      left: 9px;
+      right: 9px;
+      border: 1px solid rgba(180, 145, 70, 0.55);
+      border-radius: 3px;
+      overflow: hidden;
+      background: #fffdf7;
+      z-index: 1;
+    }
+
+    .court-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card.mini .corner-tl {
+      top: 1px;
+      left: 1.5px;
+    }
+
+    .card.mini .corner-br {
+      bottom: 1px;
+      right: 1.5px;
+    }
+
+    .card.mini .c-rank {
+      font-size: 6.5px;
+    }
+
+    .card.mini .c-suit {
+      font-size: 6px;
+      margin-top: 0;
+    }
+
+    .card.mini .clean-center-suit {
+      font-size: 10px;
+    }
+
+    .card.mini .gold-star-center {
+      font-size: 10px;
+    }
+
+    .card.mini .real-joker-crown {
+      font-size: 8.5px;
+    }
+
+    .card.mini .real-joker-word {
+      font-size: 5.5px;
+    }
+
+    .card.mini .joker-badge-star {
+      font-size: 6px;
+      top: 1px;
+      right: 1.5px;
+    }
+
+    .card.mini .court-frame {
+      top: 7px;
+      bottom: 7px;
+      left: 5px;
+      right: 5px;
+    }
+
+    .card.hand-card {
+      cursor: pointer;
+      transform-origin: center bottom;
+    }
+
     .card.hand-card.selected {
-      box-shadow: 0 0 0 2px #ffef9f, 0 0 14px 3px rgba(250, 204, 21, 0.9), 0 10px 18px rgba(0, 0, 0, 0.6);
-      border-color: #fde047;
+      box-shadow: 0 0 0 2px var(--gold), 0 10px 18px rgba(0, 0, 0, 0.55);
     }
-    .card.mini { width: 28px; height: 41px; border-radius: 4px; padding: 1px 2px; cursor: default; }
-    .card.mini .c-rank { font-size: 8px; }
-    .card.mini .c-suit { font-size: 7px; }
-    .card.mini .clean-center-suit { font-size: 11px; }
-    .card.mini .gold-star-center { font-size: 11px; }
-    .card.mini .real-joker-crown { font-size: 10px; }
-    .card.mini .real-joker-word { font-size: 5px; }
-    .card.mini .joker-badge-star { font-size: 7px; top: 1px; right: 2px; }
-    .card.discard-top-card { width: 46px; height: 66px; cursor: default; }
 
-    .end-overlay {
-      position: fixed; inset: 0; background: rgba(3, 12, 7, 0.88);
-      display: none; align-items: center; justify-content: center; z-index: 120; padding: 14px;
+    .player-dock {
+      background: rgba(5, 20, 14, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3px 6px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 15;
+      flex-shrink: 0;
     }
-    .end-overlay.active { display: flex; }
-    .end-card {
-      width: 100%; max-width: 350px; background: linear-gradient(180deg, #103820, #081e11);
-      border: 1.5px solid rgba(251, 113, 133, 0.55); border-radius: 16px; padding: 16px 14px;
-      display: flex; flex-direction: column; gap: 10px; text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-    }
-    .end-card.won-card { border-color: var(--gold); }
-    .end-title { font-size: 18px; font-weight: 900; color: #fda4af; }
-    .end-title.won { color: var(--gold); }
-    .end-sub { font-size: 11px; color: var(--text-muted); }
-    .loss-stats-box {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px; padding: 7px; font-size: 10px; font-weight: 800; color: #fef08a;
-    }
-    .winner-melds-stack {
-      display: flex; flex-direction: column; gap: 6px; max-height: 185px; overflow-y: auto;
-      background: rgba(0, 0, 0, 0.28); border: 1px dashed rgba(245, 200, 76, 0.35);
-      border-radius: 10px; padding: 8px; align-items: center;
-    }
-    .winner-meld-row { display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; }
-    .rematch-status {
-      font-size: 11px; font-weight: 800; color: #fde68a;
-      background: rgba(245, 200, 76, 0.14); border: 1px solid rgba(245, 200, 76, 0.4);
-      border-radius: 8px; padding: 6px 8px; display: none;
-    }
-    .end-actions { display: flex; gap: 8px; justify-content: center; margin-top: 2px; flex-wrap: wrap; }
 
-    .invite-modal {
-      position: fixed; inset: 0; background: rgba(3, 12, 7, 0.84);
-      display: none; align-items: center; justify-content: center; z-index: 130; padding: 16px;
+    .joker-picker-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 2px 4px;
+      background: rgba(245, 197, 66, 0.14);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 7px;
     }
-    .invite-modal.active { display: flex; }
-    .invite-modal-card {
-      width: 100%; max-width: 320px; background: linear-gradient(180deg, #103820, #081e11);
-      border: 1.5px solid var(--gold); border-radius: 15px; padding: 14px;
-      display: flex; flex-direction: column; gap: 10px; text-align: center;
+
+    .joker-picker-bar.active {
+      display: flex;
     }
-    .invite-modal-title { font-size: 14px; font-weight: 900; color: var(--gold); }
-    .invite-modal-sub { font-size: 12px; color: var(--text-main); line-height: 1.35; }
-    .invite-modal-timer { font-size: 12px; font-weight: 900; color: #fde68a; }
-    .invite-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .joker-picker-label {
+      font-size: 9px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .joker-opt-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 9px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .joker-opt-btn.picked {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #161204;
+      border-color: #fff3b0;
+    }
+
+    .hand-row {
+      position: relative;
+      width: 100%;
+      height: 76px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px 4px 2px;
+      overflow: visible;
+    }
+
+    .dock-info-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      padding: 0 2px;
+      min-height: 14px;
+    }
+
+    .dock-info-line strong {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .detected-groups-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 1px;
+      min-height: 20px;
+    }
+
+    .hint-tag {
+      background: rgba(245, 197, 66, 0.15);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      color: #ffe58f;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .act-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 2px;
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .act-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .act-draw {
+      background: #15803d;
+    }
+
+    .act-open {
+      background: #c79316;
+      color: #161204;
+    }
+
+    .act-layoff {
+      background: #0284c7;
+    }
+
+    .act-swap {
+      background: #7c3aed;
+    }
+
+    .act-discard {
+      background: #dc2626;
+    }
+
+    .act-sort {
+      background: #334155;
+    }
+
+    .chat-fab {
+      position: fixed;
+      right: 12px;
+      bottom: 112px;
+      z-index: 30;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .table-screen.active .chat-fab {
+      display: inline-flex;
+    }
+
+    .chat-unread-badge {
+      background: #ef4444;
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 5px;
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .chat-drawer {
+      position: fixed;
+      right: 10px;
+      bottom: 152px;
+      width: 248px;
+      max-height: 250px;
+      background: rgba(7, 24, 17, 0.96);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      padding: 8px;
+      gap: 6px;
+    }
+
+    .chat-drawer.open {
+      display: flex;
+    }
+
+    .chat-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .chat-messages-box {
+      flex: 1;
+      min-height: 90px;
+      max-height: 130px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    .chat-msg-row {
+      font-size: 10px;
+      line-height: 1.3;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 4px 6px;
+      word-break: break-word;
+    }
+
+    .chat-msg-row.mine {
+      background: rgba(25, 169, 104, 0.25);
+      border: 1px solid rgba(25, 169, 104, 0.4);
+    }
+
+    .chat-sender {
+      font-weight: 800;
+      color: #fde68a;
+      margin-right: 4px;
+    }
+
+    .chat-quick-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .chat-quick-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 7px;
+      padding: 5px 7px;
+      color: #fff;
+      font-size: 10.5px;
+      outline: none;
+    }
 
     .toast {
-      position: fixed; top: 46px; left: 50%; transform: translateX(-50%);
-      background: rgba(10, 28, 17, 0.96); border: 1px solid var(--gold); color: #fff;
-      padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      z-index: 150; display: none; max-width: 92vw; text-align: center;
+      position: fixed;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: rgba(10, 25, 18, 0.96);
+      color: #fff;
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 92%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .toast.show { display: block; }
-    .empty-box { text-align: center; color: var(--text-muted); font-size: 11px; padding: 10px; }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .invite-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .invite-modal-backdrop.active {
+      display: flex;
+    }
+
+    .invite-modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(165deg, #0d3324, #071b13);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.75);
+    }
+
+    .end-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 12, 8, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 14px;
+    }
+
+    .end-overlay.active {
+      display: flex;
+    }
+
+    .end-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, #0e3827, #071c13);
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .end-card.won-card {
+      border-color: #facc15;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.35), 0 16px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .end-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fca5a5;
+      margin-bottom: 4px;
+    }
+
+    .end-title.won {
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+    }
+
+    .loss-summary-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #e2f5ea;
+    }
+
+    .winner-melds-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      margin: 10px 0 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .winner-meld-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      border-radius: 8px;
+      padding: 4px 7px;
+    }
+
+    .winner-meld-row .card.mini {
+      width: 28px;
+      height: 40px;
+      margin-left: -7px;
+    }
+
+    .winner-meld-row .card.mini:first-child {
+      margin-left: 0;
+    }
+
+    .rematch-status-banner {
+      margin: 8px 0;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(245, 197, 66, 0.14);
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .end-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div id="toastBanner" class="toast"></div>
+  <div class="app-shell">
+    <div class="toast" id="toastBanner"></div>
 
-    <div id="incomingInviteModal" class="invite-modal">
+    <div class="invite-modal-backdrop" id="incomingInviteModal">
       <div class="invite-modal-card">
-        <div class="invite-modal-title">📩 የጨዋታ Join ጥያቄ</div>
-        <div class="invite-modal-sub" id="incomingInviteFromText">@Player Join ብሎ ጠይቆዎታል</div>
-        <div class="invite-modal-timer" id="incomingInviteTimer">⏱ 60s</div>
-        <div class="invite-modal-actions">
-          <button type="button" class="primary" onclick="respondToJoinInvite(true)">✅ ተቀበል</button>
-          <button type="button" class="secondary" onclick="respondToJoinInvite(false)">❌ አልቀበልም</button>
+        <div style="font-size:15px;font-weight:900;color:var(--gold);margin-bottom:6px;">📩 የመግባት ጥያቄ (Join Request)</div>
+        <div id="incomingInviteFromText" style="font-size:12px;font-weight:800;color:#ecfdf5;margin-bottom:6px;">ተጫዋች Join ብሎ ጠይቆዎታል</div>
+        <div id="incomingInviteTimer" style="font-size:13px;font-weight:900;color:#fde68a;margin-bottom:12px;">⏱ 60s</div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="respondToJoinInvite(true)">✅ ተቀበል (Accept)</button>
+          <button type="button" class="btn-secondary" style="flex:1;background:#991b1b;border-color:#fca5a5;" onclick="respondToJoinInvite(false)">❌ አልቀበልም</button>
         </div>
       </div>
     </div>
 
     <section id="homeScreen" class="screen active">
-      <div class="topbar">
-        <div class="brand"><span>👑 CONQUER 41</span></div>
-        <div style="display:flex;align-items:center;gap:5px;">
-          <button type="button" class="mini-btn" id="btnSoundToggle" onclick="toggleSoundMute()" title="ድምጽ">🔊</button>
-          <div class="user-pill" id="tgUserBadge"><span class="dot" id="syncDot"></span><span>Loading...</span></div>
+      <header class="top-bar">
+        <div class="brand-title"><span>🃏</span><span>CONQUER 41</span></div>
+        <div class="top-actions">
+          <div class="user-pill" id="tgUserBadge"><span class="dot offline"></span><span>Player • Online (1)</span></div>
+          <button type="button" class="mini-btn" onclick="goFullscreen()">⛶</button>
+          <button type="button" class="mini-btn" onclick="syncAllFromServer()">↻</button>
         </div>
-      </div>
+      </header>
 
-      <div class="lobby-card">
-        <div class="stats-strip">
-          <div class="stat-box"><span class="stat-num" id="statsWinsCount">0</span><span class="stat-lbl">ድል (W)</span></div>
-          <div class="stat-box"><span class="stat-num" id="statsLossesCount">0</span><span class="stat-lbl">ሽንፈት (L)</span></div>
-          <div class="stat-box"><span class="stat-num" id="statsTotalCount">0</span><span class="stat-lbl">ጠቅላላ</span></div>
-          <div class="stat-box"><span class="stat-num" id="botLevelBadge">መለስተኛ</span><span class="stat-lbl">🤖 ደረጃ</span></div>
-        </div>
-
-        <div class="bot-diff-bar">
-          <span class="bot-diff-label">🤖 የኮምፒተር ደረጃ:</span>
-          <div class="bot-diff-buttons" id="botDifficultyButtons">
-            <button type="button" class="bot-diff-btn" data-diff="easy" onclick="selectBotDifficulty('easy')">ቀላል</button>
-            <button type="button" class="bot-diff-btn active" data-diff="medium" onclick="selectBotDifficulty('medium')">መለስተኛ</button>
-            <button type="button" class="bot-diff-btn" data-diff="hard" onclick="selectBotDifficulty('hard')">ከባድ</button>
+      <div class="lobby-scroll">
+        <div class="panel">
+          <div class="panel-title">
+            <span>♠ ♥ የተጫዋቾች ብዛት &amp; ደረጃ</span>
+            <span id="selectedCountLabel" style="font-size:10px;color:var(--text-muted);">2P (54)</span>
           </div>
-        </div>
-
-        <div class="lobby-title">
-          <span>ተጫዋች ብዛት</span>
-          <span id="selectedCountLabel" style="font-size:11px;color:var(--text-muted);">2P (54)</span>
-        </div>
-        <div class="count-grid">
-          <button class="count-btn active" data-count="2" onclick="selectPlayerCount(2)">2P</button>
-          <button class="count-btn" data-count="3" onclick="selectPlayerCount(3)">3P</button>
-          <button class="count-btn" data-count="4" onclick="selectPlayerCount(4)">4P</button>
-          <button class="count-btn" data-count="5" onclick="selectPlayerCount(5)">5P</button>
-        </div>
-
-        <div class="action-grid">
-          <button class="primary" onclick="createGameRoom(false)">Public ክፍል</button>
-          <button class="secondary" onclick="createGameRoom(true)">Private ኮድ</button>
-        </div>
-
-        <div class="action-grid">
-          <button class="bot-btn" onclick="startSoloVsComputer()">🤖 ከኮምፒተር ጋር ተጫወት</button>
-          <button class="secondary" onclick="addComputerBotAndStart()">➕ ኮምፒተር ጨምር</button>
-        </div>
-
-        <div id="privateInviteBox" class="private-invite-box">
-          <div class="private-invite-head">
-            <span>🔒 Private ኮድ (ከዚህ በታች ያለውን ያጋሩ)</span>
-            <span id="privateInviteHint" style="color:#6ee7b7;font-size:10px;">ዝግጁ</span>
+          <div class="count-grid">
+            <button type="button" class="count-btn active" data-count="2" onclick="selectPlayerCount(2)">2P</button>
+            <button type="button" class="count-btn" data-count="3" onclick="selectPlayerCount(3)">3P</button>
+            <button type="button" class="count-btn" data-count="4" onclick="selectPlayerCount(4)">4P</button>
+            <button type="button" class="count-btn" data-count="5" onclick="selectPlayerCount(5)">5P</button>
           </div>
-          <div class="private-code-val" id="privateInviteCodeVal">------</div>
-          <div class="private-invite-actions">
-            <button type="button" class="primary" onclick="sendPrivateCodeToSelected()">✈ ላክ</button>
-            <button type="button" class="secondary" onclick="copyPrivateInviteCode()">📋 ቅዳ</button>
-            <button type="button" class="secondary" onclick="renewPrivateCode()">🔄 ቀይር</button>
+          <div class="bot-diff-row">
+            <button type="button" class="bot-diff-btn" data-bot-diff="easy" onclick="selectBotDifficulty('easy')">🟢 ቀላል (Easy)</button>
+            <button type="button" class="bot-diff-btn active" data-bot-diff="medium" onclick="selectBotDifficulty('medium')">🟡 መካከለኛ</button>
+            <button type="button" class="bot-diff-btn" data-bot-diff="hard" onclick="selectBotDifficulty('hard')">🔴 ከባድ (Hard)</button>
           </div>
-        </div>
+          <button type="button" class="btn-bot" onclick="startSoloVsComputer()">🤖 ከኮምፒተር ጋር ተጫወት (Solo vs Bot)</button>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="createGameRoom(false)">ክፍል ክፈት</button>
+            <button type="button" class="btn-gold" onclick="createGameRoom(true)">Private ኮድ</button>
+          </div>
+          <div id="privateInviteBox" style="display:none;margin-top:6px;padding:7px 8px;border-radius:9px;background:rgba(245,197,66,0.12);border:1px solid rgba(245,197,66,0.35);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span id="privateCodeDisplay" style="font-size:12px;font-weight:900;color:var(--gold);">ኮድ: ------</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="mini-btn" onclick="copyPrivateInviteCode()">📋 ቅዳ</button>
+                <button type="button" class="mini-btn" onclick="renewPrivateCode()">🔄 አድስ</button>
+                <button type="button" class="mini-btn" onclick="sendPrivateCodeToSelected()">📨 ላክ</button>
+              </div>
+            </div>
+            <div id="privateInviteHint" style="font-size:9.5px;color:var(--text-muted);margin-top:4px;"></div>
+          </div>
+          <div class="join-row">
+            <input id="roomCodeInput" class="code-input" type="text" maxlength="8" placeholder="ኮድ አስገባ" />
+            <button type="button" class="btn-secondary" onclick="joinByCode()">ግባ</button>
+          </div>
+          <div class="status-note" id="roomStatusText"></div>
 
-        <div class="join-row">
-          <input id="roomCodeInput" maxlength="8" placeholder="ኮድ ያስገቡ" />
-          <button class="primary" onclick="joinByCode()">ግባ</button>
-        </div>
-        <div id="roomStatusText" class="lobby-sub"></div>
-
-        <div class="online-users-box">
-          <div class="online-users-head">
-            <span id="onlineUsersCountLabel">🟢 ኦንላይን ያሉ (1)</span>
-            <div style="display:flex;gap:5px;align-items:center;">
-              <span id="onlinePresenceHint" style="font-size:10px;color:var(--text-muted);">Join ብለው ይጠይቁ</span>
-              <button type="button" class="mini-btn" onclick="refreshOnlineUsersNow()">↻</button>
+          <div class="stats-strip">
+            <div class="stat-box">
+              <div class="stat-num" id="statWinsVal">0</div>
+              <div class="stat-lbl">ድል (Wins)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statLossesVal">0</div>
+              <div class="stat-lbl">ሽንፈት (Losses)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statWinRateVal">0%</div>
+              <div class="stat-lbl">የማሸነፍ መጠን</div>
             </div>
           </div>
-          <div id="onlineUsersList" class="online-users-list"></div>
         </div>
-      </div>
 
-      <div class="lobby-card">
-        <div class="lobby-title">
-          <span id="waitingRoomsTitle">♦ የሚጠብቁ ቦታዎች</span>
-          <div style="display:flex;gap:5px;align-items:center;">
-            <span id="totalWaitingPlayersText" style="font-size:10px;color:#fde68a;">⏳ የሚጠብቁ ተጫዋቾች: 0</span>
-            <button class="mini-btn" onclick="cleanupStaleWaitingRooms()">🧹 አጽዳ</button>
-            <button class="mini-btn" onclick="fetchPublicRooms()">↻</button>
+        <div class="panel">
+          <div class="panel-title">
+            <span id="onlineUsersCountLabel">🟢 ኦንላይን ያሉ (1)</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="onlinePresenceHint" style="font-size:9.5px;color:#86efac;">በራሱ እየታደሰ ነው</span>
+              <button type="button" class="mini-btn" onclick="refreshOnlineUsersNow()">↻ አድስ</button>
+            </div>
+          </div>
+          <div class="online-users-list" id="onlineUsersList">
+            <div class="empty-box" style="padding:6px;">ሌላ ተጫዋች ኦንላይን ሲገባ እዚህ ይታያል — ወይም «🤖 ከኮምፒተር ጋር ተጫወት» ይጫኑ።</div>
           </div>
         </div>
-        <div id="availableRoomsList" class="rooms-list">
-          <div class="empty-box">በመጫን ላይ...</div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span id="waitingRoomsTitle">♦ የሚጠብቁ ቦታዎች (0 • 0P)</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="totalWaitingPlayersText" style="font-size:9.5px;color:var(--gold);">⏳ የሚጠብቁ ተጫዋቾች: 0</span>
+              <button type="button" class="mini-btn" onclick="cleanupStaleWaitingRooms()">🧹 አጽዳ</button>
+            </div>
+          </div>
+          <div class="room-list" id="availableRoomsList">
+            <div class="empty-box">♠ ♥ ኦንላይን ካለ ሰው «Join» ይጠይቁ ወይም «🤖 Bot» ይጫኑ</div>
+          </div>
+        </div>
+
+        <div class="panel rules-box">
+          <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
+          <p><b>1. ካርድና ነጥብ፡</b> 2P = 54 ካርድ (1 ዴክ + 2 ጆከር)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 ጆከር)። <b>A = 11</b> (በRUN ላይ 1 ወይም 11)፣ <b>2–10 = ነጥባቸው</b>፣ <b>J, Q, K = 10</b>፣ <b>JK = ጆከር</b>።</p>
+          <p><b>2. መክፈት (41 ነጥብ)፡</b> ቢያንስ <b>41 ነጥብ</b> (Set / Run) ወይም <b>3 Set (3 ትሪስ)</b> ማውረድ። ጆከር በአንድ ቦታ <b>1 ብቻ</b>።</p>
+          <p><b>3. የጆከር ህግ፡</b> የተገለጠው ካርድ ቀለም (ቀይ/ጥቁር) ካለው <b>ላይ / ታች / ጎን / ላይና ታች</b> 2 ካርዶች እንደ ጆከር ይቆጠራሉ።</p>
+          <p><b>4. ተራ &amp; ጊዜ፡</b> እያንዳንዱ ተራ <b>40 ሰከንድ</b> ነው፤ ጊዜው ካለቀ ተጫዋቹ ይሸነፋል።</p>
         </div>
       </div>
     </section>
 
     <section id="waitScreen" class="screen">
-      <div class="topbar">
-        <div class="brand"><span>⏳ በመጠባበቅ ላይ</span></div>
-        <button class="mini-btn" onclick="cancelOutgoingJoinRequest()">ተመለስ</button>
-      </div>
-      <div class="wait-center">
-        <div class="lobby-title" id="waitScreenTitle">Join ጥያቄ ተልኳል</div>
-        <div class="countdown-num" id="waitSeconds">60</div>
-        <div class="lobby-sub" id="waitRoomInfo">የተጠየቀው ተጫዋች ምላሽ እየተጠበቀ ነው...</div>
-        <div id="waitPlayersChips" class="players-chips"></div>
-        <div class="lobby-sub" id="waitPlayersCountText">60 ሰከንድ ውስጥ ካልመለሰ ወደ ሎቢ ይመለሳሉ</div>
-        <button class="secondary" onclick="cancelOutgoingJoinRequest()">ሰርዝና ተመለስ</button>
+      <header class="top-bar">
+        <div class="brand-title"><span>⏳</span><span id="waitScreenTitle">የመጠባበቂያ ክፍል</span></div>
+        <div class="top-actions">
+          <button type="button" class="mini-btn" onclick="cancelOutgoingJoinRequest()">ሰርዝ</button>
+        </div>
+      </header>
+      <div class="joker-pre-wrap">
+        <div class="joker-pre-card">
+          <div class="joker-pre-title">⏱ <span id="waitSeconds">60</span>s</div>
+          <div class="joker-pre-sub" id="waitRoomInfo">የተጫዋቹ ምላሽ እየተጠበቀ ነው...</div>
+          <div id="waitPlayersChips" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;"></div>
+          <div id="waitPlayersCountText" style="font-size:10.5px;color:var(--text-muted);margin-bottom:12px;"></div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button type="button" class="btn-bot" style="margin-top:0;" onclick="addComputerBotAndStart()">🤖 ከኮምፒተር (Bot) ጋር ጀምር</button>
+            <button type="button" class="btn-secondary" onclick="cancelOutgoingJoinRequest()">ተመለስ</button>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="jokerPreTableScreen" class="screen">
-      <div class="topbar">
-        <div class="brand"><span>★ ጆከር መሰየሚያ</span></div>
-        <button class="mini-btn" onclick="returnToLobby()">Lobby</button>
-      </div>
-      <div class="joker-pre-card">
-        <div class="joker-pre-title" id="jokerPreTableTitle">★ የጆከር ሎቢ (መሰየሚያ)</div>
-        <div class="joker-pre-sub" id="jokerPreTableSub">አንዱን ሲመርጡ ወዲያው ወደ መጫወቻው ጠረጴዛ ይገባሉ</div>
-        <div class="joker-pre-choices" id="jokerPreTableChoices">
-          <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="selectAndLockJokerInPreTable('ላይ')">⬆ ላይ</button>
-          <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="selectAndLockJokerInPreTable('ታች')">⬇ ታች</button>
-          <button type="button" class="joker-choice-btn" data-joker-mode="ጎን" onclick="selectAndLockJokerInPreTable('ጎን')">↔ ጎን</button>
-          <button type="button" class="joker-choice-btn" data-joker-mode="ላይና ታች" onclick="selectAndLockJokerInPreTable('ላይና ታች')">↕ ላይና ታች</button>
+      <header class="top-bar">
+        <div class="brand-title"><span>★</span><span>የጆከር ሎቢ</span></div>
+        <div class="top-actions">
+          <button type="button" class="mini-btn" onclick="showScreen('homeScreen')">ሎቢ</button>
         </div>
-        <button type="button" class="primary" id="btnProceedToCardBoard" style="width:100%;max-width:320px;" onclick="proceedToCardBoard()">▶ ወደ ካርታ ጠረጴዛ ግባ</button>
+      </header>
+      <div class="joker-pre-wrap">
+        <div class="joker-pre-card">
+          <div class="joker-pre-title" id="jokerPreTableTitle">★ የጆከር ሎቢ (መሰየሚያ)</div>
+          <div class="joker-pre-sub" id="jokerPreTableSub">አንዱን ሲመርጡ ወዲያው ወደ መጫወቻው ጠረጴዛ ይገባሉ</div>
+          <div class="joker-choice-grid" id="jokerPreTableChoices">
+            <button type="button" class="joker-choice-btn active" data-joker-mode="ላይ" onclick="selectAndLockJokerInPreTable('ላይ')">⬆ ላይ</button>
+            <button type="button" class="joker-choice-btn" data-joker-mode="ጎን" onclick="selectAndLockJokerInPreTable('ጎን')">↔ ጎን</button>
+            <button type="button" class="joker-choice-btn" data-joker-mode="ላይና ታች" onclick="selectAndLockJokerInPreTable('ላይና ታች')">↕ ላይና ታች</button>
+            <button type="button" class="joker-choice-btn" data-joker-mode="ታች" onclick="selectAndLockJokerInPreTable('ታች')">⬇ ታች</button>
+          </div>
+          <button type="button" class="btn-primary" style="width:100%;" onclick="proceedToCardBoard()">▶ ወደ ጠረጴዛ ግባ</button>
+        </div>
       </div>
     </section>
 
-    <section id="tableScreen" class="screen">
-      <div class="table-hud">
-        <div class="hud-group">
-          <span class="hud-pill" id="statsPlayerName">@Player</span>
-          <span class="hud-pill" id="deckInfo">2P (54)</span>
-          <span class="hud-pill" id="openStatus">0/41</span>
+    <section id="tableScreen" class="screen table-screen">
+      <div class="table-hud-top">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button type="button" class="mini-btn" onclick="returnToLobby()">←</button>
+          <span class="hud-pill gold" id="drawTurnStatus">...</span>
+          <span class="hud-pill" id="discardTimerBadge">⏱ 40s</span>
         </div>
-        <div class="hud-group">
-          <span class="timer-pill" id="discardTimerBadge">⏱ 40s</span>
-          <button class="mini-btn" onclick="toggleChatDrawer()">💬 ቻት<span class="chat-badge" id="chatUnreadBadge" style="display:none;">0</span></button>
-          <button class="mini-btn" onclick="returnToLobby()">Lobby</button>
-          <button class="mini-btn" onclick="syncAllFromServer()" title="አድስ">↻</button>
-          <button class="mini-btn" onclick="goFullscreen()" title="ሙሉ ስክሪን">⛶</button>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="hud-pill" id="openStatus">0pt</span>
+          <button type="button" class="mini-btn" onclick="syncAllFromServer()">↻</button>
         </div>
       </div>
 
-      <div id="chatDrawer" class="chat-drawer">
-        <div id="chatMessagesBox" class="chat-messages"></div>
-        <div class="chat-quick-row">
-          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('እሺ እንቀጥል!')">እሺ እንቀጥል!</button>
-          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('በርታ! 41 ጥሩ ነው')">በርታ! 41 ጥሩ ነው</button>
-          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('ትንሽ ዘገዩ እኮ 😅')">ትንሽ ዘገዩ እኮ 😅</button>
-          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('የእርስዎ ተራ ነው')">የእርስዎ ተራ ነው</button>
-          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('ጥሩ ጨዋታ! 👏')">ጥሩ ጨዋታ! 👏</button>
-        </div>
-        <div class="chat-input-row">
-          <input id="chatInput" maxlength="140" placeholder="መልዕክት ይጻፉ..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage();}" />
-          <button type="button" onclick="sendChatMessage()">ላክ</button>
-        </div>
+      <div class="opponent-arc-wrap">
+        <div class="opponent-top-label" id="opponentTopLabel">OPP</div>
+        <div class="opponent-arc-row" id="opponentArcRow"></div>
       </div>
 
-      <div id="playersStrip" class="players-strip"></div>
-      <div id="meldsContainer" class="melds-area" title="የወረዱ Set እና Run ጥምረቶች"></div>
+      <div class="players-strip" id="playersStrip"></div>
 
-      <div class="felt-board" id="feltBoard">
-        <div class="opponent-arc-wrap">
-          <div class="opponent-top-label" id="opponentTopLabel">OPP</div>
-          <div class="opponent-arc-row" id="opponentArcRow"></div>
-        </div>
-
-        <div class="piles-row" id="wideDiscardZone" onclick="handleWideDiscardTap(event)">
-          <div class="pile-box" onclick="event.stopPropagation(); drawOneCard();">
-            <div class="pile-visual-wrap">
-              <div class="turned-card black" id="turnedJokerCard" title="የተገለበጠ ካርድ">♠</div>
-              <div class="deck-card" id="deckCount">26</div>
-            </div>
-            <div class="pile-label">DECK</div>
-            <div class="joker-dir-tag" id="jokerDirectionBadge">ላይ</div>
+      <div class="center-table-area">
+        <div class="piles-row">
+          <div class="pile-slot" onclick="drawOneCard()">
+            <div class="pile-back" id="deckCount">26</div>
+            <div class="pile-label" id="deckInfo">DECK</div>
           </div>
 
-          <div class="pile-box" onclick="handleDiscardPileTap(event)">
+          <div class="pile-slot" onclick="handleDiscardPileTap(event)">
             <div class="discard-stack-slot" id="discardStackSlot">
               <div class="pile-empty" id="discardTop">ባዶ</div>
             </div>
             <div class="pile-label">DISCARD</div>
           </div>
-        </div>
 
-        <div class="table-center-hint" id="drawTurnStatus">...</div>
-      </div>
-
-      <div class="my-hand-panel">
-        <div class="hand-top-bar">
-          <span id="selectedSummary" style="color:var(--gold);font-weight:800;">ተመርጠዋል: 0</span>
-          <div class="hand-actions">
-            <button class="act-btn act-sort" id="btnAutoSort" onclick="autoArrangeHand()">ደርድር</button>
-            <button class="act-btn act-draw" id="btnDraw" onclick="drawOneCard()">ስብ</button>
-            <button class="act-btn act-open" id="btnOpen" onclick="openMeld41()">ውረድ 41</button>
-            <button class="act-btn act-layoff" id="btnLayOff" onclick="layOffCard()">ገቢ</button>
-            <button class="act-btn act-swap" id="btnSwapJoker" onclick="swapJokerWithHandCard()">★ ቀይር</button>
-            <button class="act-btn act-discard" id="btnDiscard" onclick="discardCard()">ጣል</button>
+          <div class="turned-card-box">
+            <div class="turned-card red" id="turnedJokerCard">
+              <span>4</span>
+              <span class="turned-center">♦</span>
+              <span>♦</span>
+            </div>
+            <div class="joker-dir-badge" id="jokerDirectionBadge">ላይ</div>
           </div>
         </div>
 
-        <div id="jokerCardPickerBar" class="joker-card-picker-bar">
-          <span class="joker-picker-label" id="jokerCardPickerLabel">★ የትኛውን ጆከር ይሰይምልክ?</span>
-          <div class="joker-picker-buttons" id="jokerCardPickerButtons"></div>
+        <div class="wide-discard-zone" id="wideDiscardZone" onclick="handleWideDiscardTap(event)">
+          <div class="wide-discard-hint">ጥምረቶች (Melds) • 1 ካርድ መርጠው እዚህ ቢነኩ ይጣላል</div>
+          <div class="melds-container" id="meldsContainer"></div>
+        </div>
+      </div>
+
+      <div class="player-dock">
+        <div class="joker-picker-bar" id="jokerCardPickerBar">
+          <span class="joker-picker-label" id="jokerCardPickerLabel">★ 2 ጆከር አሉህ — የትኛውን ጆከር ይሁን?</span>
+          <div id="jokerCardPickerButtons" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
         </div>
 
-        <div id="detectedGroupsBar" class="detected-groups"></div>
-        <div id="handRow" class="hand-row"></div>
+        <div class="hand-row" id="handRow"></div>
+
+        <div class="dock-info-line">
+          <span id="selectedSummary">ተመርጠዋል: 0</span>
+          <span id="soundStatusText">🔊 ድምጽ: በርቷል</span>
+        </div>
+
+        <div class="detected-groups-bar" id="detectedGroupsBar"></div>
+
+        <div class="action-bar">
+          <button type="button" class="act-btn act-draw" id="btnDraw" onclick="drawOneCard()">ስብ</button>
+          <button type="button" class="act-btn act-open" id="btnOpen" onclick="openMeld41()">ክፈት</button>
+          <button type="button" class="act-btn act-layoff" id="btnLayOff" onclick="layOffCard()">ገቢ</button>
+          <button type="button" class="act-btn act-swap" id="btnSwapJoker" onclick="swapJokerWithHandCard()">ቀይር</button>
+          <button type="button" class="act-btn act-discard" id="btnDiscard" onclick="discardCard()">ጣል</button>
+          <button type="button" class="act-btn act-sort" id="btnAutoSort" onclick="autoArrangeHand(false)">ደርድር</button>
+        </div>
+      </div>
+
+      <button type="button" class="chat-fab" id="chatFabBtn" onclick="toggleChatDrawer()">
+        <span>💬</span>
+        <span class="chat-unread-badge" id="chatUnreadBadge" style="display:none;">0</span>
+      </button>
+
+      <div class="chat-drawer" id="chatDrawer">
+        <div class="chat-drawer-head">
+          <span>💬 የጠረጴዛ ቻት</span>
+          <button type="button" class="mini-btn" onclick="toggleChatDrawer()">✕</button>
+        </div>
+        <div class="chat-messages-box" id="chatMessagesBox"></div>
+        <div class="chat-quick-row">
+          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('ተራዎ ነው!')">ተራዎ ነው!</button>
+          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('41 ገባሁ!')">41 ገባሁ!</button>
+          <button type="button" class="chat-quick-btn" onclick="sendQuickChat('ጥሩ ጨዋታ!')">ጥሩ ጨዋታ!</button>
+        </div>
+        <div class="chat-input-row">
+          <input id="chatInput" class="chat-input" type="text" maxlength="140" placeholder="መልዕክት ይጻፉ..." onkeydown="if(event.key==='Enter')sendChatMessage()" />
+          <button type="button" class="mini-btn" onclick="sendChatMessage()">ላክ</button>
+        </div>
       </div>
     </section>
-  </div>
 
-  <div id="endOverlay" class="end-overlay">
-    <div class="end-card" id="endResultCard">
-      <div class="end-title" id="endTitleText">❌ ተሸንፈዋል (You Lost)</div>
-      <div class="end-sub" id="endSubtitleText">አሸናፊው ያወረዳቸው ጥምረቶች</div>
-      <div class="loss-stats-box">
-        <span id="lossRemainingCardsText">ቀሪ ካርድ: 0</span>
-        <span id="lossOpenedPointsText">የተከፈተ ነጥብ: 0</span>
-        <span id="lossRecordText">ድል / ሽንፈት: 0 / 0</span>
-      </div>
-      <div class="winner-melds-stack" id="winnerMeldsStack"></div>
-      <div class="rematch-status" id="rematchStatusBanner"></div>
-      <div class="end-actions" id="endDefaultActions">
-        <button type="button" class="primary" id="btnRematchRequest" onclick="requestRematch()">እንደገና ይጫወቱ</button>
-        <button type="button" class="secondary" onclick="returnToLobby()">ወደ ሎቢ ይመለሱ</button>
-      </div>
-      <div class="end-actions" id="endIncomingPromptActions" style="display:none;">
-        <button type="button" class="primary" onclick="respondToRematch(true)">✅ እቀበላለሁ</button>
-        <button type="button" class="secondary" onclick="respondToRematch(false)">❌ አልቀበልም</button>
+    <div class="end-overlay" id="endOverlay">
+      <div class="end-card" id="endResultCard">
+        <div class="end-title" id="endTitleText">ጨዋታው አልቋል</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;" id="endSubtitleText"></div>
+        <div class="loss-summary-box">
+          <div id="lossRemainingCardsText">ቀሪ ካርድ: 0</div>
+          <div id="lossOpenedPointsText">የተከፈተ ነጥብ: 0</div>
+          <div id="lossRecordText">ድል / ሽንፈት: 0 / 0</div>
+        </div>
+        <div class="winner-melds-stack" id="winnerMeldsStack"></div>
+        <div class="rematch-status-banner" id="rematchStatusBanner" style="display:none;"></div>
+        <div class="end-actions" id="endDefaultActions">
+          <button type="button" class="btn-gold" onclick="requestRematch()">🔁 እንደገና ይጫወቱ</button>
+          <button type="button" class="btn-secondary" onclick="returnToLobby()">🏠 ወደ ሎቢ</button>
+        </div>
+        <div class="end-actions" id="endIncomingPromptActions" style="display:none;">
+          <button type="button" class="btn-primary" onclick="respondToRematch(true)">✅ እሺ (Accept)</button>
+          <button type="button" class="btn-secondary" onclick="respondToRematch(false)">❌ አልቀበልም</button>
+        </div>
       </div>
     </div>
   </div>
-
   <script>
     (function () {
-      "use strict";
+      const SUPABASE_URL = "https://nhlbnhrykjxdzckbqktt.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5obGJuaHJ5a2p4ZHpja2Jxa3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjQyNjIsImV4cCI6MjA4OTUwMDI2Mn0.w3w9gH91Z09U40G85M0h57r-69-o7o80q_8x7-0-88k";
 
-      const SUPABASE_URL = "https://qukdbefoepfqqjvwakkl.supabase.co";
-      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1a2RiZWZvZXBmcXFqdndha2tsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyMjczNzAsImV4cCI6MjA4NzgwMzM3MH0.uE_5uK93q8x6n607n46d7V5I-20L1993_pE2v666778";
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        realtime: { params: { eventsPerSecond: 20 } }
-      }) : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#061811");
+          if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#061811");
+        } catch (e) {}
+      }
 
-      let onlineReady = false, backendReachable = false, hasOnlinePlayersTable = false;
-      let currentRoom = null, roomPlayers = [], gameState = null, playerCount = 2;
-      let myHand = [], selectedIds = new Set(), hasOpened = false, totalOpenedPoints = 0, pickedDiscardThisTurn = false;
-      let publicRooms = [], roomChannel = null, lobbyChannel = null, presenceChannel = null, onlineUsersMap = {};
-      let currentScreen = "homeScreen", lobbyCountdownActive = false, waitTimer = 60, botTurnTimer = null;
-      let matchRoundCounter = 0, recordedWinnerForMatch = null, soundMuted = false, audioCtx = null;
-      let chatMessages = [], chatDrawerOpen = false, unreadChatCount = 0;
-      let privateCodeData = null, outgoingJoinTarget = null, incomingJoinRequest = null;
-      let jokerLockedForRound = false, jokerPickerKeyForRound = null, drawnJokerMode = null, preferredJokerCardId = null;
-      let isSyncingNow = false, isFetchingRooms = false, isWritingPresence = false;
-      const laidOffCardIdsThisTurn = new Set();
-      let rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
+      function syncTelegramViewport() {
+        const shell = document.querySelector(".app-shell");
+        if (!shell) return;
+        const vh = (tg && tg.viewportStableHeight) ? tg.viewportStableHeight : window.innerHeight;
+        if (vh && vh > 240) {
+          shell.style.height = vh + "px";
+        }
+      }
+      syncTelegramViewport();
+      window.addEventListener("resize", syncTelegramViewport);
+      if (tg && typeof tg.onEvent === "function") {
+        try { tg.onEvent("viewportChanged", syncTelegramViewport); } catch (e) {}
+      }
 
-      const JOIN_REQUEST_TIMEOUT_SEC = 60, DISCARD_TIMEOUT_SEC = 40, MAX_WAITING_SEATS = 2, MAX_WILDS_PER_MELD = 1;
-      const ONLINE_TTL_MS = 25000;
-      const JOKER_MODES = ["ላይ", "ታች", "ጎን", "ላይና ታች"];
-      const SUITS = ["spades", "hearts", "diamonds", "clubs"];
-      const BLACK_SUITS = ["spades", "clubs"];
+      const sb = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            realtime: { params: { eventsPerSecond: 12 } }
+          })
+        : null;
+
+      const SUITS = ["spades", "hearts", "clubs", "diamonds"];
       const RED_SUITS = ["hearts", "diamonds"];
+      const BLACK_SUITS = ["spades", "clubs"];
       const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-      const suitSym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣", joker: "★" };
+      const JOKER_MODES = ["ላይ", "ጎን", "ላይና ታች", "ታች"];
+      const suitSym = { spades: "♠", hearts: "♥", clubs: "♣", diamonds: "♦" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
 
-      function safeNum(val, fallback) {
-        const n = Number(val);
+      const MAX_WILDS_PER_MELD = 1;
+      const MAX_WAITING_SEATS = 4;
+      const DISCARD_TIMEOUT_SEC = 40;
+      const JOIN_REQUEST_TIMEOUT_SEC = 60;
+      const ONLINE_TTL_MS = 18000;
+
+      function safeNum(v, fallback) {
+        const n = Number(v);
         return Number.isFinite(n) ? n : (fallback || 0);
+      }
+
+      function resolvePlayerIdentity() {
+        let tgUser = null;
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          tgUser = tg.initDataUnsafe.user;
+        }
+        if (!tgUser && tg && tg.initData) {
+          try {
+            const params = new URLSearchParams(tg.initData);
+            const rawUser = params.get("user");
+            if (rawUser) tgUser = JSON.parse(rawUser);
+          } catch (e) {}
+        }
+        if (!tgUser && window.location.hash) {
+          try {
+            const hashStr = window.location.hash.replace(/^#/, "");
+            const hParams = new URLSearchParams(hashStr);
+            const tgWebAppData = hParams.get("tgWebAppData");
+            if (tgWebAppData) {
+              const dParams = new URLSearchParams(tgWebAppData);
+              const rawUser = dParams.get("user");
+              if (rawUser) tgUser = JSON.parse(rawUser);
+            }
+          } catch (e) {}
+        }
+        if (tgUser && tgUser.id) {
+          const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim();
+          const uname = tgUser.username ? "@" + tgUser.username : "";
+          const chosenName = fullName || uname || ("Player_" + String(tgUser.id).slice(-4));
+          try {
+            localStorage.setItem("c41_tg_name", chosenName);
+            localStorage.setItem("c41_tg_key", "tg_" + tgUser.id);
+          } catch (e) {}
+          return {
+            key: "tg_" + tgUser.id,
+            name: chosenName
+          };
+        }
+        let savedKey = "";
+        let savedName = "";
+        try {
+          savedKey = localStorage.getItem("c41_tg_key") || localStorage.getItem("c41_guest_key") || "";
+          savedName = localStorage.getItem("c41_tg_name") || localStorage.getItem("c41_guest_name") || "";
+        } catch (e) {}
+        if (!savedKey) {
+          savedKey = "guest_" + Math.random().toString(36).substring(2, 9);
+          try { localStorage.setItem("c41_guest_key", savedKey); } catch (e) {}
+        }
+        if (!savedName) {
+          savedName = "Player_" + savedKey.slice(-4).toUpperCase();
+          try { localStorage.setItem("c41_guest_name", savedName); } catch (e) {}
+        }
+        return { key: savedKey, name: savedName };
+      }
+
+      const identity = resolvePlayerIdentity();
+      const myPlayerKey = identity.key;
+      const myDisplayName = identity.name;
+
+      let playerCount = 2;
+      let botDifficulty = "medium";
+      let currentRoom = null;
+      let roomPlayers = [];
+      let gameState = null;
+      let myHand = [];
+      let selectedIds = new Set();
+      let hasOpened = false;
+      let totalOpenedPoints = 0;
+      let publicRooms = [];
+      let roomChannel = null;
+      let lobbyChannel = null;
+      let presenceChannel = null;
+      let currentScreen = "homeScreen";
+      let waitTimer = JOIN_REQUEST_TIMEOUT_SEC;
+      let lobbyCountdownActive = false;
+      let backendReachable = false;
+      let onlineReady = false;
+      let isFetchingRooms = false;
+      let isSyncingNow = false;
+      let isWritingPresence = false;
+      let isCleaningOffline = false;
+      let hasOnlinePlayersTable = false;
+      let drawnJokerMode = "ላይ";
+      let jokerLockedForRound = false;
+      let jokerPickerKeyForRound = null;
+      let preferredJokerCardId = null;
+      let pickedDiscardThisTurn = false;
+      let botTurnTimer = null;
+      let soundEnabled = true;
+      let audioCtx = null;
+      let matchRoundCounter = 0;
+      let recordedWinnerForMatch = null;
+      let privateCodeData = null;
+      window.__PRIVATE_ONLY_CODE_MODE__ = false;
+      let chatDrawerOpen = false;
+      let unreadChatCount = 0;
+      let chatMessages = [];
+      let onlineUsersMap = {};
+      let outgoingJoinTarget = null;
+      let incomingJoinRequest = null;
+      const laidOffCardIdsThisTurn = new Set();
+
+      let rematchState = {
+        requesterKey: null,
+        requesterName: null,
+        declinedByName: null,
+        acceptedKeys: []
+      };
+
+      const STATS_STORAGE_KEY = "conquer41_stats_" + myPlayerKey;
+      let matchStats = { wins: 0, losses: 0 };
+      try {
+        const rawStats = localStorage.getItem(STATS_STORAGE_KEY);
+        if (rawStats) {
+          const parsed = JSON.parse(rawStats);
+          matchStats = {
+            wins: Math.max(0, safeNum(parsed && parsed.wins, 0)),
+            losses: Math.max(0, safeNum(parsed && parsed.losses, 0))
+          };
+        }
+      } catch (e) {}
+
+      function saveAndRenderStats() {
+        try {
+          localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(matchStats));
+        } catch (e) {}
+        const w = safeNum(matchStats.wins, 0);
+        const l = safeNum(matchStats.losses, 0);
+        const total = w + l;
+        const rate = total > 0 ? Math.round((w / total) * 100) : 0;
+        setText("statWinsVal", String(w));
+        setText("statLossesVal", String(l));
+        setText("statWinRateVal", rate + "%");
+      }
+
+      function getBotLabel(diff) {
+        if (diff === "easy") return "Bot (ቀላል)";
+        if (diff === "hard") return "Bot (ከባድ)";
+        return "Bot (መካከለኛ)";
+      }
+
+      function initBotDifficultyUI() {
+        document.querySelectorAll(".bot-diff-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-bot-diff") === botDifficulty);
+        });
+      }
+
+      window.selectBotDifficulty = function (diff) {
+        if (diff !== "easy" && diff !== "medium" && diff !== "hard") return;
+        botDifficulty = diff;
+        initBotDifficultyUI();
+        roomPlayers = roomPlayers.map(function (p) {
+          if (p && p.is_bot) {
+            return Object.assign({}, p, { bot_difficulty: diff, display_name: getBotLabel(diff) });
+          }
+          return p;
+        });
+        renderPlayersStrip();
+        renderOpponentTopArc();
+        showToast("🤖 የኮምፒተር ደረጃ: " + getBotLabel(diff));
+      };
+
+      function isBotPlayer(p) {
+        return Boolean(p && (p.is_bot || String(p.player_key || "").indexOf("bot_") === 0));
+      }
+
+      function hasBotInMatch() {
+        return Array.isArray(roomPlayers) && roomPlayers.some(isBotPlayer);
       }
 
       function isLocalOrRelayRoom(roomObj) {
         if (!roomObj || !roomObj.id) return true;
         const idStr = String(roomObj.id);
-        return idStr.indexOf("local-") === 0 || idStr.indexOf("bot-") === 0 || idStr.indexOf("join_room_") === 0;
+        return idStr.indexOf("local-") === 0 || idStr.indexOf("bot-room-") === 0 || idStr.indexOf("join_room_") === 0;
       }
 
       function canUseSupabaseDB() {
         return Boolean(sb && backendReachable && currentRoom && !isLocalOrRelayRoom(currentRoom));
       }
 
-      function hasOpened41() {
-        if (safeNum(totalOpenedPoints, 0) >= 41) return true;
-        const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
-        if (me && safeNum(me.opened_points, 0) >= 41) return true;
-        return false;
+      function isPrivateCodeOnlyActive() {
+        return Boolean(window.__PRIVATE_ONLY_CODE_MODE__ || (privateCodeData && privateCodeData.code));
       }
 
-      function has14StarterCards() { return Array.isArray(myHand) && myHand.length >= 14; }
-      function mustDrawBeforeDiscard() {
-        if (!gameState) return false;
-        if (Array.isArray(myHand) && myHand.length >= 14) return false;
-        return !gameState.has_drawn_this_turn;
+      function hasHumanOpponentInRoom() {
+        if (!Array.isArray(roomPlayers)) return false;
+        return roomPlayers.some(function (p) {
+          return p && p.player_key && p.player_key !== myPlayerKey && !isBotPlayer(p);
+        });
       }
-      function mustOpen41BeforeDiscard() {
-        if (hasOpened41()) return false;
-        return Boolean(pickedDiscardThisTurn);
+
+      function hasAnyOpponentInRoom() {
+        if (!Array.isArray(roomPlayers)) return false;
+        return roomPlayers.some(function (p) {
+          return p && p.player_key && p.player_key !== myPlayerKey;
+        });
       }
+
+      function syncLaidOffIdsFromHand(cards) {
+        laidOffCardIdsThisTurn.clear();
+        if (!Array.isArray(cards)) return;
+        cards.forEach(function (c) {
+          if (c && c.laid_off_this_turn) laidOffCardIdsThisTurn.add(c.id);
+        });
+      }
+
       function isCardLaidOffBlocked(card) {
         if (!card) return false;
-        return Boolean(card.laid_off_this_turn || card.is_laid_off || (card.id && laidOffCardIdsThisTurn.has(card.id)));
+        return Boolean(card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id));
       }
-      function syncLaidOffIdsFromHand(handList) {
-        laidOffCardIdsThisTurn.clear();
-        if (!Array.isArray(handList)) return;
-        handList.forEach(function (c) {
-          if (c && (c.laid_off_this_turn || c.is_laid_off) && c.id) laidOffCardIdsThisTurn.add(c.id);
-        });
+
+      function hasOpened41() {
+        return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= 41);
       }
-      function isBotPlayer(p) {
-        if (!p) return false;
-        return Boolean(p.is_bot || (typeof p.player_key === "string" && p.player_key.indexOf("bot_") === 0));
+
+      function has14StarterCards() {
+        const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
+        return Boolean((me && me.is_starter) || (gameState && gameState.current_turn_key === myPlayerKey && myHand.length >= 14));
       }
-      function hasBotInMatch() { return Array.isArray(roomPlayers) && roomPlayers.some(isBotPlayer); }
-      function hasHumanOpponentInRoom() {
-        return Array.isArray(roomPlayers) && roomPlayers.some(function (p) { return p && p.player_key !== myPlayerKey && !isBotPlayer(p); });
+
+      function mustDrawBeforeDiscard() {
+        if (!isMyTurn()) return false;
+        if (myHand.length >= 14) return false;
+        if (gameState && gameState.is_opening_phase && has14StarterCards()) return false;
+        return !(gameState && gameState.has_drawn_this_turn);
       }
-      function hasAnyOpponentInRoom() {
-        return Array.isArray(roomPlayers) && roomPlayers.some(function (p) { return p && p.player_key !== myPlayerKey; });
+
+      function mustOpen41BeforeDiscard() {
+        return Boolean(isMyTurn() && pickedDiscardThisTurn && !hasOpened41());
       }
-      function isPrivateCodeOnlyActive() { return Boolean(window.__PRIVATE_ONLY_CODE_MODE__ || privateCodeData); }
+
       function setPrivateCodeData(code, roomObj) {
-        privateCodeData = { code: code, room: roomObj };
-        if (code) window.__PRIVATE_ONLY_CODE_MODE__ = true;
+        if (!code) {
+          privateCodeData = null;
+          renderPrivateInviteBox();
+          return;
+        }
+        privateCodeData = {
+          code: String(code).toUpperCase(),
+          room: roomObj || currentRoom || null
+        };
         renderPrivateInviteBox();
       }
+
       function renderPrivateInviteBox() {
         const box = document.getElementById("privateInviteBox");
-        const valEl = document.getElementById("privateInviteCodeVal");
+        const codeEl = document.getElementById("privateCodeDisplay");
         if (!box) return;
-        if (privateCodeData && privateCodeData.code) {
-          box.classList.add("active");
-          if (valEl) valEl.textContent = privateCodeData.code;
-        } else {
-          box.classList.remove("active");
-          if (valEl) valEl.textContent = "------";
+        const code = privateCodeData && privateCodeData.code ? privateCodeData.code : "";
+        if (!code) {
+          box.style.display = "none";
+          return;
+        }
+        box.style.display = "block";
+        if (codeEl) codeEl.textContent = "Private ኮድ: " + code;
+      }
+
+      function ensureAudioContext() {
+        if (!soundEnabled) return null;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+          return audioCtx;
+        } catch (e) {
+          return null;
         }
       }
-      function getBotLabel(diff) {
-        if (diff === "easy") return "ኮምፒተር (ቀላል)";
-        if (diff === "hard") return "ኮምፒተር (ከባድ)";
-        return "ኮምፒተር (መለስተኛ)";
-      }
 
-      function loadMatchStats() {
-        try {
-          const raw = localStorage.getItem("conquer41_stats_v1");
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            return { wins: Math.max(0, Number(parsed.wins) || 0), losses: Math.max(0, Number(parsed.losses) || 0) };
-          }
-        } catch (e) {}
-        return { wins: 0, losses: 0 };
-      }
-
-      let matchStats = loadMatchStats();
-
-      function saveAndRenderStats() {
-        try { localStorage.setItem("conquer41_stats_v1", JSON.stringify(matchStats)); } catch (e) {}
-        const total = matchStats.wins + matchStats.losses;
-        const wEl = document.getElementById("statsWinsCount");
-        const lEl = document.getElementById("statsLossesCount");
-        const tEl = document.getElementById("statsTotalCount");
-        if (wEl) wEl.textContent = String(matchStats.wins);
-        if (lEl) lEl.textContent = String(matchStats.losses);
-        if (tEl) tEl.textContent = String(total);
-      }
-
-      function loadBotDifficulty() {
-        try {
-          const saved = localStorage.getItem("conquer41_bot_diff_v1");
-          if (saved === "easy" || saved === "medium" || saved === "hard") return saved;
-        } catch (e) {}
-        return "medium";
-      }
-
-      let botDifficulty = loadBotDifficulty();
-
-      function initBotDifficultyUI() {
-        document.querySelectorAll(".bot-diff-btn").forEach(function (btn) {
-          btn.classList.toggle("active", btn.getAttribute("data-diff") === botDifficulty);
-        });
-        const badge = document.getElementById("botLevelBadge");
-        if (badge) badge.textContent = botDifficulty === "easy" ? "ቀላል" : (botDifficulty === "hard" ? "ከባድ" : "መለስተኛ");
-      }
-
-      window.selectBotDifficulty = function (diff) {
-        if (diff !== "easy" && diff !== "medium" && diff !== "hard") return;
-        botDifficulty = diff;
-        try { localStorage.setItem("conquer41_bot_diff_v1", diff); } catch (e) {}
-        initBotDifficultyUI();
-        showToast("🤖 የኮምፒተር ደረጃ: " + getBotLabel(diff));
-      };
-
-      function getAudioContext() {
-        if (soundMuted) return null;
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
-        return audioCtx;
-      }
-
-      function playTone(freq, durationSec, type, gainVal, delaySec) {
-        const ctx = getAudioContext();
+      function playTone(freq, durationSec, type, gainPeak, delaySec) {
+        const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
           const startAt = ctx.currentTime + (delaySec || 0);
@@ -916,7 +2075,7 @@
           osc.type = type || "triangle";
           osc.frequency.setValueAtTime(freq, startAt);
           gain.gain.setValueAtTime(0.0001, startAt);
-          gain.gain.exponentialRampToValueAtTime(gainVal || 0.08, startAt + 0.015);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.001, gainPeak || 0.08), startAt + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, startAt + durationSec);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -926,85 +2085,59 @@
       }
 
       function playSoundCue(kind) {
-        if (soundMuted) return;
-        if (kind === "draw") playTone(520, 0.09, "sine", 0.07, 0);
-        else if (kind === "discard") playTone(310, 0.11, "triangle", 0.08, 0);
-        else if (kind === "open41") { playTone(523.25, 0.12, "triangle", 0.09, 0); playTone(659.25, 0.12, "triangle", 0.09, 0.09); playTone(783.99, 0.18, "triangle", 0.1, 0.18); }
-        else if (kind === "swap") { playTone(587.33, 0.1, "sine", 0.08, 0); playTone(880, 0.14, "sine", 0.08, 0.08); }
-        else if (kind === "win") { playTone(523.25, 0.14, "triangle", 0.1, 0); playTone(659.25, 0.14, "triangle", 0.1, 0.12); playTone(783.99, 0.14, "triangle", 0.1, 0.24); playTone(1046.5, 0.28, "triangle", 0.12, 0.36); }
-        else if (kind === "lose") { playTone(392.0, 0.18, "sawtooth", 0.06, 0); playTone(329.63, 0.18, "sawtooth", 0.06, 0.16); playTone(261.63, 0.3, "sawtooth", 0.06, 0.32); }
+        if (!soundEnabled) return;
+        if (kind === "draw") playTone(520, 0.08, "sine", 0.07, 0);
+        else if (kind === "discard") playTone(290, 0.09, "triangle", 0.08, 0);
+        else if (kind === "open41") {
+          playTone(523.25, 0.11, "triangle", 0.09, 0);
+          playTone(659.25, 0.11, "triangle", 0.09, 0.09);
+          playTone(783.99, 0.16, "triangle", 0.1, 0.18);
+        } else if (kind === "swap") {
+          playTone(587.33, 0.09, "sine", 0.08, 0);
+          playTone(880, 0.14, "sine", 0.09, 0.08);
+        } else if (kind === "win") {
+          playTone(523.25, 0.14, "triangle", 0.1, 0);
+          playTone(659.25, 0.14, "triangle", 0.1, 0.12);
+          playTone(783.99, 0.14, "triangle", 0.1, 0.24);
+          playTone(1046.5, 0.28, "triangle", 0.12, 0.36);
+        } else if (kind === "lose") {
+          playTone(392.0, 0.16, "sawtooth", 0.06, 0);
+          playTone(329.63, 0.18, "sawtooth", 0.06, 0.15);
+          playTone(261.63, 0.28, "sawtooth", 0.06, 0.3);
+        }
       }
 
       function renderSoundButton() {
-        const btn = document.getElementById("btnSoundToggle");
-        if (btn) btn.textContent = soundMuted ? "🔇" : "🔊";
+        const lbl = document.getElementById("soundStatusText");
+        if (lbl) lbl.textContent = soundEnabled ? "🔊 ድምጽ: በርቷል" : "🔇 ድምጽ: ጠፍቷል";
       }
-
-      window.toggleSoundMute = function () {
-        soundMuted = !soundMuted;
-        renderSoundButton();
-        showToast(soundMuted ? "🔇 ድምጽ ጠፍቷል" : "🔊 ድምጽ ክፍት ነው");
-      };
-
-      function syncTelegramViewport() {
-        let h = window.innerHeight || document.documentElement.clientHeight || 700;
-        if (tg && typeof tg.viewportHeight === "number" && tg.viewportHeight > 200) h = Math.min(h, tg.viewportHeight);
-        document.documentElement.style.setProperty("--tg-vh", h + "px");
-        document.body.style.height = h + "px";
-        document.body.style.maxHeight = h + "px";
-        const appEl = document.querySelector(".app");
-        if (appEl) { appEl.style.height = h + "px"; appEl.style.maxHeight = h + "px"; }
-      }
-
-      function initTelegram() {
-        if (tg) {
-          try { tg.ready(); tg.expand(); } catch (e) {}
-          syncTelegramViewport();
-          try { tg.onEvent("viewportChanged", function () { syncTelegramViewport(); renderHand(); }); } catch (e) {}
-        } else {
-          syncTelegramViewport();
-        }
-        window.addEventListener("resize", function () { syncTelegramViewport(); renderHand(); });
-      }
-      initTelegram();
-
-      function getTelegramUser() {
-        const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-        if (u && u.id) {
-          const name = u.username ? "@" + u.username : [u.first_name, u.last_name].filter(Boolean).join(" ") || "Player_" + u.id;
-          return { key: "tg_" + u.id, name: name };
-        }
-        let guestId = localStorage.getItem("conquer41_guest_id");
-        if (!guestId) { guestId = "g_" + Math.random().toString(36).substring(2, 8); localStorage.setItem("conquer41_guest_id", guestId); }
-        return { key: guestId, name: "Player_" + guestId.slice(-4).toUpperCase() };
-      }
-
-      const meInfo = getTelegramUser();
-      const myPlayerKey = meInfo.key;
-      const myDisplayName = meInfo.name;
-      const nameEl = document.getElementById("statsPlayerName");
-      if (nameEl) nameEl.textContent = myDisplayName;
-      saveAndRenderStats();
-      initBotDifficultyUI();
       renderSoundButton();
-
       function pruneExpiredOnlineUsers() {
         const now = Date.now();
         Object.keys(onlineUsersMap).forEach(function (k) {
           if (k === myPlayerKey) return;
           const u = onlineUsersMap[k];
           const seenAt = u && u.seen_at ? new Date(u.seen_at).getTime() : 0;
-          if (!seenAt || (now - seenAt) > ONLINE_TTL_MS) delete onlineUsersMap[k];
+          if (!seenAt || (now - seenAt) > ONLINE_TTL_MS) {
+            delete onlineUsersMap[k];
+          }
         });
+      }
+
+      function removeRemoteOnlineUser(key) {
+        if (!key || key === myPlayerKey) return;
+        delete onlineUsersMap[key];
+        refreshBadge();
+        renderOnlinePresenceUsers();
       }
 
       function refreshBadge() {
         pruneExpiredOnlineUsers();
         const badge = document.getElementById("tgUserBadge");
-        const onlineCount = Math.max(1, Object.keys(onlineUsersMap).length);
+        const onlineCount = Object.keys(onlineUsersMap).length + 1;
         if (badge) {
-          const modeTxt = backendReachable ? "Online" : "Live";
-          badge.innerHTML = '<span class="dot ' + (onlineReady || backendReachable ? "" : "offline") + '"></span><span>' + myDisplayName + " • " + modeTxt + " (" + onlineCount + ")</span>";
+          const isUp = Boolean(onlineReady || backendReachable || (presenceChannel && presenceChannel.state === "joined"));
+          badge.innerHTML = '<span class="dot ' + (isUp ? "" : "offline") + '"></span><span>' + myDisplayName + " • Online (" + onlineCount + ")</span>";
         }
       }
 
@@ -1016,6 +2149,7 @@
           display_name: name || prev.display_name || ("Player_" + String(key).slice(-4)),
           screen: screenName || prev.screen || "homeScreen",
           invite_room_code: inviteRoomCode !== undefined ? inviteRoomCode : (prev.invite_room_code || null),
+          is_online: true,
           seen_at: new Date().toISOString()
         };
         onlineReady = true;
@@ -1034,6 +2168,7 @@
               display_name: myDisplayName,
               screen: currentScreen,
               invite_room_code: inviteRoomCode || null,
+              is_online: true,
               last_seen: nowIso
             }, { onConflict: "player_key" });
             if (!error) {
@@ -1065,37 +2200,84 @@
         isWritingPresence = false;
       }
 
+      async function cleanupOfflinePresenceFromSupabaseDB(targetKey) {
+        const k = targetKey || myPlayerKey;
+        if (!sb || !k || isCleaningOffline) return;
+        isCleaningOffline = true;
+        try {
+          if (hasOnlinePlayersTable) {
+            await sb.from("online_players").delete().eq("player_key", k);
+          }
+        } catch (e) {}
+        try {
+          const hbCode = "P" + k.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
+          await sb.from("rooms").delete().eq("code", hbCode).eq("status", "presence");
+        } catch (e) {}
+        try {
+          const cutoffIso = new Date(Date.now() - ONLINE_TTL_MS).toISOString();
+          if (hasOnlinePlayersTable) {
+            await sb.from("online_players").delete().lt("last_seen", cutoffIso);
+          }
+          await sb.from("rooms").delete().eq("status", "presence").lt("created_at", cutoffIso);
+        } catch (e) {}
+        isCleaningOffline = false;
+      }
+
       async function readOnlinePlayersFromSupabaseDB() {
-        if (!sb) return;
+        if (!sb) {
+          pruneExpiredOnlineUsers();
+          return;
+        }
         const cutoffMs = Date.now() - ONLINE_TTL_MS;
+        let readOk = false;
         if (hasOnlinePlayersTable) {
           try {
-            const { data, error } = await sb.from("online_players").select("*").limit(80);
+            const { data, error } = await sb.from("online_players").select("*").limit(100);
             if (!error && Array.isArray(data)) {
+              readOk = true;
+              const activeKeysFromDb = new Set();
               data.forEach(function (row) {
                 if (!row || !row.player_key || row.player_key === myPlayerKey) return;
+                if (row.is_online === false) return;
                 const seenMs = new Date(row.last_seen || row.updated_at || 0).getTime();
                 if (seenMs >= cutoffMs) {
+                  activeKeysFromDb.add(row.player_key);
                   registerRemoteOnlineUser(row.player_key, row.display_name, row.screen, row.invite_room_code);
                 }
               });
-              return;
+              Object.keys(onlineUsersMap).forEach(function (existingKey) {
+                if (existingKey === myPlayerKey) return;
+                const entry = onlineUsersMap[existingKey];
+                const localSeen = entry && entry.seen_at ? new Date(entry.seen_at).getTime() : 0;
+                if (!activeKeysFromDb.has(existingKey) && (Date.now() - localSeen) > 7000) {
+                  delete onlineUsersMap[existingKey];
+                }
+              });
             }
           } catch (e) {}
         }
         try {
-          const { data, error } = await sb.from("rooms").select("*").eq("status", "presence").limit(80);
+          const { data, error } = await sb.from("rooms").select("*").eq("status", "presence").limit(100);
           if (!error && Array.isArray(data)) {
+            readOk = true;
             const myCode = "P" + myPlayerKey.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
             data.forEach(function (r) {
               if (!r || !r.code || r.code === myCode) return;
               const seenMs = new Date(r.created_at || 0).getTime();
               if (seenMs >= cutoffMs) {
-                registerRemoteOnlineUser("db_" + r.code, "Player_" + r.code.slice(-4), "homeScreen", null);
+                const derivedKey = "db_" + r.code;
+                if (!hasOnlinePlayersTable) {
+                  registerRemoteOnlineUser(derivedKey, "Player_" + r.code.slice(-4), "homeScreen", null);
+                }
               }
             });
           }
         } catch (e) {}
+        pruneExpiredOnlineUsers();
+        if (!readOk) {
+          renderOnlinePresenceUsers();
+          refreshBadge();
+        }
       }
 
       window.refreshOnlineUsersNow = async function () {
@@ -1115,7 +2297,7 @@
       async function checkSupabase() {
         startOnlinePresenceChannel();
         subscribeToLobby();
-        if (!sb) { refreshBadge(); return; }
+        if (!sb) { refreshBadge(); renderOnlinePresenceUsers(); return; }
         try {
           const { error: pErr } = await sb.from("online_players").select("player_key").limit(1);
           hasOnlinePlayersTable = !pErr;
@@ -1129,6 +2311,7 @@
             onlineReady = true;
           }
         } catch (e) {}
+        await cleanupOfflinePresenceFromSupabaseDB(myPlayerKey);
         await writePresenceToSupabaseDB(currentRoom ? currentRoom.code : null);
         await readOnlinePlayersFromSupabaseDB();
         refreshBadge();
@@ -1136,6 +2319,57 @@
         if (backendReachable) await fetchPublicRooms();
       }
       checkSupabase();
+
+      function handlePlayerLeavingApp() {
+        try {
+          if (presenceChannel) {
+            presenceChannel.send({
+              type: "broadcast",
+              event: "player_left",
+              payload: { player_key: myPlayerKey, left_at: new Date().toISOString() }
+            });
+            try { presenceChannel.untrack(); } catch (e) {}
+          }
+        } catch (e) {}
+        if (sb && hasOnlinePlayersTable) {
+          try {
+            fetch(SUPABASE_URL + "/rest/v1/online_players?player_key=eq." + encodeURIComponent(myPlayerKey), {
+              method: "DELETE",
+              keepalive: true,
+              headers: {
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+                "Content-Type": "application/json"
+              }
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        if (sb) {
+          try {
+            const hbCode = "P" + myPlayerKey.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
+            fetch(SUPABASE_URL + "/rest/v1/rooms?code=eq." + encodeURIComponent(hbCode) + "&status=eq.presence", {
+              method: "DELETE",
+              keepalive: true,
+              headers: {
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+                "Content-Type": "application/json"
+              }
+            }).catch(function () {});
+          } catch (e) {}
+        }
+      }
+
+      window.addEventListener("pagehide", handlePlayerLeavingApp);
+      window.addEventListener("beforeunload", handlePlayerLeavingApp);
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          handlePlayerLeavingApp();
+        } else {
+          announceOnlinePresence(currentRoom ? currentRoom.code : null);
+          readOnlinePlayersFromSupabaseDB();
+        }
+      });
 
       function showToast(msg) {
         const el = document.getElementById("toastBanner");
@@ -1399,10 +2633,14 @@
         const hintEl = document.getElementById("onlinePresenceHint");
         const others = Object.keys(onlineUsersMap)
           .map(function (k) { return onlineUsersMap[k]; })
-          .filter(function (u) { return u && u.player_key && u.player_key !== myPlayerKey; });
+          .filter(function (u) {
+            if (!u || !u.player_key || u.player_key === myPlayerKey) return false;
+            const seenMs = u.seen_at ? new Date(u.seen_at).getTime() : 0;
+            return seenMs > 0 && (Date.now() - seenMs) <= ONLINE_TTL_MS;
+          });
         const totalOnline = others.length + 1;
         if (countEl) countEl.textContent = "🟢 ኦንላይን ያሉ (" + totalOnline + ")";
-        if (hintEl) hintEl.textContent = others.length > 0 ? "Join ብለው ይጠይቁ" : "ሌላ ተጫዋች ሲገባ እዚህ ይታያል";
+        if (hintEl) hintEl.textContent = others.length > 0 ? "🟢 Online • Join ይጫኑ" : "በራሱ እየታደሰ ነው";
         if (!listEl) return;
         listEl.innerHTML = "";
         if (!others.length) {
@@ -1413,11 +2651,12 @@
           const row = document.createElement("div");
           row.className = "online-user-row";
           const isPendingThis = outgoingJoinTarget && outgoingJoinTarget.targetKey === u.player_key;
-          const roomTag = u.invite_room_code ? " • ክፍል #" + u.invite_room_code : "";
+          const roomTag = u.invite_room_code ? " • #" + u.invite_room_code : "";
+          const safeName = String(u.display_name || "Player").replace(/</g, "&lt;").replace(/>/g, "&gt;");
           row.innerHTML =
             '<div class="online-user-meta">' +
-              '<span class="online-user-name">🟢 ' + (u.display_name || "Player") + "</span>" +
-              '<span class="online-user-sub">' + getScreenLabelAmharic(u.screen) + roomTag + "</span>" +
+              '<span class="online-user-name">' + safeName + ' • 🟢 Online</span>' +
+              '<span class="online-user-sub">🟢 Online • ' + getScreenLabelAmharic(u.screen) + roomTag + "</span>" +
             "</div>" +
             '<button type="button" class="online-user-join-btn" onclick="requestJoinOnlineUser(\'' + u.player_key + '\')">' +
               (isPendingThis ? "⏳ ተልኳል" : "Join") +
@@ -1427,12 +2666,14 @@
       }
 
       async function announceOnlinePresence(inviteRoomCode) {
+        const nowIso = new Date().toISOString();
         onlineUsersMap[myPlayerKey] = {
           player_key: myPlayerKey,
           display_name: myDisplayName,
           screen: currentScreen,
           invite_room_code: inviteRoomCode || null,
-          seen_at: new Date().toISOString()
+          is_online: true,
+          seen_at: nowIso
         };
         refreshBadge();
         renderOnlinePresenceUsers();
@@ -1443,7 +2684,8 @@
               display_name: myDisplayName,
               screen: currentScreen,
               invite_room_code: inviteRoomCode || null,
-              updated_at: new Date().toISOString()
+              is_online: true,
+              updated_at: nowIso
             });
           } catch (e) {}
           try {
@@ -1455,7 +2697,8 @@
                 display_name: myDisplayName,
                 screen: currentScreen,
                 invite_room_code: inviteRoomCode || null,
-                sent_at: new Date().toISOString()
+                is_online: true,
+                sent_at: nowIso
               }
             });
           } catch (e) {}
@@ -1587,7 +2830,9 @@
                 if (Array.isArray(arr) && arr.length > 0) {
                   const item = arr[arr.length - 1];
                   const pKey = item.player_key || k;
-                  registerRemoteOnlineUser(pKey, item.display_name, item.screen, item.invite_room_code);
+                  if (pKey && pKey !== myPlayerKey) {
+                    registerRemoteOnlineUser(pKey, item.display_name, item.screen, item.invite_room_code);
+                  }
                 }
               });
               onlineReady = true;
@@ -1602,14 +2847,22 @@
             })
             .on("presence", { event: "leave" }, function (ev) {
               if (ev && ev.key && ev.key !== myPlayerKey) {
-                delete onlineUsersMap[ev.key];
-                refreshBadge();
-                renderOnlinePresenceUsers();
+                removeRemoteOnlineUser(ev.key);
+              }
+            })
+            .on("broadcast", { event: "player_left" }, function (msg) {
+              const p = msg && msg.payload ? msg.payload : null;
+              if (p && p.player_key && p.player_key !== myPlayerKey) {
+                removeRemoteOnlineUser(p.player_key);
               }
             })
             .on("broadcast", { event: "lobby_heartbeat" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : null;
               if (!p || !p.player_key || p.player_key === myPlayerKey) return;
+              if (p.is_online === false) {
+                removeRemoteOnlineUser(p.player_key);
+                return;
+              }
               registerRemoteOnlineUser(p.player_key, p.display_name, p.screen, p.invite_room_code);
             })
             .on("broadcast", { event: "public_room_announced" }, function (msg) {
@@ -1694,6 +2947,7 @@
             .subscribe(async function (status) {
               if (status === "SUBSCRIBED") {
                 onlineReady = true;
+                backendReachable = true;
                 refreshBadge();
                 await announceOnlinePresence(currentRoom ? currentRoom.code : null);
                 await readOnlinePlayersFromSupabaseDB();
@@ -2076,6 +3330,8 @@
         window.__PRIVATE_ONLY_CODE_MODE__ = false; privateCodeData = null; jokerLockedForRound = false; jokerPickerKeyForRound = null; preferredJokerCardId = null;
         laidOffCardIdsThisTurn.clear(); myHand = []; selectedIds.clear(); hasOpened = false; totalOpenedPoints = 0; pickedDiscardThisTurn = false;
         window.showScreen("homeScreen");
+        await announceOnlinePresence(null);
+        await readOnlinePlayersFromSupabaseDB();
       };
 
       let presenceTickCounter = 0;
@@ -2084,7 +3340,7 @@
         if (presenceTickCounter % 2 === 0) {
           await announceOnlinePresence(currentRoom ? currentRoom.code : null);
         }
-        if (presenceTickCounter % 3 === 0) {
+        if (presenceTickCounter % 2 === 1) {
           await readOnlinePlayersFromSupabaseDB();
           renderOnlinePresenceUsers();
           refreshBadge();
@@ -2208,7 +3464,7 @@
         document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
         const target = document.getElementById(id);
         if (target) target.classList.add("active");
-        if (id === "homeScreen") { saveAndRenderStats(); initBotDifficultyUI(); renderOnlinePresenceUsers(); renderRooms(); renderPrivateInviteBox(); fetchPublicRooms(); }
+        if (id === "homeScreen") { saveAndRenderStats(); initBotDifficultyUI(); readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); renderRooms(); renderPrivateInviteBox(); fetchPublicRooms(); }
         if (id === "waitScreen") renderWaitingRoom();
         if (id === "jokerPreTableScreen") renderJokerPreTable();
         if (id === "tableScreen") { syncTelegramViewport(); window.syncAllFromServer(); renderAll(); }
@@ -2379,9 +3635,19 @@
           lobbyChannel = sb.channel("public-rooms-lobby")
             .on("postgres_changes", { event: "*", schema: "public", table: "rooms" }, function () { fetchPublicRooms(); })
             .on("postgres_changes", { event: "*", schema: "public", table: "online_players" }, async function (payload) {
-              const row = payload && payload.new ? payload.new : null;
-              if (row && row.player_key && row.player_key !== myPlayerKey) {
-                registerRemoteOnlineUser(row.player_key, row.display_name, row.screen, row.invite_room_code);
+              const evType = payload && payload.eventType ? payload.eventType : "";
+              const oldRow = payload && payload.old ? payload.old : null;
+              const newRow = payload && payload.new ? payload.new : null;
+              if (evType === "DELETE" && oldRow && oldRow.player_key) {
+                removeRemoteOnlineUser(oldRow.player_key);
+                return;
+              }
+              if (newRow && newRow.player_key && newRow.player_key !== myPlayerKey) {
+                if (newRow.is_online === false) {
+                  removeRemoteOnlineUser(newRow.player_key);
+                } else {
+                  registerRemoteOnlineUser(newRow.player_key, newRow.display_name, newRow.screen, newRow.invite_room_code);
+                }
                 refreshBadge();
               } else {
                 await readOnlinePlayersFromSupabaseDB();
@@ -3308,6 +4574,7 @@
       startOnlinePresenceChannel();
       subscribeToLobby();
       announceOnlinePresence(null);
+      readOnlinePlayersFromSupabaseDB();
       renderOnlinePresenceUsers();
       renderRooms();
       renderAll();
