@@ -1747,8 +1747,8 @@
 
   <script>
     (function () {
-      const SUPABASE_URL = "https://nhlbnhrykjxdzckbqktt.supabase.co";
-      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5obGJuaHJ5a2p4ZHpja2Jxa3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MjQyNjIsImV4cCI6MjA4OTUwMDI2Mn0.w3w9gH91Z09U40G85M0h57r-69-o7o80q_8x7-0-88k";
+      const SUPABASE_URL = "https://bzhbgkidqgudxapeovbx.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_774XnUYFjMtthMHwoL8MyA_1FNKk8Uy";
 
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) {
@@ -1872,8 +1872,6 @@
       let lobbyCountdownActive = false;
       let backendReachable = false;
       let onlineReady = false;
-      let isFetchingRooms = false;
-      let isSyncingNow = false;
       let isWritingPresence = false;
       let isCleaningOffline = false;
       let hasOnlinePlayersTable = true;
@@ -1960,7 +1958,6 @@
         const idStr = String(roomObj.id);
         return idStr.indexOf("local-") === 0 || idStr.indexOf("bot-room-") === 0 || idStr.indexOf("join_room_") === 0;
       }
-      function canUseSupabaseDB() { return Boolean(sb && backendReachable && currentRoom && !isLocalOrRelayRoom(currentRoom)); }
       function isPrivateCodeOnlyActive() { return Boolean(window.__PRIVATE_ONLY_CODE_MODE__ || (privateCodeData && privateCodeData.code)); }
       function hasHumanOpponentInRoom() {
         return Array.isArray(roomPlayers) && roomPlayers.some(function (p) { return p && p.player_key && p.player_key !== myPlayerKey && !isBotPlayer(p); });
@@ -2097,7 +2094,6 @@
         renderOnlinePresenceUsers();
       }
 
-      // ✅ በትክክል ወደ public.online_players የሚጽፍ (player_key, display_name, screen, last_seen ብቻ)
       async function writePresenceToSupabaseDB(inviteRoomCode) {
         if (!sb || isWritingPresence) return;
         isWritingPresence = true;
@@ -2126,21 +2122,10 @@
           refreshBadge();
         } catch (err) {
           console.error("writePresenceToSupabaseDB error:", err);
+          showToast("⚠️ ኔትወርክ/Supabase ስህተት: " + (err && err.message ? err.message : err));
         } finally {
           isWritingPresence = false;
         }
-      }
-
-      async function cleanupOfflinePresenceFromSupabaseDB(targetKey) {
-        const k = targetKey || myPlayerKey;
-        if (!sb || !k || isCleaningOffline) return;
-        isCleaningOffline = true;
-        try {
-          await sb.from("online_players").delete().eq("player_key", k);
-          const cutoffIso = new Date(Date.now() - ONLINE_TTL_MS).toISOString();
-          await sb.from("online_players").delete().lt("last_seen", cutoffIso);
-        } catch (e) {}
-        isCleaningOffline = false;
       }
 
       async function readOnlinePlayersFromSupabaseDB() {
@@ -2474,13 +2459,7 @@
       window.cleanupStaleWaitingRooms = async function () {
         publicRooms = publicRooms.filter(isFreshWaitingRoom);
         renderRooms();
-        if (!sb || !backendReachable) { showToast("የቆዩ የሚጠብቁ ቦታዎች ተጸድተዋል።"); return; }
-        try {
-          const cutoffIso = new Date(Date.now() - 180000).toISOString();
-          await sb.from("rooms").delete().eq("status", "waiting").lt("created_at", cutoffIso);
-          await fetchPublicRooms();
-          showToast("🧹 የቆዩ ቦታዎች ተጸድተዋል።");
-        } catch (e) { showToast("ማጽዳት አልተቻለም።"); }
+        showToast("🧹 የቆዩ ቦታዎች ተጸድተዋል።");
       };
 
       function getScreenLabelAmharic(scr) {
