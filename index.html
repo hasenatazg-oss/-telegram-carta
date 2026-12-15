@@ -1780,6 +1780,10 @@
           })
         : null;
 
+      const localBus = (typeof window.BroadcastChannel === "function")
+        ? new window.BroadcastChannel("conquer41_local_tab_bus")
+        : null;
+
       const SUITS = ["spades", "hearts", "clubs", "diamonds"];
       const RED_SUITS = ["hearts", "diamonds"];
       const BLACK_SUITS = ["spades", "clubs"];
@@ -1873,7 +1877,6 @@
       let backendReachable = false;
       let onlineReady = false;
       let isWritingPresence = false;
-      let isCleaningOffline = false;
       let hasOnlinePlayersTable = true;
       let drawnJokerMode = "ላይ";
       let jokerLockedForRound = false;
@@ -2501,6 +2504,17 @@
         });
       }
 
+      function emitLocalTabEvent(eventName, payload) {
+        if (!localBus) return;
+        try {
+          localBus.postMessage({
+            event: eventName,
+            senderKey: myPlayerKey,
+            payload: payload || {}
+          });
+        } catch (e) {}
+      }
+
       async function announceOnlinePresence(inviteRoomCode) {
         const nowIso = new Date().toISOString();
         onlineUsersMap[myPlayerKey] = {
@@ -2513,6 +2527,14 @@
         };
         refreshBadge();
         renderOnlinePresenceUsers();
+        emitLocalTabEvent("lobby_heartbeat", {
+          player_key: myPlayerKey,
+          display_name: myDisplayName,
+          screen: currentScreen,
+          invite_room_code: inviteRoomCode || null,
+          is_online: true,
+          sent_at: nowIso
+        });
         if (presenceChannel) {
           try {
             await presenceChannel.track({
@@ -2551,23 +2573,79 @@
         setText("incomingInviteTimer", "⏱ " + Math.max(0, safeNum(incomingJoinRequest.remainingSec, 60)) + "s");
       }
 
+      function handleIncomingJoinInvitePayload(p) {
+        if (!p || !p.fromKey || p.fromKey === myPlayerKey) return;
+        if (p.toKey && p.toKey !== myPlayerKey) return;
+        registerRemoteOnlineUser(p.fromKey, p.fromName, "homeScreen");
+        incomingJoinRequest = {
+          requestId: p.requestId || ("req_" + Math.random().toString(36).slice(2, 8)),
+          fromKey: p.fromKey,
+          fromName: p.fromName || "ተጫዋች",
+          remainingSec: JOIN_REQUEST_TIMEOUT_SEC
+        };
+        renderIncomingInviteModal();
+      }
+
+      function handleIncomingJoinResponsePayload(p) {
+        if (!p) return;
+        if (p.toKey && p.toKey !== myPlayerKey) return;
+        if (!outgoingJoinTarget) return;
+        const targetName = p.fromName || outgoingJoinTarget.targetName || "ተጫዋች";
+        outgoingJoinTarget = null;
+        lobbyCountdownActive = false;
+        renderOnlinePresenceUsers();
+        if (!p.accepted) {
+          showToast("❌ " + targetName + " Join ጥያቄውን አልተቀበለም።");
+          window.showScreen("homeScreen");
+          return;
+        }
+        const fallbackId = p.roomId || ("join_room_" + (p.roomCode || makeCode()));
+        currentRoom = {
+          id: fallbackId,
+          code: p.roomCode || makeCode(),
+          max_players: playerCount,
+          joined_count: 2,
+          is_private: false,
+          status: "waiting"
+        };
+        roomPlayers = [
+          { room_id: currentRoom.id, player_key: p.fromKey || "host_peer", display_name: targetName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, is_eliminated: false },
+          { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, is_eliminated: false }
+        ];
+        subscribeToRoom(currentRoom.id);
+        window.openJokerPreTable();
+      }
+
       window.requestJoinOnlineUser = async function (targetKey) {
         const target = onlineUsersMap[targetKey];
         if (!target || targetKey === myPlayerKey) return;
+        const targetDisplayName = target.display_name || "Player";
         const reqId = "req_" + Math.random().toString(36).slice(2, 9);
-        outgoingJoinTarget = { requestId: reqId, targetKey: targetKey, targetName: target.display_name || "Player" };
+        outgoingJoinTarget = { requestId: reqId, targetKey: targetKey, targetName: targetDisplayName };
         waitTimer = JOIN_REQUEST_TIMEOUT_SEC;
         lobbyCountdownActive = true;
         renderOnlinePresenceUsers();
+
+        const invitePayload = {
+          requestId: reqId,
+          fromKey: myPlayerKey,
+          fromName: myDisplayName,
+          toKey: targetKey,
+          toName: targetDisplayName
+        };
+
+        emitLocalTabEvent("join_invite", invitePayload);
+
         if (presenceChannel) {
           try {
             await presenceChannel.send({
               type: "broadcast",
               event: "join_invite",
-              payload: { requestId: reqId, fromKey: myPlayerKey, fromName: myDisplayName, toKey: targetKey }
+              payload: invitePayload
             });
           } catch (e) {}
         }
+
         setText("waitSeconds", String(waitTimer));
         window.showScreen("waitScreen", { bypassPrivateGuard: true });
       };
@@ -2578,12 +2656,20 @@
         incomingJoinRequest = null;
         renderIncomingInviteModal();
         if (!accepted) {
+          const rejPayload = {
+            requestId: req.requestId,
+            fromKey: myPlayerKey,
+            fromName: myDisplayName,
+            toKey: req.fromKey,
+            accepted: false
+          };
+          emitLocalTabEvent("join_invite_response", rejPayload);
           if (presenceChannel) {
             try {
               await presenceChannel.send({
                 type: "broadcast",
                 event: "join_invite_response",
-                payload: { requestId: req.requestId, fromKey: myPlayerKey, fromName: myDisplayName, toKey: req.fromKey, accepted: false }
+                payload: rejPayload
               });
             } catch (e) {}
           }
@@ -2605,11 +2691,22 @@
           if (!roomPlayers.length) {
             roomPlayers = [{ room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, is_eliminated: false }];
           }
+          const accPayload = {
+            requestId: req.requestId,
+            fromKey: myPlayerKey,
+            fromName: myDisplayName,
+            toKey: req.fromKey,
+            toName: req.fromName,
+            accepted: true,
+            roomId: currentRoom.id,
+            roomCode: currentRoom.code
+          };
+          emitLocalTabEvent("join_invite_response", accPayload);
           if (presenceChannel) {
             await presenceChannel.send({
               type: "broadcast",
               event: "join_invite_response",
-              payload: { requestId: req.requestId, fromKey: myPlayerKey, fromName: myDisplayName, toKey: req.fromKey, toName: req.fromName, accepted: true, roomId: currentRoom.id, roomCode: currentRoom.code }
+              payload: accPayload
             });
           }
           showToast("✅ የ" + (req.fromName || "ተጫዋች") + " Join ጥያቄ ተቀብለዋል!");
@@ -2619,14 +2716,22 @@
       };
 
       window.cancelOutgoingJoinRequest = async function () {
-        if (outgoingJoinTarget && presenceChannel) {
-          try {
-            await presenceChannel.send({
-              type: "broadcast",
-              event: "join_invite_cancel",
-              payload: { requestId: outgoingJoinTarget.requestId, fromKey: myPlayerKey, toKey: outgoingJoinTarget.targetKey }
-            });
-          } catch (e) {}
+        if (outgoingJoinTarget) {
+          const cancelPayload = {
+            requestId: outgoingJoinTarget.requestId,
+            fromKey: myPlayerKey,
+            toKey: outgoingJoinTarget.targetKey
+          };
+          emitLocalTabEvent("join_invite_cancel", cancelPayload);
+          if (presenceChannel) {
+            try {
+              await presenceChannel.send({
+                type: "broadcast",
+                event: "join_invite_cancel",
+                payload: cancelPayload
+              });
+            } catch (e) {}
+          }
         }
         outgoingJoinTarget = null;
         lobbyCountdownActive = false;
@@ -2634,6 +2739,27 @@
         renderOnlinePresenceUsers();
         window.showScreen("homeScreen");
       };
+
+      if (localBus) {
+        localBus.onmessage = function (ev) {
+          const msg = ev && ev.data ? ev.data : null;
+          if (!msg || !msg.event || msg.senderKey === myPlayerKey) return;
+          const p = msg.payload || {};
+          if (msg.event === "lobby_heartbeat") {
+            if (p.is_online === false) removeRemoteOnlineUser(p.player_key);
+            else registerRemoteOnlineUser(p.player_key, p.display_name, p.screen, p.invite_room_code);
+          } else if (msg.event === "join_invite") {
+            handleIncomingJoinInvitePayload(p);
+          } else if (msg.event === "join_invite_cancel") {
+            if (incomingJoinRequest && (!p.requestId || incomingJoinRequest.requestId === p.requestId)) {
+              incomingJoinRequest = null;
+              renderIncomingInviteModal();
+            }
+          } else if (msg.event === "join_invite_response") {
+            handleIncomingJoinResponsePayload(p);
+          }
+        };
+      }
 
       function startOnlinePresenceChannel() {
         if (!sb || presenceChannel) return;
@@ -2693,11 +2819,7 @@
               renderRooms();
             })
             .on("broadcast", { event: "join_invite" }, function (msg) {
-              const p = msg && msg.payload ? msg.payload : {};
-              if (p.toKey !== myPlayerKey || p.fromKey === myPlayerKey) return;
-              registerRemoteOnlineUser(p.fromKey, p.fromName, "homeScreen");
-              incomingJoinRequest = { requestId: p.requestId, fromKey: p.fromKey, fromName: p.fromName || "ተጫዋች", remainingSec: JOIN_REQUEST_TIMEOUT_SEC };
-              renderIncomingInviteModal();
+              handleIncomingJoinInvitePayload(msg && msg.payload ? msg.payload : {});
             })
             .on("broadcast", { event: "join_invite_cancel" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : {};
@@ -2706,27 +2828,8 @@
                 renderIncomingInviteModal();
               }
             })
-            .on("broadcast", { event: "join_invite_response" }, async function (msg) {
-              const p = msg && msg.payload ? msg.payload : {};
-              if (p.toKey !== myPlayerKey) return;
-              if (!outgoingJoinTarget || (p.requestId && outgoingJoinTarget.requestId !== p.requestId)) return;
-              const targetName = p.fromName || outgoingJoinTarget.targetName || "ተጫዋች";
-              outgoingJoinTarget = null;
-              lobbyCountdownActive = false;
-              renderOnlinePresenceUsers();
-              if (!p.accepted) {
-                showToast("❌ " + targetName + " Join ጥያቄውን አልተቀበለም።");
-                window.showScreen("homeScreen");
-                return;
-              }
-              const fallbackId = p.roomId || ("join_room_" + (p.roomCode || makeCode()));
-              currentRoom = { id: fallbackId, code: p.roomCode || makeCode(), max_players: playerCount, joined_count: 2, is_private: false, status: "waiting" };
-              roomPlayers = [
-                { room_id: currentRoom.id, player_key: p.fromKey || "host_peer", display_name: targetName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, is_eliminated: false },
-                { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, is_eliminated: false }
-              ];
-              subscribeToRoom(currentRoom.id);
-              window.openJokerPreTable();
+            .on("broadcast", { event: "join_invite_response" }, function (msg) {
+              handleIncomingJoinResponsePayload(msg && msg.payload ? msg.payload : {});
             })
             .subscribe(async function (status) {
               if (status === "SUBSCRIBED") {
@@ -3060,8 +3163,12 @@
           if (waitTimer > 1) { waitTimer -= 1; setText("waitSeconds", String(waitTimer)); }
           else {
             const waitedName = outgoingJoinTarget ? outgoingJoinTarget.targetName : "ተጫዋች";
-            if (outgoingJoinTarget && presenceChannel) {
-              try { await presenceChannel.send({ type: "broadcast", event: "join_invite_cancel", payload: { requestId: outgoingJoinTarget.requestId, fromKey: myPlayerKey, toKey: outgoingJoinTarget.targetKey } }); } catch (e) {}
+            if (outgoingJoinTarget) {
+              const cPayload = { requestId: outgoingJoinTarget.requestId, fromKey: myPlayerKey, toKey: outgoingJoinTarget.targetKey };
+              emitLocalTabEvent("join_invite_cancel", cPayload);
+              if (presenceChannel) {
+                try { await presenceChannel.send({ type: "broadcast", event: "join_invite_cancel", payload: cPayload }); } catch (e) {}
+              }
             }
             outgoingJoinTarget = null; lobbyCountdownActive = false; waitTimer = JOIN_REQUEST_TIMEOUT_SEC; setText("waitSeconds", "0");
             showToast("⏱ 60 ሰከንድ አልቋል — " + waitedName + " ስላልመለሰ ወደ ሎቢ ተመልሰዋል።");
@@ -3200,11 +3307,12 @@
 
       function renderWaitingRoom() {
         if (!outgoingJoinTarget) { lobbyCountdownActive = false; window.showScreen("homeScreen"); return; }
-        setText("waitScreenTitle", "Join ጥያቄ ለ " + (outgoingJoinTarget.targetName || "Player") + " ተልኳል");
-        setText("waitRoomInfo", "የ" + (outgoingJoinTarget.targetName || "Player") + " ምላሽ እየተጠበቀ ነው...");
+        const tName = outgoingJoinTarget.targetName || "Player";
+        setText("waitScreenTitle", "Join ጥያቄ ለ " + tName + " ተልኳል");
+        setText("waitRoomInfo", "የ" + tName + " ምላሽ እየተጠበቀ ነው...");
         setText("waitPlayersCountText", "60 ሰከንድ ውስጥ ካልመለሰ ወደ ሎቢ ይመለሳሉ");
         const chips = document.getElementById("waitPlayersChips");
-        if (chips) chips.innerHTML = '<span class="p-chip">1. ' + myDisplayName + '</span><span class="p-chip">⏳ ' + (outgoingJoinTarget.targetName || "Player") + '</span>';
+        if (chips) chips.innerHTML = '<span class="p-chip">1. ' + myDisplayName + '</span><span class="p-chip">⏳ ' + tName + '</span>';
       }
 
       function subscribeToRoom(roomId) {
