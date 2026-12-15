@@ -787,16 +787,17 @@
         return Boolean(pickedDiscardThisTurn);
       }
 
+      // የተሰጠው ህግ፡ ገቢ የተደረገ ካርድ መጣል አይችልም (ለመሬት/ለጠረጴዛ መጣል አይችልም — መከልከል አለበት)
       function isCardLaidOffBlocked(card) {
         if (!card) return false;
-        return Boolean(card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id));
+        return Boolean(card.laid_off_this_turn || card.is_laid_off || (card.id && laidOffCardIdsThisTurn.has(card.id)));
       }
 
       function syncLaidOffIdsFromHand(handList) {
         laidOffCardIdsThisTurn.clear();
         if (!Array.isArray(handList)) return;
         handList.forEach(function (c) {
-          if (c && c.laid_off_this_turn && c.id) laidOffCardIdsThisTurn.add(c.id);
+          if (c && (c.laid_off_this_turn || c.is_laid_off) && c.id) laidOffCardIdsThisTurn.add(c.id);
         });
       }
 
@@ -1061,10 +1062,9 @@
         };
       }
 
-      // ጆከር (JK) ሁልጊዜ የተሰየመውን ጆከር ካርድ ይተካል / ይወክላል፤ እንዲሁም የተሰየመው ካርድ (ለምሳሌ 8♥/8♦) ጆከር ነው
       function isNamedJokerCard(c) {
         if (!c) return false;
-        if (isRealJoker(c)) return true; // JK ሁልጊዜ የተሰየመውን ጆከር ይተካል
+        if (isRealJoker(c)) return true;
         const cfg = getJokerConfig();
         if (cfg.allowedSuits.indexOf(c.suit) === -1) return false;
         return cfg.ranks.has(c.rank);
@@ -1087,7 +1087,6 @@
           const found = candidates.find(function (c) { return c.id === preferredJokerCardId; });
           if (found) return found;
         }
-        // JK ካለ መጀመሪያ JKን እንዲመርጥ ያደርጋል
         const realJk = candidates.find(function (c) { return isRealJoker(c); });
         return realJk || candidates[0];
       }
@@ -1125,7 +1124,7 @@
 
       function isJokerCard(c) {
         if (!c) return false;
-        if (isRealJoker(c)) return true; // JK ሁልጊዜ ጆከር ነው
+        if (isRealJoker(c)) return true;
         if (!isNamedJokerCard(c)) return false;
         const candidates = getEligibleJokerCandidatesInHand();
         if (candidates.length >= 2 && myHand.some(function (hc) { return hc && hc.id === c.id; })) {
@@ -1135,7 +1134,6 @@
         return true;
       }
 
-      // JK እና የተሰየመው ጆከር ካርድ በጥምረት ውስጥ wild/ተተኪ ይሆናሉ
       function isWildInMeldContext(c, contextCards) {
         if (!c) return false;
         if (isRealJoker(c)) return true;
@@ -1642,6 +1640,7 @@
 
       function scoreCardForDiscard(card, diff) {
         if (!card) return 0;
+        if (isCardLaidOffBlocked(card)) return -999999; // ገቢ ካርድ መጣል በፍጹም አይፈቀድም
         if (isRealJoker(card)) return diff === "hard" ? -200 : -120;
         if (isNamedJokerCard(card)) return diff === "hard" ? -150 : -90;
         let pts = card.rank === 1 ? 11 : (card.rank >= 11 ? 10 : safeNum(card.rank, 1));
@@ -1672,7 +1671,7 @@
             let tookDiscard = false;
             if (level === "hard" && disc.length > 0) {
               const topDisc = disc[disc.length - 1];
-              if (!isJokerCard(topDisc) && !isRealJoker(topDisc)) {
+              if (!isJokerCard(topDisc) && !isRealJoker(topDisc) && !isCardLaidOffBlocked(topDisc)) {
                 const beforeDet = detectRunsAndSets(hand);
                 const afterDet = detectRunsAndSets(hand.concat([topDisc]));
                 if (afterDet.groups.length > beforeDet.groups.length) {
@@ -1741,8 +1740,12 @@
               if (sc > bestScore) { bestScore = sc; bestIdx = i; }
             }
             if (bestIdx !== -1) {
-              disc.push(Object.assign({}, hand.splice(bestIdx, 1)[0], { laid_off_this_turn: false }));
+              const thrown = hand.splice(bestIdx, 1)[0];
+              disc.push(Object.assign({}, thrown, { laid_off_this_turn: false, is_laid_off: false }));
               if (hand.length === 0) won = true;
+            } else {
+              // ገቢ ያደረገውን ካርድ መጣል ስለተከለከለ በአንድ ካርድ ብቻ እንዳይጣል ይከለከላል
+              showToast("🚫 ኮምፒተር ገቢ ያደረገውን ካርድ መጣል አልቻለም!");
             }
           } else {
             won = true;
@@ -2647,6 +2650,7 @@
         const disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
         if (!disc.length) return showToast("DISCARD ባዶ ነው።");
         const topCard = disc[disc.length - 1];
+        if (isCardLaidOffBlocked(topCard)) return showToast("🚫 ገቢ የተደረገውን ካርድ ማንሳት አይችሉም!");
         if (isJokerCard(topCard) && !canDrawTopDiscardFinishesGame(topCard)) return showToast("★ የጆከር ካርድን DISCARD ላይ ስበው መውሰድ የሚቻለው ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ነው!");
         pickedDiscardThisTurn = true;
         playSoundCue("draw");
@@ -2792,10 +2796,10 @@
         if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
         if (isCardLaidOffBlocked(card)) {
-          return showToast("🚫 ገቢ የሆነን ካርድ መጣል አይቻልም!");
+          return showToast("🚫 ገቢ የሆነን ካርድ ወደ መሬት / ጠረጴዛ መጣል አይቻልም!");
         }
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
-        const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false })]);
+        const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
         selectedIds.clear(); pickedDiscardThisTurn = false;
         playSoundCue("discard");
         const won = nextHand.length === 0;
