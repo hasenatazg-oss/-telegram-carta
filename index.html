@@ -113,7 +113,7 @@
       font-size: 10px;
       font-weight: 700;
       color: #e6f7ee;
-      max-width: 175px;
+      max-width: 185px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -411,6 +411,17 @@
       font-size: 11px;
     }
 
+    .room-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .room-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
     .list-item button {
       background: var(--emerald);
       color: #fff;
@@ -421,6 +432,15 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .p-chip {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
     }
 
     .empty-box {
@@ -1145,30 +1165,12 @@
       cursor: not-allowed;
     }
 
-    .act-draw {
-      background: #15803d;
-    }
-
-    .act-open {
-      background: #c79316;
-      color: #161204;
-    }
-
-    .act-layoff {
-      background: #0284c7;
-    }
-
-    .act-swap {
-      background: #7c3aed;
-    }
-
-    .act-discard {
-      background: #dc2626;
-    }
-
-    .act-sort {
-      background: #334155;
-    }
+    .act-draw { background: #15803d; }
+    .act-open { background: #c79316; color: #161204; }
+    .act-layoff { background: #0284c7; }
+    .act-swap { background: #7c3aed; }
+    .act-discard { background: #dc2626; }
+    .act-sort { background: #334155; }
 
     .chat-fab {
       position: fixed;
@@ -1742,6 +1744,7 @@
       </div>
     </div>
   </div>
+
   <script>
     (function () {
       const SUPABASE_URL = "https://nhlbnhrykjxdzckbqktt.supabase.co";
@@ -1828,10 +1831,7 @@
             localStorage.setItem("c41_tg_name", chosenName);
             localStorage.setItem("c41_tg_key", "tg_" + tgUser.id);
           } catch (e) {}
-          return {
-            key: "tg_" + tgUser.id,
-            name: chosenName
-          };
+          return { key: "tg_" + tgUser.id, name: chosenName };
         }
         let savedKey = "";
         let savedName = "";
@@ -1876,7 +1876,7 @@
       let isSyncingNow = false;
       let isWritingPresence = false;
       let isCleaningOffline = false;
-      let hasOnlinePlayersTable = false;
+      let hasOnlinePlayersTable = true;
       let drawnJokerMode = "ላይ";
       let jokerLockedForRound = false;
       let jokerPickerKeyForRound = null;
@@ -1918,9 +1918,7 @@
       } catch (e) {}
 
       function saveAndRenderStats() {
-        try {
-          localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(matchStats));
-        } catch (e) {}
+        try { localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(matchStats)); } catch (e) {}
         const w = safeNum(matchStats.wins, 0);
         const l = safeNum(matchStats.losses, 0);
         const total = w + l;
@@ -1947,9 +1945,7 @@
         botDifficulty = diff;
         initBotDifficultyUI();
         roomPlayers = roomPlayers.map(function (p) {
-          if (p && p.is_bot) {
-            return Object.assign({}, p, { bot_difficulty: diff, display_name: getBotLabel(diff) });
-          }
+          if (p && p.is_bot) return Object.assign({}, p, { bot_difficulty: diff, display_name: getBotLabel(diff) });
           return p;
         });
         renderPlayersStrip();
@@ -1957,97 +1953,50 @@
         showToast("🤖 የኮምፒተር ደረጃ: " + getBotLabel(diff));
       };
 
-      function isBotPlayer(p) {
-        return Boolean(p && (p.is_bot || String(p.player_key || "").indexOf("bot_") === 0));
-      }
-
-      function hasBotInMatch() {
-        return Array.isArray(roomPlayers) && roomPlayers.some(isBotPlayer);
-      }
-
+      function isBotPlayer(p) { return Boolean(p && (p.is_bot || String(p.player_key || "").indexOf("bot_") === 0)); }
+      function hasBotInMatch() { return Array.isArray(roomPlayers) && roomPlayers.some(isBotPlayer); }
       function isLocalOrRelayRoom(roomObj) {
         if (!roomObj || !roomObj.id) return true;
         const idStr = String(roomObj.id);
         return idStr.indexOf("local-") === 0 || idStr.indexOf("bot-room-") === 0 || idStr.indexOf("join_room_") === 0;
       }
-
-      function canUseSupabaseDB() {
-        return Boolean(sb && backendReachable && currentRoom && !isLocalOrRelayRoom(currentRoom));
-      }
-
-      function isPrivateCodeOnlyActive() {
-        return Boolean(window.__PRIVATE_ONLY_CODE_MODE__ || (privateCodeData && privateCodeData.code));
-      }
-
+      function canUseSupabaseDB() { return Boolean(sb && backendReachable && currentRoom && !isLocalOrRelayRoom(currentRoom)); }
+      function isPrivateCodeOnlyActive() { return Boolean(window.__PRIVATE_ONLY_CODE_MODE__ || (privateCodeData && privateCodeData.code)); }
       function hasHumanOpponentInRoom() {
-        if (!Array.isArray(roomPlayers)) return false;
-        return roomPlayers.some(function (p) {
-          return p && p.player_key && p.player_key !== myPlayerKey && !isBotPlayer(p);
-        });
+        return Array.isArray(roomPlayers) && roomPlayers.some(function (p) { return p && p.player_key && p.player_key !== myPlayerKey && !isBotPlayer(p); });
       }
-
       function hasAnyOpponentInRoom() {
-        if (!Array.isArray(roomPlayers)) return false;
-        return roomPlayers.some(function (p) {
-          return p && p.player_key && p.player_key !== myPlayerKey;
-        });
+        return Array.isArray(roomPlayers) && roomPlayers.some(function (p) { return p && p.player_key && p.player_key !== myPlayerKey; });
       }
-
       function syncLaidOffIdsFromHand(cards) {
         laidOffCardIdsThisTurn.clear();
         if (!Array.isArray(cards)) return;
-        cards.forEach(function (c) {
-          if (c && c.laid_off_this_turn) laidOffCardIdsThisTurn.add(c.id);
-        });
+        cards.forEach(function (c) { if (c && c.laid_off_this_turn) laidOffCardIdsThisTurn.add(c.id); });
       }
-
-      function isCardLaidOffBlocked(card) {
-        if (!card) return false;
-        return Boolean(card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id));
-      }
-
-      function hasOpened41() {
-        return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= 41);
-      }
-
+      function isCardLaidOffBlocked(card) { return Boolean(card && (card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id))); }
+      function hasOpened41() { return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= 41); }
       function has14StarterCards() {
         const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
         return Boolean((me && me.is_starter) || (gameState && gameState.current_turn_key === myPlayerKey && myHand.length >= 14));
       }
-
       function mustDrawBeforeDiscard() {
         if (!isMyTurn()) return false;
         if (myHand.length >= 14) return false;
         if (gameState && gameState.is_opening_phase && has14StarterCards()) return false;
         return !(gameState && gameState.has_drawn_this_turn);
       }
-
-      function mustOpen41BeforeDiscard() {
-        return Boolean(isMyTurn() && pickedDiscardThisTurn && !hasOpened41());
-      }
+      function mustOpen41BeforeDiscard() { return Boolean(isMyTurn() && pickedDiscardThisTurn && !hasOpened41()); }
 
       function setPrivateCodeData(code, roomObj) {
-        if (!code) {
-          privateCodeData = null;
-          renderPrivateInviteBox();
-          return;
-        }
-        privateCodeData = {
-          code: String(code).toUpperCase(),
-          room: roomObj || currentRoom || null
-        };
+        privateCodeData = code ? { code: String(code).toUpperCase(), room: roomObj || currentRoom || null } : null;
         renderPrivateInviteBox();
       }
-
       function renderPrivateInviteBox() {
         const box = document.getElementById("privateInviteBox");
         const codeEl = document.getElementById("privateCodeDisplay");
         if (!box) return;
         const code = privateCodeData && privateCodeData.code ? privateCodeData.code : "";
-        if (!code) {
-          box.style.display = "none";
-          return;
-        }
+        if (!code) { box.style.display = "none"; return; }
         box.style.display = "block";
         if (codeEl) codeEl.textContent = "Private ኮድ: " + code;
       }
@@ -2060,11 +2009,8 @@
           if (!audioCtx) audioCtx = new Ctx();
           if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
           return audioCtx;
-        } catch (e) {
-          return null;
-        }
+        } catch (e) { return null; }
       }
-
       function playTone(freq, durationSec, type, gainPeak, delaySec) {
         const ctx = ensureAudioContext();
         if (!ctx) return;
@@ -2083,54 +2029,36 @@
           osc.stop(startAt + durationSec + 0.02);
         } catch (e) {}
       }
-
       function playSoundCue(kind) {
         if (!soundEnabled) return;
         if (kind === "draw") playTone(520, 0.08, "sine", 0.07, 0);
         else if (kind === "discard") playTone(290, 0.09, "triangle", 0.08, 0);
-        else if (kind === "open41") {
-          playTone(523.25, 0.11, "triangle", 0.09, 0);
-          playTone(659.25, 0.11, "triangle", 0.09, 0.09);
-          playTone(783.99, 0.16, "triangle", 0.1, 0.18);
-        } else if (kind === "swap") {
-          playTone(587.33, 0.09, "sine", 0.08, 0);
-          playTone(880, 0.14, "sine", 0.09, 0.08);
-        } else if (kind === "win") {
-          playTone(523.25, 0.14, "triangle", 0.1, 0);
-          playTone(659.25, 0.14, "triangle", 0.1, 0.12);
-          playTone(783.99, 0.14, "triangle", 0.1, 0.24);
-          playTone(1046.5, 0.28, "triangle", 0.12, 0.36);
-        } else if (kind === "lose") {
-          playTone(392.0, 0.16, "sawtooth", 0.06, 0);
-          playTone(329.63, 0.18, "sawtooth", 0.06, 0.15);
-          playTone(261.63, 0.28, "sawtooth", 0.06, 0.3);
-        }
+        else if (kind === "open41") { playTone(523.25, 0.11, "triangle", 0.09, 0); playTone(659.25, 0.11, "triangle", 0.09, 0.09); playTone(783.99, 0.16, "triangle", 0.1, 0.18); }
+        else if (kind === "swap") { playTone(587.33, 0.09, "sine", 0.08, 0); playTone(880, 0.14, "sine", 0.09, 0.08); }
+        else if (kind === "win") { playTone(523.25, 0.14, "triangle", 0.1, 0); playTone(659.25, 0.14, "triangle", 0.1, 0.12); playTone(783.99, 0.14, "triangle", 0.1, 0.24); playTone(1046.5, 0.28, "triangle", 0.12, 0.36); }
+        else if (kind === "lose") { playTone(392.0, 0.16, "sawtooth", 0.06, 0); playTone(329.63, 0.18, "sawtooth", 0.06, 0.15); playTone(261.63, 0.28, "sawtooth", 0.06, 0.3); }
       }
-
       function renderSoundButton() {
         const lbl = document.getElementById("soundStatusText");
         if (lbl) lbl.textContent = soundEnabled ? "🔊 ድምጽ: በርቷል" : "🔇 ድምጽ: ጠፍቷል";
       }
       renderSoundButton();
+
       function pruneExpiredOnlineUsers() {
         const now = Date.now();
         Object.keys(onlineUsersMap).forEach(function (k) {
           if (k === myPlayerKey) return;
           const u = onlineUsersMap[k];
           const seenAt = u && u.seen_at ? new Date(u.seen_at).getTime() : 0;
-          if (!seenAt || (now - seenAt) > ONLINE_TTL_MS) {
-            delete onlineUsersMap[k];
-          }
+          if (!seenAt || (now - seenAt) > ONLINE_TTL_MS) delete onlineUsersMap[k];
         });
       }
-
       function removeRemoteOnlineUser(key) {
         if (!key || key === myPlayerKey) return;
         delete onlineUsersMap[key];
         refreshBadge();
         renderOnlinePresenceUsers();
       }
-
       function getActiveRemoteOnlineUsers() {
         pruneExpiredOnlineUsers();
         const now = Date.now();
@@ -2143,7 +2071,6 @@
             return seenMs > 0 && (now - seenMs) <= ONLINE_TTL_MS;
           });
       }
-
       function refreshBadge() {
         const others = getActiveRemoteOnlineUsers();
         const badge = document.getElementById("tgUserBadge");
@@ -2153,7 +2080,6 @@
           badge.innerHTML = '<span class="dot ' + (isUp ? "" : "offline") + '"></span><span>' + myDisplayName + " • Online (" + onlineCount + ")</span>";
         }
       }
-
       function registerRemoteOnlineUser(key, name, screenName, inviteRoomCode) {
         if (!key || key === myPlayerKey) return;
         const prev = onlineUsersMap[key] || {};
@@ -2171,47 +2097,38 @@
         renderOnlinePresenceUsers();
       }
 
+      // ✅ በትክክል ወደ public.online_players የሚጽፍ (player_key, display_name, screen, last_seen ብቻ)
       async function writePresenceToSupabaseDB(inviteRoomCode) {
         if (!sb || isWritingPresence) return;
         isWritingPresence = true;
         const nowIso = new Date().toISOString();
         try {
-          if (hasOnlinePlayersTable) {
-            const { error } = await sb.from("online_players").upsert({
-              player_key: myPlayerKey,
-              display_name: myDisplayName,
-              screen: currentScreen,
-              invite_room_code: inviteRoomCode || null,
-              is_online: true,
-              last_seen: nowIso
-            }, { onConflict: "player_key" });
-            if (!error) {
-              backendReachable = true;
-              onlineReady = true;
-              refreshBadge();
-              isWritingPresence = false;
-              return;
-            }
+          const payload = {
+            player_key: myPlayerKey,
+            display_name: myDisplayName,
+            screen: currentScreen || "homeScreen",
+            last_seen: nowIso
+          };
+          const { error } = await sb
+            .from("online_players")
+            .upsert(payload, { onConflict: "player_key" });
+
+          if (error) {
+            console.error("online_players upsert error:", error);
+            showToast("⚠️ online_players ስህተት: " + (error.message || error.code || "failed"));
+            isWritingPresence = false;
+            return;
           }
-          const hbCode = "P" + myPlayerKey.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
-          const { data: existing } = await sb.from("rooms").select("id").eq("code", hbCode).limit(1);
-          if (existing && existing.length > 0) {
-            await sb.from("rooms").update({ status: "presence", created_at: nowIso }).eq("id", existing[0].id);
-          } else {
-            await sb.from("rooms").insert({
-              code: hbCode,
-              max_players: 2,
-              joined_count: 1,
-              is_private: false,
-              status: "presence",
-              created_at: nowIso
-            });
-          }
+
+          hasOnlinePlayersTable = true;
           backendReachable = true;
           onlineReady = true;
           refreshBadge();
-        } catch (e) {}
-        isWritingPresence = false;
+        } catch (err) {
+          console.error("writePresenceToSupabaseDB error:", err);
+        } finally {
+          isWritingPresence = false;
+        }
       }
 
       async function cleanupOfflinePresenceFromSupabaseDB(targetKey) {
@@ -2219,20 +2136,9 @@
         if (!sb || !k || isCleaningOffline) return;
         isCleaningOffline = true;
         try {
-          if (hasOnlinePlayersTable) {
-            await sb.from("online_players").delete().eq("player_key", k);
-          }
-        } catch (e) {}
-        try {
-          const hbCode = "P" + k.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
-          await sb.from("rooms").delete().eq("code", hbCode).eq("status", "presence");
-        } catch (e) {}
-        try {
+          await sb.from("online_players").delete().eq("player_key", k);
           const cutoffIso = new Date(Date.now() - ONLINE_TTL_MS).toISOString();
-          if (hasOnlinePlayersTable) {
-            await sb.from("online_players").delete().lt("last_seen", cutoffIso);
-          }
-          await sb.from("rooms").delete().eq("status", "presence").lt("created_at", cutoffIso);
+          await sb.from("online_players").delete().lt("last_seen", cutoffIso);
         } catch (e) {}
         isCleaningOffline = false;
       }
@@ -2244,69 +2150,40 @@
           return;
         }
         const cutoffMs = Date.now() - ONLINE_TTL_MS;
-        let readOk = false;
-        if (hasOnlinePlayersTable) {
-          try {
-            const { data, error } = await sb.from("online_players").select("*").limit(100);
-            if (!error && Array.isArray(data)) {
-              readOk = true;
-              const activeKeysFromDb = new Set();
-              data.forEach(function (row) {
-                if (!row || !row.player_key || row.player_key === myPlayerKey) return;
-                if (row.is_online === false) {
-                  removeRemoteOnlineUser(row.player_key);
-                  return;
-                }
-                const seenMs = new Date(row.last_seen || row.updated_at || 0).getTime();
-                if (seenMs >= cutoffMs) {
-                  activeKeysFromDb.add(row.player_key);
-                  registerRemoteOnlineUser(row.player_key, row.display_name, row.screen, row.invite_room_code);
-                }
-              });
-              Object.keys(onlineUsersMap).forEach(function (existingKey) {
-                if (existingKey === myPlayerKey) return;
-                const entry = onlineUsersMap[existingKey];
-                const localSeen = entry && entry.seen_at ? new Date(entry.seen_at).getTime() : 0;
-                if (!activeKeysFromDb.has(existingKey) && (Date.now() - localSeen) > 8000) {
-                  delete onlineUsersMap[existingKey];
-                }
-              });
-            }
-          } catch (e) {}
-        }
         try {
-          const { data, error } = await sb.from("rooms").select("*").eq("status", "presence").limit(100);
+          const { data, error } = await sb
+            .from("online_players")
+            .select("player_key, display_name, screen, last_seen")
+            .limit(100);
+
           if (!error && Array.isArray(data)) {
-            readOk = true;
-            const myCode = "P" + myPlayerKey.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
-            data.forEach(function (r) {
-              if (!r || !r.code || r.code === myCode) return;
-              const seenMs = new Date(r.created_at || 0).getTime();
+            backendReachable = true;
+            onlineReady = true;
+            const activeKeysFromDb = new Set();
+            data.forEach(function (row) {
+              if (!row || !row.player_key || row.player_key === myPlayerKey) return;
+              const seenMs = new Date(row.last_seen || 0).getTime();
               if (seenMs >= cutoffMs) {
-                const derivedKey = "db_" + r.code;
-                if (!hasOnlinePlayersTable) {
-                  registerRemoteOnlineUser(derivedKey, "Player_" + r.code.slice(-4), "homeScreen", null);
-                }
+                activeKeysFromDb.add(row.player_key);
+                registerRemoteOnlineUser(row.player_key, row.display_name, row.screen, null);
+              }
+            });
+            Object.keys(onlineUsersMap).forEach(function (existingKey) {
+              if (existingKey === myPlayerKey) return;
+              const entry = onlineUsersMap[existingKey];
+              const localSeen = entry && entry.seen_at ? new Date(entry.seen_at).getTime() : 0;
+              if (!activeKeysFromDb.has(existingKey) && (Date.now() - localSeen) > 8000) {
+                delete onlineUsersMap[existingKey];
               }
             });
           }
         } catch (e) {}
         refreshBadge();
         renderOnlinePresenceUsers();
-        if (!readOk) {
-          refreshBadge();
-          renderOnlinePresenceUsers();
-        }
       }
 
       window.refreshOnlineUsersNow = async function () {
-        if (sb && !backendReachable) {
-          try {
-            const { error } = await sb.from("rooms").select("id").limit(1);
-            if (!error) backendReachable = true;
-          } catch (e) {}
-        }
-        await announceOnlinePresence(currentRoom ? currentRoom.code : null);
+        await writePresenceToSupabaseDB(currentRoom ? currentRoom.code : null);
         await readOnlinePlayersFromSupabaseDB();
         renderOnlinePresenceUsers();
         refreshBadge();
@@ -2317,20 +2194,6 @@
         startOnlinePresenceChannel();
         subscribeToLobby();
         if (!sb) { refreshBadge(); renderOnlinePresenceUsers(); return; }
-        try {
-          const { error: pErr } = await sb.from("online_players").select("player_key").limit(1);
-          hasOnlinePlayersTable = !pErr;
-        } catch (e) {
-          hasOnlinePlayersTable = false;
-        }
-        try {
-          const { error } = await sb.from("rooms").select("id").limit(1);
-          if (!error) {
-            backendReachable = true;
-            onlineReady = true;
-          }
-        } catch (e) {}
-        await cleanupOfflinePresenceFromSupabaseDB(myPlayerKey);
         await writePresenceToSupabaseDB(currentRoom ? currentRoom.code : null);
         await readOnlinePlayersFromSupabaseDB();
         refreshBadge();
@@ -2350,23 +2213,9 @@
             try { presenceChannel.untrack(); } catch (e) {}
           }
         } catch (e) {}
-        if (sb && hasOnlinePlayersTable) {
-          try {
-            fetch(SUPABASE_URL + "/rest/v1/online_players?player_key=eq." + encodeURIComponent(myPlayerKey), {
-              method: "DELETE",
-              keepalive: true,
-              headers: {
-                "apikey": SUPABASE_ANON_KEY,
-                "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-                "Content-Type": "application/json"
-              }
-            }).catch(function () {});
-          } catch (e) {}
-        }
         if (sb) {
           try {
-            const hbCode = "P" + myPlayerKey.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
-            fetch(SUPABASE_URL + "/rest/v1/rooms?code=eq." + encodeURIComponent(hbCode) + "&status=eq.presence", {
+            fetch(SUPABASE_URL + "/rest/v1/online_players?player_key=eq." + encodeURIComponent(myPlayerKey), {
               method: "DELETE",
               keepalive: true,
               headers: {
@@ -2594,11 +2443,7 @@
         if (!gameState || !gameState.current_turn_key) return null;
         return roomPlayers.find(function (p) { return p.player_key === gameState.current_turn_key; }) || null;
       }
-
-      function isMyTurn() {
-        return Boolean(gameState && gameState.current_turn_key === myPlayerKey && !gameState.winner_name);
-      }
-
+      function isMyTurn() { return Boolean(gameState && gameState.current_turn_key === myPlayerKey && !gameState.winner_name); }
       function getNextTurnPlayerKey(fromKey) {
         const ordered = roomPlayers.slice().sort(function (a, b) { return a.seat_order - b.seat_order; });
         if (!ordered.length) return myPlayerKey;
@@ -2770,33 +2615,16 @@
           let roomObj = currentRoom;
           if (!roomObj || isLocalOrRelayRoom(roomObj)) {
             const code = roomObj && roomObj.code ? roomObj.code : makeCode();
-            if (sb) {
-              try {
-                const { data: created, error } = await sb.from("rooms").insert({ code: code, max_players: playerCount, joined_count: 1, is_private: false, status: "waiting" }).select().single();
-                if (!error && created) {
-                  backendReachable = true;
-                  await sb.from("room_players").insert({ room_id: created.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1, hand: [], is_starter: true });
-                  roomObj = created;
-                }
-              } catch (e) {}
-            }
-            if (!roomObj) {
-              roomObj = { id: "local-" + code, code: code, max_players: playerCount, joined_count: 1, is_private: false, status: "waiting", created_at: new Date().toISOString() };
-            }
+            roomObj = { id: "local-" + code, code: code, max_players: playerCount, joined_count: 1, is_private: false, status: "waiting", created_at: new Date().toISOString() };
           }
           currentRoom = Object.assign({}, roomObj, { is_private: false });
           window.__PRIVATE_ONLY_CODE_MODE__ = false;
           privateCodeData = null;
           renderPrivateInviteBox();
           await announceOnlinePresence(currentRoom.code);
-          if (canUseSupabaseDB()) {
-            await loadRoomPlayers(currentRoom.id);
-            subscribeToRoom(currentRoom.id);
-          } else {
-            subscribeToRoom(currentRoom.id);
-            if (!roomPlayers.length) {
-              roomPlayers = [{ room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, is_eliminated: false }];
-            }
+          subscribeToRoom(currentRoom.id);
+          if (!roomPlayers.length) {
+            roomPlayers = [{ room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, is_eliminated: false }];
           }
           if (presenceChannel) {
             await presenceChannel.send({
@@ -2858,23 +2686,16 @@
               }
             })
             .on("presence", { event: "leave" }, function (ev) {
-              if (ev && ev.key && ev.key !== myPlayerKey) {
-                removeRemoteOnlineUser(ev.key);
-              }
+              if (ev && ev.key && ev.key !== myPlayerKey) removeRemoteOnlineUser(ev.key);
             })
             .on("broadcast", { event: "player_left" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : null;
-              if (p && p.player_key && p.player_key !== myPlayerKey) {
-                removeRemoteOnlineUser(p.player_key);
-              }
+              if (p && p.player_key && p.player_key !== myPlayerKey) removeRemoteOnlineUser(p.player_key);
             })
             .on("broadcast", { event: "lobby_heartbeat" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : null;
               if (!p || !p.player_key || p.player_key === myPlayerKey) return;
-              if (p.is_online === false) {
-                removeRemoteOnlineUser(p.player_key);
-                return;
-              }
+              if (p.is_online === false) { removeRemoteOnlineUser(p.player_key); return; }
               registerRemoteOnlineUser(p.player_key, p.display_name, p.screen, p.invite_room_code);
             })
             .on("broadcast", { event: "public_room_announced" }, function (msg) {
@@ -2896,12 +2717,7 @@
               const p = msg && msg.payload ? msg.payload : {};
               if (p.toKey !== myPlayerKey || p.fromKey === myPlayerKey) return;
               registerRemoteOnlineUser(p.fromKey, p.fromName, "homeScreen");
-              incomingJoinRequest = {
-                requestId: p.requestId,
-                fromKey: p.fromKey,
-                fromName: p.fromName || "ተጫዋች",
-                remainingSec: JOIN_REQUEST_TIMEOUT_SEC
-              };
+              incomingJoinRequest = { requestId: p.requestId, fromKey: p.fromKey, fromName: p.fromName || "ተጫዋች", remainingSec: JOIN_REQUEST_TIMEOUT_SEC };
               renderIncomingInviteModal();
             })
             .on("broadcast", { event: "join_invite_cancel" }, function (msg) {
@@ -2924,37 +2740,14 @@
                 window.showScreen("homeScreen");
                 return;
               }
-              try {
-                if (p.roomId && !isLocalOrRelayRoom({ id: p.roomId }) && sb) {
-                  const { data: rData } = await sb.from("rooms").select("*").eq("id", p.roomId).single();
-                  if (rData) {
-                    backendReachable = true;
-                    const { data: pl } = await sb.from("room_players").select("*").eq("room_id", rData.id).order("seat_order", { ascending: true });
-                    const list = pl || [];
-                    if (!list.some(function (x) { return x.player_key === myPlayerKey; })) {
-                      const nextSeat = list.length + 1;
-                      await sb.from("room_players").insert({ room_id: rData.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: nextSeat, hand: [], is_starter: false });
-                      await sb.from("rooms").update({ joined_count: nextSeat }).eq("id", rData.id);
-                    }
-                    currentRoom = Object.assign({}, rData, { is_private: false });
-                    await loadRoomPlayers(currentRoom.id);
-                    subscribeToRoom(currentRoom.id);
-                    window.openJokerPreTable();
-                    return;
-                  }
-                }
-                const fallbackId = p.roomId || ("join_room_" + (p.roomCode || makeCode()));
-                currentRoom = { id: fallbackId, code: p.roomCode || makeCode(), max_players: playerCount, joined_count: 2, is_private: false, status: "waiting" };
-                roomPlayers = [
-                  { room_id: currentRoom.id, player_key: p.fromKey || "host_peer", display_name: targetName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, is_eliminated: false },
-                  { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, is_eliminated: false }
-                ];
-                subscribeToRoom(currentRoom.id);
-                window.openJokerPreTable();
-              } catch (e) {
-                showToast("ክፍሉን መቀላቀል አልተቻለም።");
-                window.showScreen("homeScreen");
-              }
+              const fallbackId = p.roomId || ("join_room_" + (p.roomCode || makeCode()));
+              currentRoom = { id: fallbackId, code: p.roomCode || makeCode(), max_players: playerCount, joined_count: 2, is_private: false, status: "waiting" };
+              roomPlayers = [
+                { room_id: currentRoom.id, player_key: p.fromKey || "host_peer", display_name: targetName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, is_eliminated: false },
+                { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, is_eliminated: false }
+              ];
+              subscribeToRoom(currentRoom.id);
+              window.openJokerPreTable();
             })
             .subscribe(async function (status) {
               if (status === "SUBSCRIBED") {
@@ -2974,19 +2767,14 @@
         if (!code) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(code).then(function () { showToast("📋 ኮድ ተቀድቷል: " + code); }).catch(function () { showToast("ኮድ: " + code); });
-        } else {
-          showToast("ኮድ: " + code);
-        }
+        } else { showToast("ኮድ: " + code); }
       };
 
-      window.renewPrivateCode = async function () {
+      window.renewPrivateCode = function () {
         if (!currentRoom) return;
         const nextCode = makeCode();
         currentRoom.code = nextCode;
         setPrivateCodeData(nextCode, currentRoom);
-        if (canUseSupabaseDB()) {
-          try { await sb.from("rooms").update({ code: nextCode }).eq("id", currentRoom.id); } catch (e) {}
-        }
         showToast("🔄 አዲስ Private ኮድ: " + nextCode);
       };
 
@@ -3006,19 +2794,12 @@
         const badge = document.getElementById("chatUnreadBadge");
         if (drawer) drawer.classList.toggle("open", chatDrawerOpen);
         if (badge) {
-          if (unreadChatCount > 0 && !chatDrawerOpen) {
-            badge.style.display = "inline-flex";
-            badge.textContent = String(unreadChatCount);
-          } else {
-            badge.style.display = "none";
-          }
+          if (unreadChatCount > 0 && !chatDrawerOpen) { badge.style.display = "inline-flex"; badge.textContent = String(unreadChatCount); }
+          else { badge.style.display = "none"; }
         }
         if (!box) return;
         box.innerHTML = "";
-        if (!chatMessages.length) {
-          box.innerHTML = '<div style="color:var(--text-muted);font-size:10px;">መልዕክቶች እዚህ ይታያሉ...</div>';
-          return;
-        }
+        if (!chatMessages.length) { box.innerHTML = '<div style="color:var(--text-muted);font-size:10px;">መልዕክቶች እዚህ ይታያሉ...</div>'; return; }
         chatMessages.slice(-20).forEach(function (m) {
           const row = document.createElement("div");
           row.className = "chat-msg-row" + (m.senderKey === myPlayerKey ? " mine" : "");
@@ -3036,11 +2817,7 @@
 
       function appendIncomingChatMessage(payload, isLocal) {
         if (!payload || !payload.text) return;
-        chatMessages.push({
-          senderKey: payload.senderKey || "peer",
-          senderName: payload.senderName || "Player",
-          text: String(payload.text).slice(0, 140)
-        });
+        chatMessages.push({ senderKey: payload.senderKey || "peer", senderName: payload.senderName || "Player", text: String(payload.text).slice(0, 140) });
         if (!isLocal && !chatDrawerOpen) unreadChatCount += 1;
         renderChatUI();
       }
@@ -3050,9 +2827,7 @@
         if (!clean) return;
         const msgObj = { senderKey: myPlayerKey, senderName: myDisplayName, text: clean.slice(0, 140), sentAt: new Date().toISOString() };
         appendIncomingChatMessage(msgObj, true);
-        if (roomChannel) {
-          try { await roomChannel.send({ type: "broadcast", event: "chat_message", payload: msgObj }); } catch (e) {}
-        }
+        if (roomChannel) { try { await roomChannel.send({ type: "broadcast", event: "chat_message", payload: msgObj }); } catch (e) {} }
       }
 
       window.sendChatMessage = async function () {
@@ -3063,9 +2838,7 @@
         await dispatchChatText(txt);
       };
 
-      window.sendQuickChat = async function (txt) {
-        await dispatchChatText(txt);
-      };
+      window.sendQuickChat = async function (txt) { await dispatchChatText(txt); };
 
       function broadcastTableUpdate(payload) {
         if (!roomChannel) return;
@@ -3090,9 +2863,7 @@
           turned_card: normalizeTurnedCard(incoming.turned_card || (gameState && gameState.turned_card)),
           joker_direction: incoming.joker_direction || (gameState && gameState.joker_direction) || drawnJokerMode || "ላይ"
         });
-        if (gameState.winner_name && gameState.winner_name !== prevWinner) {
-          renderEndGameOverlay();
-        }
+        if (gameState.winner_name && gameState.winner_name !== prevWinner) renderEndGameOverlay();
       }
 
       async function handleTurnTimeoutLoss() {
@@ -3102,17 +2873,8 @@
         const loserName = timedOutPlayer ? timedOutPlayer.display_name : "ተጫዋች";
         const others = roomPlayers.filter(function (p) { return p.player_key !== curKey; });
         const winnerName = others.length > 0 ? others[0].display_name : myDisplayName;
-        gameState = Object.assign({}, gameState, {
-          winner_name: winnerName,
-          updated_at: new Date().toISOString()
-        });
+        gameState = Object.assign({}, gameState, { winner_name: winnerName, updated_at: new Date().toISOString() });
         showToast("⏱ የ" + loserName + " 40 ሰከንድ ስላለቀ ተሸንፏል!");
-        if (canUseSupabaseDB() && !hasBotInMatch()) {
-          try {
-            await sb.from("game_state").update({ winner_name: winnerName, updated_at: new Date().toISOString() }).eq("room_id", currentRoom.id);
-            await sb.from("rooms").update({ status: "finished" }).eq("id", currentRoom.id);
-          } catch (e) {}
-        }
         renderAll();
       }
 
@@ -3145,21 +2907,7 @@
           let botOpened = Boolean(bot.has_opened);
           let botPoints = safeNum(bot.opened_points, 0);
 
-          if (hand.length < 14) {
-            let tookDiscard = false;
-            if (level === "hard" && disc.length > 0) {
-              const topDisc = disc[disc.length - 1];
-              if (!isJokerCard(topDisc) && !isRealJoker(topDisc) && !isCardLaidOffBlocked(topDisc)) {
-                const beforeDet = detectRunsAndSets(hand);
-                const afterDet = detectRunsAndSets(hand.concat([topDisc]));
-                if (afterDet.groups.length > beforeDet.groups.length) {
-                  hand.push(disc.pop());
-                  tookDiscard = true;
-                }
-              }
-            }
-            if (!tookDiscard && pile.length > 0) hand.push(pile.pop());
-          }
+          if (hand.length < 14 && pile.length > 0) hand.push(pile.pop());
 
           const detected = detectRunsAndSets(hand);
           hand = detected.arrangedHand;
@@ -3174,14 +2922,7 @@
               const meldCardIds = new Set();
               detected.groups.forEach(function (g) {
                 g.cards.forEach(function (c) { meldCardIds.add(c.id); });
-                melds.push({
-                  id: Math.random().toString(36).slice(2, 8),
-                  ownerKey: bot.player_key,
-                  ownerName: bot.display_name,
-                  type: g.type.toLowerCase(),
-                  label: g.label || g.type,
-                  cards: g.cards
-                });
+                melds.push({ id: Math.random().toString(36).slice(2, 8), ownerKey: bot.player_key, ownerName: bot.display_name, type: g.type.toLowerCase(), label: g.label || g.type, cards: g.cards });
               });
               hand = hand.filter(function (c) { return !meldCardIds.has(c.id); });
               botOpened = true;
@@ -3189,31 +2930,11 @@
             }
           }
 
-          const botLaidOffIds = new Set();
-          if (botPoints >= 41 && melds.length > 0) {
-            const remaining = [];
-            for (let i = 0; i < hand.length; i++) {
-              const card = hand[i];
-              let laidOff = false;
-              for (let m = 0; m < melds.length; m++) {
-                const cand = melds[m].cards.concat([card]);
-                if (countWildCardsInList(cand) <= MAX_WILDS_PER_MELD && evaluateMeld(cand).valid) {
-                  melds[m] = Object.assign({}, melds[m], { cards: evaluateMeld(cand).orderedCards || cand });
-                  botLaidOffIds.add(card.id);
-                  laidOff = true;
-                  break;
-                }
-              }
-              if (!laidOff) remaining.push(Object.assign({}, card, { laid_off_this_turn: Boolean(card.laid_off_this_turn || botLaidOffIds.has(card.id)) }));
-            }
-            hand = remaining;
-          }
-
           let won = false;
           if (hand.length > 0) {
             let bestIdx = -1, bestScore = -Infinity;
             for (let i = 0; i < hand.length; i++) {
-              if (!hand[i] || isCardLaidOffBlocked(hand[i]) || botLaidOffIds.has(hand[i].id)) continue;
+              if (!hand[i] || isCardLaidOffBlocked(hand[i])) continue;
               const sc = scoreCardForDiscard(hand[i], level);
               if (sc > bestScore) { bestScore = sc; bestIdx = i; }
             }
@@ -3222,9 +2943,7 @@
               disc.push(Object.assign({}, thrown, { laid_off_this_turn: false, is_laid_off: false }));
               if (hand.length === 0) won = true;
             }
-          } else {
-            won = true;
-          }
+          } else { won = true; }
 
           roomPlayers[botIdx] = Object.assign({}, bot, {
             hand: hand,
@@ -3316,7 +3035,6 @@
         if (!hasBotInMatch()) broadcastRematchEvent("request", { requesterKey: myPlayerKey, requesterName: myDisplayName });
         window.returnToLobby();
       };
-
       window.respondToRematch = async function (accepted) {
         if (!accepted) {
           rematchState.declinedByName = myDisplayName;
@@ -3327,13 +3045,9 @@
         }
         window.returnToLobby();
       };
-
       window.returnToLobby = async function () {
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
-        if (roomChannel && sb) {
-          try { sb.removeChannel(roomChannel); } catch (e) {}
-          roomChannel = null;
-        }
+        if (roomChannel && sb) { try { sb.removeChannel(roomChannel); } catch (e) {} roomChannel = null; }
         const overlay = document.getElementById("endOverlay");
         if (overlay) overlay.classList.remove("active");
         rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
@@ -3349,17 +3063,13 @@
       let presenceTickCounter = 0;
       setInterval(async function () {
         presenceTickCounter += 1;
-        if (presenceTickCounter % 2 === 0) {
+        if (presenceTickCounter % 3 === 0) {
           await announceOnlinePresence(currentRoom ? currentRoom.code : null);
         }
         if (presenceTickCounter % 2 === 1) {
           await readOnlinePlayersFromSupabaseDB();
           renderOnlinePresenceUsers();
           refreshBadge();
-          if (!backendReachable && sb) await checkSupabase();
-          if (sb && backendReachable && currentScreen === "homeScreen") {
-            await fetchPublicRooms();
-          }
         }
         if (incomingJoinRequest) {
           if (incomingJoinRequest.remainingSec > 1) { incomingJoinRequest.remainingSec -= 1; renderIncomingInviteModal(); }
@@ -3386,41 +3096,7 @@
           renderDiscardTimer(remSec);
           if (remSec <= 0) { await handleTurnTimeoutLoss(); return; }
         }
-        if (canUseSupabaseDB() && !hasBotInMatch() && presenceTickCounter % 2 === 0 && (currentScreen === "homeScreen" || currentScreen === "jokerPreTableScreen" || currentScreen === "tableScreen")) {
-          await silentBackgroundSync();
-        }
       }, 1000);
-
-      async function silentBackgroundSync() {
-        if (!canUseSupabaseDB() || isSyncingNow) return;
-        isSyncingNow = true;
-        try {
-          const { data: rData, error } = await sb.from("rooms").select("*").eq("id", currentRoom.id).single();
-          if (error) { refreshBadge(); isSyncingNow = false; return; }
-          if (rData) { const keepPrivate = Boolean(currentRoom.is_private || isPrivateCodeOnlyActive()); currentRoom = Object.assign({}, rData, { is_private: keepPrivate ? true : Boolean(rData.is_private) }); }
-          await loadRoomPlayers(currentRoom.id);
-          const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
-          if (gData) { applyIncomingGameState(gData); if (!gData.winner_name) rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] }; }
-          if ((currentRoom.is_private || isPrivateCodeOnlyActive()) && !hasHumanOpponentInRoom()) {
-            lobbyCountdownActive = false;
-            if (currentScreen !== "homeScreen") window.showScreen("homeScreen");
-            renderPrivateInviteBox(); isSyncingNow = false; return;
-          }
-          if ((currentRoom.is_private || isPrivateCodeOnlyActive()) && hasHumanOpponentInRoom()) {
-            if (currentRoom.status === "playing" && gameState && currentScreen !== "tableScreen") window.showScreen("tableScreen", { bypassPrivateGuard: true });
-            else if (currentScreen === "homeScreen") window.openJokerPreTable();
-          } else if (currentRoom.status === "playing" && currentScreen !== "tableScreen" && hasAnyOpponentInRoom()) {
-            window.showScreen("tableScreen", { bypassPrivateGuard: true });
-          } else if (currentScreen === "jokerPreTableScreen") {
-            renderJokerPreTable();
-          } else if (currentScreen === "tableScreen") {
-            renderAll();
-          }
-        } catch (e) {
-          refreshBadge();
-        }
-        isSyncingNow = false;
-      }
 
       function renderDiscardTimer(secVal) {
         const badge = document.getElementById("discardTimerBadge");
@@ -3476,7 +3152,7 @@
         document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
         const target = document.getElementById(id);
         if (target) target.classList.add("active");
-        if (id === "homeScreen") { saveAndRenderStats(); initBotDifficultyUI(); readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); renderRooms(); renderPrivateInviteBox(); fetchPublicRooms(); }
+        if (id === "homeScreen") { saveAndRenderStats(); initBotDifficultyUI(); readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); renderRooms(); renderPrivateInviteBox(); }
         if (id === "waitScreen") renderWaitingRoom();
         if (id === "jokerPreTableScreen") renderJokerPreTable();
         if (id === "tableScreen") { syncTelegramViewport(); window.syncAllFromServer(); renderAll(); }
@@ -3520,28 +3196,7 @@
         window.openJokerPreTable({ forceSolo: true });
       };
 
-      async function fetchPublicRooms() {
-        if (!sb || !backendReachable || isFetchingRooms) { renderRooms(); return; }
-        isFetchingRooms = true;
-        try {
-          const { data, error } = await sb.from("rooms").select("*").eq("is_private", false).eq("status", "waiting").order("created_at", { ascending: false });
-          if (!error && data) {
-            const dbWaiting = data.filter(isFreshWaitingRoom);
-            const merged = dbWaiting.slice();
-            publicRooms.forEach(function (localR) {
-              if (!merged.some(function (x) { return x.code === localR.code; }) && isFreshWaitingRoom(localR)) {
-                merged.push(localR);
-              }
-            });
-            publicRooms = merged;
-            onlineReady = true;
-            refreshBadge();
-            renderRooms();
-          }
-        } catch (e) {} finally {
-          isFetchingRooms = false;
-        }
-      }
+      async function fetchPublicRooms() { renderRooms(); }
 
       function renderRooms() {
         const wrap = document.getElementById("availableRoomsList");
@@ -3580,12 +3235,12 @@
           roomChannel = sb
             .channel("room-" + roomId, { config: { broadcast: { self: false } } })
             .on("broadcast", { event: "chat_message" }, function (msg) { appendIncomingChatMessage(msg && msg.payload ? msg.payload : null, false); })
-            .on("broadcast", { event: "rematch_action" }, async function (msg) {
+            .on("broadcast", { event: "rematch_action" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : {};
               if (p.action === "request") { rematchState = { requesterKey: p.fromKey, requesterName: p.requesterName || p.fromName || "ተጫዋች", declinedByName: null, acceptedKeys: [p.fromKey] }; renderEndGameOverlay(); }
               else if (p.action === "decline") { rematchState.declinedByName = p.declinedByName || p.fromName || "ተጫዋች"; renderEndGameOverlay(); setTimeout(function () { window.returnToLobby(); }, 600); }
             })
-            .on("broadcast", { event: "table_move" }, async function (msg) {
+            .on("broadcast", { event: "table_move" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : {};
               if (Array.isArray(p.room_players) && p.room_players.length) {
                 roomPlayers = p.room_players;
@@ -3611,31 +3266,6 @@
               if (currentRoom) currentRoom.status = "playing";
               if (p.go_to_table && currentScreen !== "tableScreen") window.showScreen("tableScreen", { bypassPrivateGuard: true });
               else renderAll();
-              await window.syncAllFromServer();
-            })
-            .on("postgres_changes", { event: "*", schema: "public", table: "rooms", filter: "id=eq." + roomId }, async function (payload) {
-              if (payload.new) { const keepPrivate = Boolean((currentRoom && currentRoom.is_private) || isPrivateCodeOnlyActive()); currentRoom = Object.assign({}, payload.new, { is_private: keepPrivate ? true : Boolean(payload.new.is_private) }); }
-              await window.syncAllFromServer();
-            })
-            .on("postgres_changes", { event: "*", schema: "public", table: "room_players", filter: "room_id=eq." + roomId }, async function () {
-              await loadRoomPlayers(roomId);
-              if ((currentRoom && currentRoom.is_private) || isPrivateCodeOnlyActive()) {
-                if (hasHumanOpponentInRoom() && currentScreen === "homeScreen") window.openJokerPreTable();
-                else if (currentScreen !== "homeScreen" && currentScreen !== "jokerPreTableScreen" && currentScreen !== "tableScreen") { lobbyCountdownActive = false; window.showScreen("homeScreen"); }
-                renderAll(); return;
-              }
-              renderAll();
-            })
-            .on("postgres_changes", { event: "*", schema: "public", table: "game_state", filter: "room_id=eq." + roomId }, async function (payload) {
-              if (payload.new) applyIncomingGameState(payload.new);
-              await loadRoomPlayers(roomId);
-              const { data: freshGame } = await sb.from("game_state").select("*").eq("room_id", roomId).single();
-              if (freshGame) {
-                applyIncomingGameState(freshGame);
-                if (!freshGame.winner_name) { const overlay = document.getElementById("endOverlay"); if (overlay) overlay.classList.remove("active"); rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] }; }
-              }
-              if (currentRoom && currentRoom.status === "playing" && currentScreen !== "tableScreen" && hasAnyOpponentInRoom()) window.showScreen("tableScreen", { bypassPrivateGuard: true });
-              else renderAll();
             })
             .subscribe();
         } catch (e) {}
@@ -3645,7 +3275,6 @@
         if (!sb || lobbyChannel) return;
         try {
           lobbyChannel = sb.channel("public-rooms-lobby")
-            .on("postgres_changes", { event: "*", schema: "public", table: "rooms" }, function () { fetchPublicRooms(); })
             .on("postgres_changes", { event: "*", schema: "public", table: "online_players" }, async function (payload) {
               const evType = payload && payload.eventType ? payload.eventType : "";
               const oldRow = payload && payload.old ? payload.old : null;
@@ -3655,11 +3284,7 @@
                 return;
               }
               if (newRow && newRow.player_key && newRow.player_key !== myPlayerKey) {
-                if (newRow.is_online === false) {
-                  removeRemoteOnlineUser(newRow.player_key);
-                } else {
-                  registerRemoteOnlineUser(newRow.player_key, newRow.display_name, newRow.screen, newRow.invite_room_code);
-                }
+                registerRemoteOnlineUser(newRow.player_key, newRow.display_name, newRow.screen, null);
                 refreshBadge();
               } else {
                 await readOnlinePlayersFromSupabaseDB();
@@ -3671,41 +3296,13 @@
         } catch (e) {}
       }
 
-      async function loadRoomPlayers(roomId) {
-        if (!sb || !backendReachable || isLocalOrRelayRoom({ id: roomId })) return;
-        try {
-          const { data } = await sb.from("room_players").select("*").eq("room_id", roomId).order("seat_order", { ascending: true });
-          if (data) {
-            roomPlayers = data;
-            const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
-            if (me) {
-              myHand = Array.isArray(me.hand) ? me.hand : [];
-              syncLaidOffIdsFromHand(myHand);
-              totalOpenedPoints = Math.max(safeNum(totalOpenedPoints, 0), safeNum(me.opened_points, 0));
-              hasOpened = hasOpened || Boolean(me.has_opened) || totalOpenedPoints > 0;
-            }
-          }
-        } catch (e) {}
-      }
-
       window.syncAllFromServer = async function () {
-        if (!backendReachable && sb) await checkSupabase();
         await announceOnlinePresence(currentRoom ? currentRoom.code : null);
         await readOnlinePlayersFromSupabaseDB();
         renderOnlinePresenceUsers();
         refreshBadge();
-        if (!canUseSupabaseDB() || hasBotInMatch()) { autoArrangeHand(true); renderAll(); return; }
-        try {
-          await fetchPublicRooms();
-          if (currentRoom) {
-            const { data: rData } = await sb.from("rooms").select("*").eq("id", currentRoom.id).single();
-            if (rData) { const keepPrivate = Boolean(currentRoom.is_private || isPrivateCodeOnlyActive()); currentRoom = Object.assign({}, rData, { is_private: keepPrivate ? true : Boolean(rData.is_private) }); }
-            await loadRoomPlayers(currentRoom.id);
-            const { data: gData } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
-            if (gData) applyIncomingGameState(gData);
-            renderAll();
-          }
-        } catch (e) {}
+        autoArrangeHand(true);
+        renderAll();
       };
 
       async function announceRoomToLobby(roomObj) {
@@ -3742,21 +3339,9 @@
           created_at: new Date().toISOString()
         };
 
-        let activeRoom = localRoom;
-        if (sb) {
-          try {
-            const { data: room, error } = await sb.from("rooms").insert({ code: code, max_players: playerCount, joined_count: 1, is_private: Boolean(isPrivate), status: "waiting" }).select().single();
-            if (!error && room) {
-              backendReachable = true;
-              await sb.from("room_players").insert({ room_id: room.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1, hand: [], is_starter: true });
-              activeRoom = Object.assign({}, room, { is_private: isPrivate ? true : Boolean(room.is_private) });
-            }
-          } catch (e) {}
-        }
-
-        currentRoom = activeRoom;
+        currentRoom = localRoom;
         roomPlayers = [{
-          room_id: activeRoom.id,
+          room_id: localRoom.id,
           player_key: myPlayerKey,
           display_name: myDisplayName,
           seat_order: 1,
@@ -3767,12 +3352,12 @@
           is_eliminated: false
         }];
 
-        subscribeToRoom(activeRoom.id);
-        await announceOnlinePresence(activeRoom.code);
+        subscribeToRoom(localRoom.id);
+        await announceOnlinePresence(localRoom.code);
 
         if (isPrivate) {
           lobbyCountdownActive = false;
-          setPrivateCodeData(code, activeRoom);
+          setPrivateCodeData(code, localRoom);
           setText("privateInviteHint", "🔒 ኮድዎ: " + code + " — ሌላው ሲገባ ወደ ጨዋታ ትገባላችሁ");
           setText("roomStatusText", "🔒 Private ኮድ ተፈጥሯል: " + code);
           showToast("🔒 Private ኮድ: " + code);
@@ -3780,11 +3365,11 @@
           return;
         }
 
-        if (isFreshWaitingRoom(activeRoom)) {
-          publicRooms = [activeRoom].concat(publicRooms.filter(function (x) { return x.code !== code; }));
+        if (isFreshWaitingRoom(localRoom)) {
+          publicRooms = [localRoom].concat(publicRooms.filter(function (x) { return x.code !== code; }));
           renderRooms();
         }
-        await announceRoomToLobby(activeRoom);
+        await announceRoomToLobby(localRoom);
         setText("roomStatusText", "✅ Public ክፍል #" + code + " ተፈጥሯል — ተጫዋች በመጠባበቅ ላይ...");
         showToast("✅ Public ክፍል #" + code + " ተፈጥሯል");
         window.showScreen("homeScreen");
@@ -3795,31 +3380,6 @@
         if (!code) { setText("roomStatusText", "ኮድ ያስገቡ።"); return; }
         chatMessages = []; unreadChatCount = 0; renderChatUI();
         window.__PRIVATE_ONLY_CODE_MODE__ = false; privateCodeData = null; lobbyCountdownActive = false;
-
-        if (sb) {
-          try {
-            const { data: room, error } = await sb.from("rooms").select("*").eq("code", code).single();
-            if (!error && room) {
-              backendReachable = true;
-              const { data: existingPlayers } = await sb.from("room_players").select("*").eq("room_id", room.id).order("seat_order", { ascending: true });
-              const playersList = existingPlayers || [];
-              if (!playersList.some(function (p) { return p.player_key === myPlayerKey; })) {
-                if (playersList.length >= room.max_players) { setText("roomStatusText", "ክፍሉ ሞልቷል።"); return; }
-                const nextSeat = playersList.length + 1;
-                await sb.from("room_players").insert({ room_id: room.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: nextSeat, hand: [], is_starter: nextSeat === 1 });
-                await sb.from("rooms").update({ joined_count: nextSeat }).eq("id", room.id);
-              }
-              currentRoom = Object.assign({}, room, { is_private: false });
-              await loadRoomPlayers(room.id);
-              const { data: gState } = await sb.from("game_state").select("*").eq("room_id", room.id).single();
-              if (gState) applyIncomingGameState(gState);
-              subscribeToRoom(room.id);
-              if (room.status === "playing" && gState && hasAnyOpponentInRoom()) window.showScreen("tableScreen", { bypassPrivateGuard: true });
-              else { setText("roomStatusText", "✅ #" + code + " ተቀላቅለዋል"); window.openJokerPreTable(); }
-              return;
-            }
-          } catch (e) {}
-        }
 
         const found = publicRooms.find(function (r) { return r.code === code; });
         const senderRoom = privateCodeData && privateCodeData.code === code ? privateCodeData.room : null;
@@ -3836,11 +3396,6 @@
       };
 
       window.joinByCode = function () { const inp = document.getElementById("roomCodeInput"); window.joinRoomByCode(inp ? inp.value : ""); };
-
-      try {
-        const autoJoinCode = new URLSearchParams(window.location.search).get("join");
-        if (autoJoinCode) { const inp = document.getElementById("roomCodeInput"); if (inp) inp.value = autoJoinCode.toUpperCase(); window.joinRoomByCode(autoJoinCode); }
-      } catch (e) {}
 
       function buildDeck(count) {
         const decks = count === 2 ? 1 : 2;
@@ -3881,51 +3436,23 @@
         const roundJokerMode = drawnJokerMode || JOKER_MODES[Math.floor(Math.random() * JOKER_MODES.length)];
         drawnJokerMode = roundJokerMode;
         const initialState = { room_id: currentRoom.id, current_turn_key: starterKey, is_opening_phase: true, has_drawn_this_turn: false, draw_pile: deck, discard_pile: [], table_melds: [], turned_card: turnedCard, joker_direction: roundJokerMode, joker_picker_key: null, joker_locked: true, round_number: matchRoundCounter, turn_started_at: new Date().toISOString(), turn_duration_sec: DISCARD_TIMEOUT_SEC, winner_name: null, updated_at: new Date().toISOString() };
-        gameState = initialState;
         const updatedPlayers = players.map(function (p, idx) {
           const dealCount = idx === starterIndex ? 14 : 13;
           return Object.assign({}, p, { hand: detectRunsAndSets(deck.splice(0, dealCount)).arrangedHand, is_starter: idx === starterIndex, has_opened: false, opened_points: 0, has_opened_once_before: false, is_eliminated: false });
         });
         initialState.draw_pile = deck;
-        if (!canUseSupabaseDB() || hasBotInMatch()) {
-          roomPlayers = updatedPlayers; gameState = initialState; currentRoom.status = "playing";
-          const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
-          myHand = me ? me.hand : []; hasOpened = false; totalOpenedPoints = 0; pickedDiscardThisTurn = false; selectedIds.clear();
-          broadcastTableUpdate({ turned_card: gameState.turned_card, joker_direction: gameState.joker_direction, joker_picker_key: null, joker_locked: true, go_to_table: true, current_turn_key: gameState.current_turn_key, draw_pile: gameState.draw_pile, discard_pile: gameState.discard_pile, room_players: roomPlayers });
-          window.showScreen("tableScreen", { bypassPrivateGuard: true });
-          return;
-        }
-        try {
-          for (let i = 0; i < updatedPlayers.length; i++) {
-            const up = updatedPlayers[i];
-            await sb.from("room_players").update({ hand: up.hand, is_starter: up.is_starter, has_opened: false, opened_points: 0, is_eliminated: false }).eq("room_id", currentRoom.id).eq("player_key", up.player_key);
-          }
-          await sb.from("game_state").upsert(initialState, { onConflict: "room_id" });
-          await sb.from("rooms").update({ status: "playing" }).eq("id", currentRoom.id);
-          currentRoom.status = "playing"; gameState = initialState; pickedDiscardThisTurn = false;
-          await loadRoomPlayers(currentRoom.id);
-          const { data: persistedGame } = await sb.from("game_state").select("*").eq("room_id", currentRoom.id).single();
-          if (persistedGame) applyIncomingGameState(persistedGame);
-          broadcastTableUpdate({ turned_card: gameState.turned_card, joker_direction: gameState.joker_direction, joker_picker_key: null, joker_locked: true, go_to_table: true, current_turn_key: gameState.current_turn_key, draw_pile: gameState.draw_pile, discard_pile: gameState.discard_pile, room_players: roomPlayers });
-          selectedIds.clear();
-          window.showScreen("tableScreen", { bypassPrivateGuard: true });
-        } catch (e) {
-          roomPlayers = updatedPlayers; gameState = initialState; currentRoom.status = "playing";
-          const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
-          myHand = me ? me.hand : []; hasOpened = false; totalOpenedPoints = 0; pickedDiscardThisTurn = false; selectedIds.clear();
-          broadcastTableUpdate({ turned_card: gameState.turned_card, joker_direction: gameState.joker_direction, joker_picker_key: null, joker_locked: true, go_to_table: true, current_turn_key: gameState.current_turn_key, draw_pile: gameState.draw_pile, discard_pile: gameState.discard_pile, room_players: roomPlayers });
-          window.showScreen("tableScreen", { bypassPrivateGuard: true });
-        }
+        roomPlayers = updatedPlayers; gameState = initialState; currentRoom.status = "playing";
+        const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
+        myHand = me ? me.hand : []; hasOpened = false; totalOpenedPoints = 0; pickedDiscardThisTurn = false; selectedIds.clear();
+        broadcastTableUpdate({ turned_card: gameState.turned_card, joker_direction: gameState.joker_direction, joker_picker_key: null, joker_locked: true, go_to_table: true, current_turn_key: gameState.current_turn_key, draw_pile: gameState.draw_pile, discard_pile: gameState.discard_pile, room_players: roomPlayers });
+        window.showScreen("tableScreen", { bypassPrivateGuard: true });
       };
 
       function cardRankText(c) { if (isRealJoker(c)) return "JK"; return rankSym[c.rank] || String(c.rank); }
       function cardSuitText(c) { if (isRealJoker(c)) return "★"; return suitSym[c.suit] || ""; }
       function cardLabel(c) { if (isRealJoker(c)) return "JK"; const base = cardRankText(c) + cardSuitText(c); return isJokerCard(c) ? "★" + base : base; }
       function cardPointValue(rank, isAceLowRun) { if (rank === 1) return isAceLowRun ? 1 : 11; if (rank >= 11) return 10; return rank; }
-      function countWildCardsInList(cards) {
-        if (!Array.isArray(cards)) return 0;
-        return cards.filter(function (c) { return isWildInMeldContext(c, cards); }).length;
-      }
+      function countWildCardsInList(cards) { return Array.isArray(cards) ? cards.filter(function (c) { return isWildInMeldContext(c, cards); }).length : 0; }
 
       function orderRunCardsInSequence(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return cards.slice();
@@ -4070,15 +3597,13 @@
           let currentRun = [], runWildCount = 0;
           for (let i = 0; i < suitCards.length; i++) {
             const c = suitCards[i];
-            if (!currentRun.length) {
-              currentRun.push(c);
-            } else {
+            if (!currentRun.length) { currentRun.push(c); }
+            else {
               const prevRank = currentRun[currentRun.length - 1].rank;
               const gap = c.rank - prevRank - 1;
               const availWilds = wildsPool.filter(function (j) { return !usedIds.has(j.id); });
-              if (gap === 0) {
-                currentRun.push(c);
-              } else if (gap > 0 && gap <= availWilds.length && runWildCount + gap <= MAX_WILDS_PER_MELD) {
+              if (gap === 0) { currentRun.push(c); }
+              else if (gap > 0 && gap <= availWilds.length && runWildCount + gap <= MAX_WILDS_PER_MELD) {
                 for (let g = 0; g < gap; g++) currentRun.push(availWilds[g]);
                 runWildCount += gap;
                 currentRun.push(c);
@@ -4201,23 +3726,9 @@
         if (extraPlayerFields && typeof extraPlayerFields.opened_points === "number") totalOpenedPoints = safeNum(extraPlayerFields.opened_points, 0);
         const myIdx = roomPlayers.findIndex(function (p) { return p.player_key === myPlayerKey; });
         if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand }, extraPlayerFields || {});
-        if (!canUseSupabaseDB() || hasBotInMatch()) {
-          if (nextGameFields && gameState) gameState = Object.assign({}, gameState, nextGameFields);
-          broadcastTableUpdate(Object.assign({}, nextGameFields || {}, { player_key: myPlayerKey, player_hand: myHand, room_players: roomPlayers }));
-          renderAll(skipReorder);
-          return;
-        }
-        try {
-          await sb.from("room_players").update(Object.assign({ hand: myHand }, extraPlayerFields || {})).eq("room_id", currentRoom.id).eq("player_key", myPlayerKey);
-          if (nextGameFields && gameState) {
-            const gUpdate = Object.assign({}, nextGameFields, { turned_card: normalizeTurnedCard(gameState.turned_card), joker_direction: gameState.joker_direction || "ላይ", joker_picker_key: null, updated_at: new Date().toISOString() });
-            await sb.from("game_state").update(gUpdate).eq("room_id", currentRoom.id);
-            applyIncomingGameState(gUpdate);
-            broadcastTableUpdate(Object.assign({}, gUpdate, { room_players: roomPlayers }));
-          }
-          await loadRoomPlayers(currentRoom.id);
-          renderAll(skipReorder);
-        } catch (e) {}
+        if (nextGameFields && gameState) gameState = Object.assign({}, gameState, nextGameFields);
+        broadcastTableUpdate(Object.assign({}, nextGameFields || {}, { player_key: myPlayerKey, player_hand: myHand, room_players: roomPlayers }));
+        renderAll(skipReorder);
       }
 
       function canDrawTopDiscardFinishesGame(topCard) {
@@ -4276,9 +3787,7 @@
           const prevPref = preferredJokerCardId;
           preferredJokerCardId = candCard.id;
           const trial = parseMultipleMeldsFromSelection(chosenCards.concat([candCard]));
-          if (trial && trial.melds.length > 0) {
-            return trial;
-          }
+          if (trial && trial.melds.length > 0) return trial;
           preferredJokerCardId = prevPref;
         }
         return null;
@@ -4330,7 +3839,7 @@
             }
           }
         }
-        if (!addedIds.size) return showToast("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም (ወይም የጆከር ገደብ አልፏል)።");
+        if (!addedIds.size) return showToast("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
         const nextHand = myHand.filter(function (c) { return !addedIds.has(c.id); }).map(function (c) { return Object.assign({}, c, { laid_off_this_turn: Boolean(c.laid_off_this_turn || laidOffCardIdsThisTurn.has(c.id)) }); });
         addedIds.forEach(function (id) { selectedIds.delete(id); });
         playSoundCue("open41");
@@ -4341,7 +3850,7 @@
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         const chosen = getSelectedCards();
-        if (chosen.length !== 1) return showToast("1 ካርድ ይምረጡ (የተሰየመውን ጆከር የሚተካ ካርድ)።");
+        if (chosen.length !== 1) return showToast("1 ካርድ ይምረጡ።");
         const replacementCard = chosen[0];
         if (isCardLaidOffBlocked(replacementCard)) return showToast("🚫 ገቢ የሆነን ካርድ መጠቀም/መጣል አይቻልም!");
         if (isRealJoker(replacementCard)) return showToast("🃏 በሌላ ጆከር መቀየር አይቻልም።");
@@ -4360,20 +3869,14 @@
               const ev = evaluateMeld(trialCards);
               if (ev.valid) {
                 swappedNamedJokerCard = targetCard;
-                melds[mIdx] = Object.assign({}, melds[mIdx], {
-                  cards: ev.orderedCards || trialCards
-                });
+                melds[mIdx] = Object.assign({}, melds[mIdx], { cards: ev.orderedCards || trialCards });
                 swappedDone = true;
                 break;
               }
             }
           }
         }
-
-        if (!swappedDone || !swappedNamedJokerCard) {
-          return showToast("የመረጡት ካርድ በጠረጴዛው ላይ ያለውን ጆከር በትክክል አይተካም።");
-        }
-
+        if (!swappedDone || !swappedNamedJokerCard) return showToast("የመረጡት ካርድ በጠረጴዛው ላይ ያለውን ጆከር በትክክል አይተካም።");
         const nextHand = myHand.filter(function (c) { return c.id !== replacementCard.id; }).concat([swappedNamedJokerCard]);
         selectedIds.delete(replacementCard.id);
         playSoundCue("swap");
@@ -4384,15 +3887,11 @@
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
-        if (mustOpen41BeforeDiscard()) {
-          return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው! (" + safeNum(totalOpenedPoints, 0) + "/41)");
-        }
+        if (mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው! (" + safeNum(totalOpenedPoints, 0) + "/41)");
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
-        if (isCardLaidOffBlocked(card)) {
-          return showToast("🚫 ገቢ የሆነን ካርድ ወደ መሬት / ጠረጴዛ መጣል አይቻልም!");
-        }
+        if (isCardLaidOffBlocked(card)) return showToast("🚫 ገቢ የሆነን ካርድ ወደ መሬት / ጠረጴዛ መጣል አይቻልም!");
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
         selectedIds.clear(); pickedDiscardThisTurn = false;
@@ -4400,9 +3899,6 @@
         const won = nextHand.length === 0;
         const nextTurnKey = won ? gameState.current_turn_key : getNextTurnPlayerKey(myPlayerKey);
         await persistHandAndState(nextHand, null, { discard_pile: nextDiscard, current_turn_key: nextTurnKey, is_opening_phase: false, has_drawn_this_turn: false, turn_started_at: new Date().toISOString(), winner_name: won ? myDisplayName : null });
-        if (won && canUseSupabaseDB() && !hasBotInMatch()) {
-          try { await sb.from("rooms").update({ status: "finished" }).eq("id", currentRoom.id); } catch (e) {}
-        }
       };
 
       function renderOpponentTopArc() {
