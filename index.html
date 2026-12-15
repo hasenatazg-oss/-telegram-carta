@@ -1789,7 +1789,7 @@
       const MAX_WAITING_SEATS = 4;
       const DISCARD_TIMEOUT_SEC = 40;
       const JOIN_REQUEST_TIMEOUT_SEC = 60;
-      const ONLINE_TTL_MS = 18000;
+      const ONLINE_TTL_MS = 25000;
 
       function safeNum(v, fallback) {
         const n = Number(v);
@@ -2131,10 +2131,23 @@
         renderOnlinePresenceUsers();
       }
 
-      function refreshBadge() {
+      function getActiveRemoteOnlineUsers() {
         pruneExpiredOnlineUsers();
+        const now = Date.now();
+        return Object.keys(onlineUsersMap)
+          .map(function (k) { return onlineUsersMap[k]; })
+          .filter(function (u) {
+            if (!u || !u.player_key || u.player_key === myPlayerKey) return false;
+            if (u.is_online === false) return false;
+            const seenMs = u.seen_at ? new Date(u.seen_at).getTime() : 0;
+            return seenMs > 0 && (now - seenMs) <= ONLINE_TTL_MS;
+          });
+      }
+
+      function refreshBadge() {
+        const others = getActiveRemoteOnlineUsers();
         const badge = document.getElementById("tgUserBadge");
-        const onlineCount = Object.keys(onlineUsersMap).length + 1;
+        const onlineCount = others.length + 1;
         if (badge) {
           const isUp = Boolean(onlineReady || backendReachable || (presenceChannel && presenceChannel.state === "joined"));
           badge.innerHTML = '<span class="dot ' + (isUp ? "" : "offline") + '"></span><span>' + myDisplayName + " • Online (" + onlineCount + ")</span>";
@@ -2144,9 +2157,10 @@
       function registerRemoteOnlineUser(key, name, screenName, inviteRoomCode) {
         if (!key || key === myPlayerKey) return;
         const prev = onlineUsersMap[key] || {};
+        const cleanName = (name && String(name).trim()) || prev.display_name || ("Player_" + String(key).slice(-4));
         onlineUsersMap[key] = {
           player_key: key,
-          display_name: name || prev.display_name || ("Player_" + String(key).slice(-4)),
+          display_name: cleanName,
           screen: screenName || prev.screen || "homeScreen",
           invite_room_code: inviteRoomCode !== undefined ? inviteRoomCode : (prev.invite_room_code || null),
           is_online: true,
@@ -2225,7 +2239,8 @@
 
       async function readOnlinePlayersFromSupabaseDB() {
         if (!sb) {
-          pruneExpiredOnlineUsers();
+          refreshBadge();
+          renderOnlinePresenceUsers();
           return;
         }
         const cutoffMs = Date.now() - ONLINE_TTL_MS;
@@ -2238,7 +2253,10 @@
               const activeKeysFromDb = new Set();
               data.forEach(function (row) {
                 if (!row || !row.player_key || row.player_key === myPlayerKey) return;
-                if (row.is_online === false) return;
+                if (row.is_online === false) {
+                  removeRemoteOnlineUser(row.player_key);
+                  return;
+                }
                 const seenMs = new Date(row.last_seen || row.updated_at || 0).getTime();
                 if (seenMs >= cutoffMs) {
                   activeKeysFromDb.add(row.player_key);
@@ -2249,7 +2267,7 @@
                 if (existingKey === myPlayerKey) return;
                 const entry = onlineUsersMap[existingKey];
                 const localSeen = entry && entry.seen_at ? new Date(entry.seen_at).getTime() : 0;
-                if (!activeKeysFromDb.has(existingKey) && (Date.now() - localSeen) > 7000) {
+                if (!activeKeysFromDb.has(existingKey) && (Date.now() - localSeen) > 8000) {
                   delete onlineUsersMap[existingKey];
                 }
               });
@@ -2273,10 +2291,11 @@
             });
           }
         } catch (e) {}
-        pruneExpiredOnlineUsers();
+        refreshBadge();
+        renderOnlinePresenceUsers();
         if (!readOk) {
-          renderOnlinePresenceUsers();
           refreshBadge();
+          renderOnlinePresenceUsers();
         }
       }
 
@@ -2627,17 +2646,10 @@
       }
 
       function renderOnlinePresenceUsers() {
-        pruneExpiredOnlineUsers();
+        const others = getActiveRemoteOnlineUsers();
         const listEl = document.getElementById("onlineUsersList");
         const countEl = document.getElementById("onlineUsersCountLabel");
         const hintEl = document.getElementById("onlinePresenceHint");
-        const others = Object.keys(onlineUsersMap)
-          .map(function (k) { return onlineUsersMap[k]; })
-          .filter(function (u) {
-            if (!u || !u.player_key || u.player_key === myPlayerKey) return false;
-            const seenMs = u.seen_at ? new Date(u.seen_at).getTime() : 0;
-            return seenMs > 0 && (Date.now() - seenMs) <= ONLINE_TTL_MS;
-          });
         const totalOnline = others.length + 1;
         if (countEl) countEl.textContent = "🟢 ኦንላይን ያሉ (" + totalOnline + ")";
         if (hintEl) hintEl.textContent = others.length > 0 ? "🟢 Online • Join ይጫኑ" : "በራሱ እየታደሰ ነው";
