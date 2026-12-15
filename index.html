@@ -765,7 +765,6 @@
         return Number.isFinite(n) ? n : (fallback || 0);
       }
 
-      // 41 ነጥብ (ወይም 3 ትሪስ) ሙሉ በሙሉ መሟላቱን ያረጋግጣል
       function hasOpened41() {
         if (safeNum(totalOpenedPoints, 0) >= 41) return true;
         const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
@@ -783,13 +782,11 @@
         return !gameState.has_drawn_this_turn;
       }
 
-      // አንድ ተጫዋች 41 የሚከተው የሚገደደው ተቃራኒው የጣለውን ካርድ ካነሳ (pickedDiscardThisTurn) ብቻ ነው
       function mustOpen41BeforeDiscard() {
         if (hasOpened41()) return false;
         return Boolean(pickedDiscardThisTurn);
       }
 
-      // ገቢ የሆነ ማንኛውም ካርታ መጣል በፍጹም አይቻልም (ማንም ተጫዋች መጣል አይችልም)
       function isCardLaidOffBlocked(card) {
         if (!card) return false;
         return Boolean(card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id));
@@ -1064,9 +1061,10 @@
         };
       }
 
-      // ጆከር የሚሆኑት በጨዋታው የተሰየሙት 2 ካርዶች ብቻ ናቸው
+      // ጆከር (JK) ሁልጊዜ የተሰየመውን ጆከር ካርድ ይተካል / ይወክላል፤ እንዲሁም የተሰየመው ካርድ (ለምሳሌ 8♥/8♦) ጆከር ነው
       function isNamedJokerCard(c) {
-        if (!c || isRealJoker(c)) return false;
+        if (!c) return false;
+        if (isRealJoker(c)) return true; // JK ሁልጊዜ የተሰየመውን ጆከር ይተካል
         const cfg = getJokerConfig();
         if (cfg.allowedSuits.indexOf(c.suit) === -1) return false;
         return cfg.ranks.has(c.rank);
@@ -1079,9 +1077,7 @@
 
       function getEligibleJokerCandidatesInHand() {
         if (!Array.isArray(myHand)) return [];
-        const namedList = getNamedJokerCardsInHand();
-        if (namedList.length > 0) return namedList.slice();
-        return [];
+        return getNamedJokerCardsInHand().slice();
       }
 
       function getChosenJokerCardInHand() {
@@ -1091,7 +1087,9 @@
           const found = candidates.find(function (c) { return c.id === preferredJokerCardId; });
           if (found) return found;
         }
-        return candidates[0];
+        // JK ካለ መጀመሪያ JKን እንዲመርጥ ያደርጋል
+        const realJk = candidates.find(function (c) { return isRealJoker(c); });
+        return realJk || candidates[0];
       }
 
       function renderJokerCardPicker() {
@@ -1114,19 +1112,20 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "joker-opt-btn" + (isPicked ? " picked" : "");
-          btn.textContent = (isPicked ? "★ " : "") + cardRankText(c) + cardSuitText(c);
+          btn.textContent = (isPicked ? "★ " : "") + (isRealJoker(c) ? "JK" : cardRankText(c) + cardSuitText(c));
           btn.onclick = function () {
             preferredJokerCardId = c.id;
             renderJokerCardPicker();
             updateSelectedPointsText();
-            showToast("★ ጆከር ሆኖ የተመረጠው: " + cardRankText(c) + cardSuitText(c));
+            showToast("★ ጆከር ሆኖ የተመረጠው: " + (isRealJoker(c) ? "JK" : cardRankText(c) + cardSuitText(c)));
           };
           btnsEl.appendChild(btn);
         });
       }
 
       function isJokerCard(c) {
-        if (!c || isRealJoker(c)) return false;
+        if (!c) return false;
+        if (isRealJoker(c)) return true; // JK ሁልጊዜ ጆከር ነው
         if (!isNamedJokerCard(c)) return false;
         const candidates = getEligibleJokerCandidatesInHand();
         if (candidates.length >= 2 && myHand.some(function (hc) { return hc && hc.id === c.id; })) {
@@ -1136,8 +1135,10 @@
         return true;
       }
 
+      // JK እና የተሰየመው ጆከር ካርድ በጥምረት ውስጥ wild/ተተኪ ይሆናሉ
       function isWildInMeldContext(c, contextCards) {
-        if (!c || isRealJoker(c)) return false;
+        if (!c) return false;
+        if (isRealJoker(c)) return true;
         if (!isNamedJokerCard(c)) return false;
         const inHandCandidates = getEligibleJokerCandidatesInHand();
         if (inHandCandidates.length >= 2 && Array.isArray(contextCards)) {
@@ -2464,7 +2465,7 @@
 
         SUITS.forEach(function (suit) {
           const suitCards = cards
-            .filter(function (c) { return !isRealJoker(c) && !isNamedJokerCard(c) && !usedIds.has(c.id) && c.suit === suit; })
+            .filter(function (c) { return !isNamedJokerCard(c) && !usedIds.has(c.id) && c.suit === suit; })
             .sort(function (a, b) { return a.rank - b.rank; });
           let currentRun = [], runWildCount = 0;
           for (let i = 0; i < suitCards.length; i++) {
@@ -2507,7 +2508,7 @@
 
         const rankBuckets = {};
         cards.forEach(function (c) {
-          if (isRealJoker(c) || isNamedJokerCard(c) || usedIds.has(c.id)) return;
+          if (isNamedJokerCard(c) || usedIds.has(c.id)) return;
           if (!rankBuckets[c.rank]) rankBuckets[c.rank] = [];
           rankBuckets[c.rank].push(c);
         });
@@ -2527,8 +2528,8 @@
         });
 
         const leftovers = cards.filter(function (c) { return !usedIds.has(c.id); }).sort(function (a, b) {
-          const ja = isNamedJokerCard(a) ? 1 : (isRealJoker(a) ? 2 : 0);
-          const jb = isNamedJokerCard(b) ? 1 : (isRealJoker(b) ? 2 : 0);
+          const ja = isRealJoker(a) ? 0 : (isNamedJokerCard(a) ? 1 : 2);
+          const jb = isRealJoker(b) ? 0 : (isNamedJokerCard(b) ? 1 : 2);
           if (ja !== jb) return ja - jb;
           if (a.rank !== b.rank) return a.rank - b.rank;
           return SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
@@ -2576,8 +2577,8 @@
         const chosen = getSelectedCards();
         const pickedJoker = getChosenJokerCardInHand();
         const safePts = safeNum(totalOpenedPoints, 0);
-        const jokerSuffix = getEligibleJokerCandidatesInHand().length >= 2 && pickedJoker ? " • ጆከር=" + cardRankText(pickedJoker) + cardSuitText(pickedJoker) : "";
-        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK" + jokerSuffix); return; }
+        const jokerSuffix = getEligibleJokerCandidatesInHand().length >= 2 && pickedJoker ? " • ጆከር=" + (isRealJoker(pickedJoker) ? "JK" : cardRankText(pickedJoker) + cardSuitText(pickedJoker)) : "";
+        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (ጆከር)" + jokerSuffix); return; }
         if (chosen.length === 1 && isJokerCard(chosen[0])) { setText("selectedSummary", cardLabel(chosen[0]) + jokerSuffix); return; }
         if (chosen.length === 1 && chosen[0].rank === 1) { setText("selectedSummary", "A = 11pt" + jokerSuffix); return; }
         const multi = parseMultipleMeldsFromSelection(chosen);
