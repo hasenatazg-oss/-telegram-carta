@@ -997,9 +997,20 @@
       initBotDifficultyUI();
       renderSoundButton();
 
+      function pruneExpiredOnlineUsers() {
+        const now = Date.now();
+        Object.keys(onlineUsersMap).forEach(function (k) {
+          if (k === myPlayerKey) return;
+          const u = onlineUsersMap[k];
+          const seenAt = u && u.seen_at ? new Date(u.seen_at).getTime() : 0;
+          if (!seenAt || (now - seenAt) > 25000) delete onlineUsersMap[k];
+        });
+      }
+
       function refreshBadge() {
+        pruneExpiredOnlineUsers();
         const badge = document.getElementById("tgUserBadge");
-        const onlineCount = Object.keys(onlineUsersMap).length || 1;
+        const onlineCount = Math.max(1, Object.keys(onlineUsersMap).length);
         if (badge) {
           const modeTxt = backendReachable ? "Online" : "Live Lobby";
           badge.innerHTML = '<span class="dot ' + (onlineReady || backendReachable ? "" : "offline") + '"></span><span>' + myDisplayName + " • " + modeTxt + " (" + onlineCount + ")</span>";
@@ -1276,7 +1287,21 @@
         } catch (e) { showToast("ማጽዳት አልተቻለም።"); }
       };
 
+      function registerRemoteOnlineUser(key, name, screenName) {
+        if (!key || key === myPlayerKey) return;
+        onlineUsersMap[key] = {
+          player_key: key,
+          display_name: name || ("Player_" + String(key).slice(-4)),
+          screen: screenName || "homeScreen",
+          seen_at: new Date().toISOString()
+        };
+        onlineReady = true;
+        refreshBadge();
+        renderOnlinePresenceUsers();
+      }
+
       function renderOnlinePresenceUsers() {
+        pruneExpiredOnlineUsers();
         const listEl = document.getElementById("onlineUsersList");
         const countEl = document.getElementById("onlineUsersCountLabel");
         const hintEl = document.getElementById("onlinePresenceHint");
@@ -1300,9 +1325,22 @@
       }
 
       async function announceOnlinePresence() {
+        onlineUsersMap[myPlayerKey] = {
+          player_key: myPlayerKey,
+          display_name: myDisplayName,
+          screen: currentScreen,
+          seen_at: new Date().toISOString()
+        };
         if (!presenceChannel) return;
         try {
           await presenceChannel.track({ player_key: myPlayerKey, display_name: myDisplayName, screen: currentScreen, updated_at: new Date().toISOString() });
+        } catch (e) {}
+        try {
+          await presenceChannel.send({
+            type: "broadcast",
+            event: "lobby_heartbeat",
+            payload: { player_key: myPlayerKey, display_name: myDisplayName, screen: currentScreen, sent_at: new Date().toISOString() }
+          });
         } catch (e) {}
       }
 
@@ -1427,19 +1465,22 @@
           presenceChannel
             .on("presence", { event: "sync" }, function () {
               const st = presenceChannel.presenceState();
-              const nextMap = {};
               Object.keys(st || {}).forEach(function (k) {
                 const arr = st[k];
                 if (Array.isArray(arr) && arr.length > 0) {
                   const item = arr[arr.length - 1];
                   const pKey = item.player_key || k;
-                  nextMap[pKey] = Object.assign({}, item, { player_key: pKey });
+                  registerRemoteOnlineUser(pKey, item.display_name, item.screen);
                 }
               });
-              onlineUsersMap = nextMap;
               onlineReady = true;
               refreshBadge();
               renderOnlinePresenceUsers();
+            })
+            .on("broadcast", { event: "lobby_heartbeat" }, function (msg) {
+              const p = msg && msg.payload ? msg.payload : null;
+              if (!p || !p.player_key || p.player_key === myPlayerKey) return;
+              registerRemoteOnlineUser(p.player_key, p.display_name, p.screen);
             })
             .on("broadcast", { event: "public_room_announced" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : null;
@@ -1462,6 +1503,7 @@
             .on("broadcast", { event: "join_invite" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : {};
               if (p.toKey !== myPlayerKey || p.fromKey === myPlayerKey) return;
+              registerRemoteOnlineUser(p.fromKey, p.fromName, "homeScreen");
               incomingJoinRequest = {
                 requestId: p.requestId,
                 fromKey: p.fromKey,
@@ -1908,9 +1950,10 @@
       let presenceTickCounter = 0;
       setInterval(async function () {
         presenceTickCounter += 1;
+        await announceOnlinePresence();
+        if (presenceTickCounter % 2 === 0) renderOnlinePresenceUsers();
         if (presenceTickCounter % 6 === 0) {
           if (!backendReachable && sb) await checkSupabase();
-          await announceOnlinePresence();
           if (sb && backendReachable && currentScreen === "homeScreen") {
             await fetchPublicRooms();
           }
@@ -3124,6 +3167,7 @@
 
       startOnlinePresenceChannel();
       subscribeToLobby();
+      announceOnlinePresence();
       renderOnlinePresenceUsers();
       renderRooms();
       renderAll();
