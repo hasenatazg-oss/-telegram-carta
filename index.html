@@ -742,7 +742,9 @@
       const SUPABASE_URL = "https://qukdbefoepfqqjvwakkl.supabase.co";
       const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1a2RiZWZvZXBmcXFqdndha2tsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyMjczNzAsImV4cCI6MjA4NzgwMzM3MH0.uE_5uK93q8x6n607n46d7V5I-20L1993_pE2v666778";
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+      const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        realtime: { params: { eventsPerSecond: 20 } }
+      }) : null;
 
       let onlineReady = false, backendReachable = false, hasOnlinePlayersTable = false;
       let currentRoom = null, roomPlayers = [], gameState = null, playerCount = 2;
@@ -753,11 +755,12 @@
       let chatMessages = [], chatDrawerOpen = false, unreadChatCount = 0;
       let privateCodeData = null, outgoingJoinTarget = null, incomingJoinRequest = null;
       let jokerLockedForRound = false, jokerPickerKeyForRound = null, drawnJokerMode = null, preferredJokerCardId = null;
-      let isSyncingNow = false, isFetchingRooms = false;
+      let isSyncingNow = false, isFetchingRooms = false, isWritingPresence = false;
       const laidOffCardIdsThisTurn = new Set();
       let rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
 
       const JOIN_REQUEST_TIMEOUT_SEC = 60, DISCARD_TIMEOUT_SEC = 40, MAX_WAITING_SEATS = 2, MAX_WILDS_PER_MELD = 1;
+      const ONLINE_TTL_MS = 25000;
       const JOKER_MODES = ["ላይ", "ታች", "ጎን", "ላይና ታች"];
       const SUITS = ["spades", "hearts", "diamonds", "clubs"];
       const BLACK_SUITS = ["spades", "clubs"];
@@ -991,7 +994,7 @@
           if (k === myPlayerKey) return;
           const u = onlineUsersMap[k];
           const seenAt = u && u.seen_at ? new Date(u.seen_at).getTime() : 0;
-          if (!seenAt || (now - seenAt) > 60000) delete onlineUsersMap[k];
+          if (!seenAt || (now - seenAt) > ONLINE_TTL_MS) delete onlineUsersMap[k];
         });
       }
 
@@ -1021,10 +1024,11 @@
       }
 
       async function writePresenceToSupabaseDB(inviteRoomCode) {
-        if (!sb) return;
+        if (!sb || isWritingPresence) return;
+        isWritingPresence = true;
         const nowIso = new Date().toISOString();
-        if (hasOnlinePlayersTable) {
-          try {
+        try {
+          if (hasOnlinePlayersTable) {
             const { error } = await sb.from("online_players").upsert({
               player_key: myPlayerKey,
               display_name: myDisplayName,
@@ -1036,11 +1040,10 @@
               backendReachable = true;
               onlineReady = true;
               refreshBadge();
+              isWritingPresence = false;
               return;
             }
-          } catch (e) {}
-        }
-        try {
+          }
           const hbCode = "P" + myPlayerKey.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
           const { data: existing } = await sb.from("rooms").select("id").eq("code", hbCode).limit(1);
           if (existing && existing.length > 0) {
@@ -1059,11 +1062,12 @@
           onlineReady = true;
           refreshBadge();
         } catch (e) {}
+        isWritingPresence = false;
       }
 
       async function readOnlinePlayersFromSupabaseDB() {
         if (!sb) return;
-        const cutoffMs = Date.now() - 60000;
+        const cutoffMs = Date.now() - ONLINE_TTL_MS;
         if (hasOnlinePlayersTable) {
           try {
             const { data, error } = await sb.from("online_players").select("*").limit(80);
@@ -1104,6 +1108,7 @@
         await announceOnlinePresence(currentRoom ? currentRoom.code : null);
         await readOnlinePlayersFromSupabaseDB();
         renderOnlinePresenceUsers();
+        refreshBadge();
         showToast("🟢 የኦንላይን ዝርዝር ታድሷል");
       };
 
@@ -1610,7 +1615,6 @@
             .on("broadcast", { event: "public_room_announced" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : null;
               if (!p || !p.code) return;
-              const existingIdx = publicRooms.findIndex(function (r) { return r.code === p.code; });
               const roomEntry = {
                 id: p.id || ("local-" + p.code),
                 code: p.code,
@@ -1620,9 +1624,7 @@
                 status: p.status || "waiting",
                 created_at: p.created_at || new Date().toISOString()
               };
-              if (existingIdx !== -1) publicRooms[existingIdx] = roomEntry;
-              else publicRooms.unshift(roomEntry);
-              publicRooms = publicRooms.filter(isFreshWaitingRoom);
+              publicRooms = [roomEntry].concat(publicRooms.filter(function (r) { return r.code !== p.code; })).filter(isFreshWaitingRoom);
               renderRooms();
             })
             .on("broadcast", { event: "join_invite" }, function (msg) {
@@ -2079,12 +2081,13 @@
       let presenceTickCounter = 0;
       setInterval(async function () {
         presenceTickCounter += 1;
-        await announceOnlinePresence(currentRoom ? currentRoom.code : null);
         if (presenceTickCounter % 2 === 0) {
+          await announceOnlinePresence(currentRoom ? currentRoom.code : null);
+        }
+        if (presenceTickCounter % 3 === 0) {
           await readOnlinePlayersFromSupabaseDB();
           renderOnlinePresenceUsers();
-        }
-        if (presenceTickCounter % 6 === 0) {
+          refreshBadge();
           if (!backendReachable && sb) await checkSupabase();
           if (sb && backendReachable && currentScreen === "homeScreen") {
             await fetchPublicRooms();
@@ -2115,7 +2118,7 @@
           renderDiscardTimer(remSec);
           if (remSec <= 0) { await handleTurnTimeoutLoss(); return; }
         }
-        if (canUseSupabaseDB() && !hasBotInMatch() && (currentScreen === "homeScreen" || currentScreen === "jokerPreTableScreen" || currentScreen === "tableScreen")) {
+        if (canUseSupabaseDB() && !hasBotInMatch() && presenceTickCounter % 2 === 0 && (currentScreen === "homeScreen" || currentScreen === "jokerPreTableScreen" || currentScreen === "tableScreen")) {
           await silentBackgroundSync();
         }
       }, 1000);
@@ -2375,7 +2378,17 @@
         try {
           lobbyChannel = sb.channel("public-rooms-lobby")
             .on("postgres_changes", { event: "*", schema: "public", table: "rooms" }, function () { fetchPublicRooms(); })
-            .on("postgres_changes", { event: "*", schema: "public", table: "online_players" }, function () { readOnlinePlayersFromSupabaseDB(); })
+            .on("postgres_changes", { event: "*", schema: "public", table: "online_players" }, async function (payload) {
+              const row = payload && payload.new ? payload.new : null;
+              if (row && row.player_key && row.player_key !== myPlayerKey) {
+                registerRemoteOnlineUser(row.player_key, row.display_name, row.screen, row.invite_room_code);
+                refreshBadge();
+              } else {
+                await readOnlinePlayersFromSupabaseDB();
+                renderOnlinePresenceUsers();
+                refreshBadge();
+              }
+            })
             .subscribe();
         } catch (e) {}
       }
@@ -2402,6 +2415,7 @@
         await announceOnlinePresence(currentRoom ? currentRoom.code : null);
         await readOnlinePlayersFromSupabaseDB();
         renderOnlinePresenceUsers();
+        refreshBadge();
         if (!canUseSupabaseDB() || hasBotInMatch()) { autoArrangeHand(true); renderAll(); return; }
         try {
           await fetchPublicRooms();
