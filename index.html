@@ -1053,7 +1053,6 @@
         return { turnedCard: turnedCard, direction: direction, ranks: ranks, rankList: rankList, rankLabel: rankLabel };
       }
 
-      // 2 ጥቁር የተሰየሙ ካርዶች ብቻ በቀጥታ ጆከር ይሆናሉ (ቀይ ካርዶች ጆከር አይሆኑም)
       function isNamedBlackJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
         if (BLACK_SUITS.indexOf(c.suit) === -1) return false;
@@ -1061,7 +1060,6 @@
         return cfg.ranks.has(c.rank);
       }
 
-      // እውነተኛው JK በራሱ ጆከር አይሆንም፤ የተሰየመውን ጆከር ካርድ ሲተካ (ወይም በእጅ የተሰየመ ጆከር ሲኖር) ብቻ ይሰራል
       function getNamedJokerCardsInHand() {
         if (!Array.isArray(myHand)) return [];
         return myHand.filter(function (c) { return c && isNamedBlackJokerCard(c); });
@@ -1117,10 +1115,7 @@
 
       function isJokerCard(c) {
         if (!c) return false;
-        if (isRealJoker(c)) {
-          // እውነተኛው JK በራሱ ጆከር አይደለም፤ የተሰየመውን ጆከር ሲተካ ብቻ ጆከር ይሆናል
-          return false;
-        }
+        if (isRealJoker(c)) return false;
         if (!isNamedBlackJokerCard(c)) return false;
         const candidates = getEligibleJokerCandidatesInHand();
         if (candidates.length >= 2 && myHand.some(function (hc) { return hc && hc.id === c.id; })) {
@@ -1132,10 +1127,7 @@
 
       function isWildInMeldContext(c, contextCards) {
         if (!c) return false;
-        if (isRealJoker(c)) {
-          // እውነተኛው JK በራሱ ጆከር አይሆንም፤ የተሰየመ ጆከር ካርድን ሲተካ ብቻ wild ይሆናል
-          return false;
-        }
+        if (isRealJoker(c)) return false;
         if (!isNamedBlackJokerCard(c)) return false;
         const inHandCandidates = getEligibleJokerCandidatesInHand();
         if (inHandCandidates.length >= 2 && Array.isArray(contextCards)) {
@@ -2668,7 +2660,6 @@
         await persistHandAndState(nextHand, null, { table_melds: nextMelds });
       };
 
-      // እውነተኛው JK የተሰየመውን ጆከር ካርድ የሚተካበት (የሚቀይርበት) ተግባር
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (!hasOpened41()) return showToast("41 ያልከፈተ ሰው ጆከር መቀየር አይችልም!");
@@ -2682,7 +2673,6 @@
         let swappedDone = false;
 
         if (isRealJoker(replacementCard)) {
-          // እውነተኛው JK በጠረጴዛው ላይ ያለውን የተሰየመ ጆከር ካርድ ይተካል
           for (let mIdx = 0; mIdx < melds.length && !swappedDone; mIdx++) {
             const mCards = Array.isArray(melds[mIdx].cards) ? melds[mIdx].cards.slice() : [];
             for (let jIdx = 0; jIdx < mCards.length; jIdx++) {
