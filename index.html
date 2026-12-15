@@ -789,7 +789,7 @@
         return Boolean(pickedDiscardThisTurn);
       }
 
-      // ገቢ የሆነ ማንኛውም ካርታ መጣል በፍጹም አይቻልም
+      // ገቢ የሆነ ማንኛውም ካርታ መጣል በፍጹም አይቻልም (ማንም ተጫዋች መጣል አይችልም)
       function isCardLaidOffBlocked(card) {
         if (!card) return false;
         return Boolean(card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id));
@@ -1711,6 +1711,7 @@
             }
           }
 
+          const botLaidOffIds = new Set();
           if (botPoints >= 41 && melds.length > 0) {
             const remaining = [];
             for (let i = 0; i < hand.length; i++) {
@@ -1720,11 +1721,12 @@
                 const cand = melds[m].cards.concat([card]);
                 if (countWildCardsInList(cand) <= MAX_WILDS_PER_MELD && evaluateMeld(cand).valid) {
                   melds[m] = Object.assign({}, melds[m], { cards: evaluateMeld(cand).orderedCards || cand });
+                  botLaidOffIds.add(card.id);
                   laidOff = true;
                   break;
                 }
               }
-              if (!laidOff) remaining.push(Object.assign({}, card, { laid_off_this_turn: Boolean(card.laid_off_this_turn) }));
+              if (!laidOff) remaining.push(Object.assign({}, card, { laid_off_this_turn: Boolean(card.laid_off_this_turn || botLaidOffIds.has(card.id)) }));
             }
             hand = remaining;
           }
@@ -1733,12 +1735,12 @@
           if (hand.length > 0) {
             let bestIdx = -1, bestScore = -Infinity;
             for (let i = 0; i < hand.length; i++) {
-              if (hand[i] && isCardLaidOffBlocked(hand[i])) continue;
+              if (!hand[i] || isCardLaidOffBlocked(hand[i]) || botLaidOffIds.has(hand[i].id)) continue;
               const sc = scoreCardForDiscard(hand[i], level);
               if (sc > bestScore) { bestScore = sc; bestIdx = i; }
             }
             if (bestIdx !== -1) {
-              disc.push(hand.splice(bestIdx, 1)[0]);
+              disc.push(Object.assign({}, hand.splice(bestIdx, 1)[0], { laid_off_this_turn: false }));
               if (hand.length === 0) won = true;
             }
           } else {
@@ -2736,7 +2738,7 @@
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("1 ካርድ ይምረጡ (የተሰየመውን ጆከር የሚተካ ካርድ)።");
         const replacementCard = chosen[0];
-        if (isCardLaidOffBlocked(replacementCard)) return showToast("ገቢ የሆነን ካርድ መጠቀም/መጣል አይቻልም!");
+        if (isCardLaidOffBlocked(replacementCard)) return showToast("🚫 ገቢ የሆነን ካርድ መጠቀም/መጣል አይቻልም!");
 
         const melds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : [];
         let swappedNamedJokerCard = null;
