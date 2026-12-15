@@ -47,7 +47,7 @@
       display: inline-flex; align-items: center; gap: 5px;
       background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 3px 8px; border-radius: 999px; font-size: 11px; color: var(--text-main);
-      max-width: 185px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      max-width: 195px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; flex-shrink: 0; }
     .dot.offline { background: #f39c12; }
@@ -135,15 +135,18 @@
       border-radius: 10px; padding: 7px 8px;
     }
     .online-users-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; color: #6ee7b7; }
-    .online-users-list { display: flex; flex-direction: column; gap: 4px; max-height: 92px; overflow-y: auto; }
+    .online-users-list { display: flex; flex-direction: column; gap: 4px; max-height: 110px; overflow-y: auto; }
     .online-user-row {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 8px; padding: 5px 8px; font-size: 11px;
     }
+    .online-user-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .online-user-name { font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .online-user-sub { font-size: 9px; color: var(--text-muted); }
     .online-user-join-btn {
       background: linear-gradient(180deg, #ffd86b, #e0ad2b); color: #092012;
-      border: none; border-radius: 7px; padding: 4px 9px; font-size: 10px; font-weight: 800; cursor: pointer;
+      border: none; border-radius: 7px; padding: 4px 9px; font-size: 10px; font-weight: 800; cursor: pointer; flex-shrink: 0;
     }
     .list-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -186,9 +189,9 @@
     .table-hud {
       display: flex; align-items: center; justify-content: space-between; gap: 5px;
       background: rgba(5, 21, 12, 0.9); border: 1px solid rgba(245, 200, 76, 0.25);
-      border-radius: 10px; padding: 4px 8px; font-size: 10px; flex-shrink: 0;
+      border-radius: 10px; padding: 4px 8px; font-size: 10px; flex-shrink: 0; flex-wrap: wrap;
     }
-    .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .hud-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .hud-pill {
       background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 999px; padding: 2px 7px; font-weight: 700; white-space: nowrap;
@@ -259,7 +262,7 @@
     .melds-area.dense-melds .card.mini { width: 19px; height: 29px; border-radius: 3px; }
 
     .felt-board {
-      flex: 1; min-height: 150px;
+      flex: 1; min-height: 145px;
       background: radial-gradient(circle at center, var(--felt-light), var(--felt-dark) 82%);
       border: 2px solid rgba(245, 200, 76, 0.42); border-radius: 16px;
       padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between;
@@ -361,7 +364,7 @@
 
     .hand-row {
       display: flex; align-items: center; justify-content: center;
-      width: 100%; min-height: 76px; padding: 14px 4px 4px;
+      width: 100%; min-height: 78px; padding: 14px 4px 4px;
       overflow: visible; position: relative;
     }
 
@@ -568,7 +571,10 @@
         <div class="online-users-box">
           <div class="online-users-head">
             <span id="onlineUsersCountLabel">🟢 ኦንላይን ያሉ (1)</span>
-            <span id="onlinePresenceHint" style="font-size:10px;color:var(--text-muted);">Join ብለው ይጠይቁ</span>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <span id="onlinePresenceHint" style="font-size:10px;color:var(--text-muted);">Join ብለው ይጠይቁ</span>
+              <button type="button" class="mini-btn" onclick="refreshOnlineUsersNow()">↻</button>
+            </div>
           </div>
           <div id="onlineUsersList" class="online-users-list"></div>
         </div>
@@ -630,10 +636,9 @@
           <span class="hud-pill" id="openStatus">0/41</span>
         </div>
         <div class="hud-group">
-          <span class="timer-pill" id="discardTimerBadge">⏱ 60s</span>
+          <span class="timer-pill" id="discardTimerBadge">⏱ 40s</span>
           <button class="mini-btn" onclick="toggleChatDrawer()">💬 ቻት<span class="chat-badge" id="chatUnreadBadge" style="display:none;">0</span></button>
           <button class="mini-btn" onclick="returnToLobby()">Lobby</button>
-          <button class="mini-btn" onclick="showScreen('homeScreen')">ጠረጴዛ</button>
           <button class="mini-btn" onclick="syncAllFromServer()" title="አድስ">↻</button>
           <button class="mini-btn" onclick="goFullscreen()" title="ሙሉ ስክሪን">⛶</button>
         </div>
@@ -986,7 +991,7 @@
           if (k === myPlayerKey) return;
           const u = onlineUsersMap[k];
           const seenAt = u && u.seen_at ? new Date(u.seen_at).getTime() : 0;
-          if (!seenAt || (now - seenAt) > 25000) delete onlineUsersMap[k];
+          if (!seenAt || (now - seenAt) > 45000) delete onlineUsersMap[k];
         });
       }
 
@@ -1059,10 +1064,10 @@
 
       async function readOnlinePlayersFromSupabaseDB() {
         if (!sb) return;
-        const cutoffMs = Date.now() - 25000;
+        const cutoffMs = Date.now() - 45000;
         if (hasOnlinePlayersTable) {
           try {
-            const { data, error } = await sb.from("online_players").select("*").limit(50);
+            const { data, error } = await sb.from("online_players").select("*").limit(60);
             if (!error && Array.isArray(data)) {
               data.forEach(function (row) {
                 if (!row || !row.player_key || row.player_key === myPlayerKey) return;
@@ -1076,21 +1081,27 @@
           } catch (e) {}
         }
         try {
-          const { data, error } = await sb.from("rooms").select("*").eq("status", "presence").limit(50);
+          const { data, error } = await sb.from("rooms").select("*").eq("status", "presence").limit(60);
           if (!error && Array.isArray(data)) {
+            const mySuffix = myPlayerKey.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase();
             data.forEach(function (r) {
               if (!r || !r.code) return;
               const seenMs = new Date(r.created_at || 0).getTime();
               if (seenMs >= cutoffMs) {
-                const derivedKey = "db_" + r.code;
-                if (derivedKey.indexOf(myPlayerKey.replace(/[^a-zA-Z0-9]/g, "").slice(-7).toUpperCase()) === -1) {
-                  registerRemoteOnlineUser(derivedKey, "Player_" + r.code.slice(-4), "homeScreen", null);
-                }
+                if (mySuffix && r.code.indexOf(mySuffix) !== -1) return;
+                registerRemoteOnlineUser("db_" + r.code, "Player_" + r.code.slice(-4), "homeScreen", null);
               }
             });
           }
         } catch (e) {}
       }
+
+      window.refreshOnlineUsersNow = async function () {
+        await announceOnlinePresence(currentRoom ? currentRoom.code : null);
+        await readOnlinePlayersFromSupabaseDB();
+        renderOnlinePresenceUsers();
+        showToast("🟢 የኦንላይን ዝርዝር ታድሷል");
+      };
 
       async function checkSupabase() {
         if (!sb) { backendReachable = false; onlineReady = false; refreshBadge(); return; }
@@ -1369,12 +1380,21 @@
         } catch (e) { showToast("ማጽዳት አልተቻለም።"); }
       };
 
+      function getScreenLabelAmharic(scr) {
+        if (scr === "tableScreen") return "በጨዋታ ላይ";
+        if (scr === "jokerPreTableScreen") return "ጆከር መሰየሚያ ላይ";
+        if (scr === "waitScreen") return "በመጠባበቅ ላይ";
+        return "በሎቢ ላይ";
+      }
+
       function renderOnlinePresenceUsers() {
         pruneExpiredOnlineUsers();
         const listEl = document.getElementById("onlineUsersList");
         const countEl = document.getElementById("onlineUsersCountLabel");
         const hintEl = document.getElementById("onlinePresenceHint");
-        const others = Object.keys(onlineUsersMap).map(function (k) { return onlineUsersMap[k]; }).filter(function (u) { return u && u.player_key && u.player_key !== myPlayerKey; });
+        const others = Object.keys(onlineUsersMap)
+          .map(function (k) { return onlineUsersMap[k]; })
+          .filter(function (u) { return u && u.player_key && u.player_key !== myPlayerKey; });
         const totalOnline = others.length + 1;
         if (countEl) countEl.textContent = "🟢 ኦንላይን ያሉ (" + totalOnline + ")";
         if (hintEl) hintEl.textContent = others.length > 0 ? "Join ብለው ይጠይቁ" : "ሌላ ተጫዋች ሲገባ እዚህ ይታያል";
@@ -1388,7 +1408,15 @@
           const row = document.createElement("div");
           row.className = "online-user-row";
           const isPendingThis = outgoingJoinTarget && outgoingJoinTarget.targetKey === u.player_key;
-          row.innerHTML = '<span>🟢 <b>' + (u.display_name || "Player") + '</b></span><button type="button" class="online-user-join-btn" onclick="requestJoinOnlineUser(\'' + u.player_key + '\')">' + (isPendingThis ? "⏳ ተልኳል" : "Join") + "</button>";
+          const roomTag = u.invite_room_code ? " • ክፍል #" + u.invite_room_code : "";
+          row.innerHTML =
+            '<div class="online-user-meta">' +
+              '<span class="online-user-name">🟢 ' + (u.display_name || "Player") + "</span>" +
+              '<span class="online-user-sub">' + getScreenLabelAmharic(u.screen) + roomTag + "</span>" +
+            "</div>" +
+            '<button type="button" class="online-user-join-btn" onclick="requestJoinOnlineUser(\'' + u.player_key + '\')">' +
+              (isPendingThis ? "⏳ ተልኳል" : "Join") +
+            "</button>";
           listEl.appendChild(row);
         });
       }
@@ -1401,15 +1429,29 @@
           invite_room_code: inviteRoomCode || null,
           seen_at: new Date().toISOString()
         };
+        refreshBadge();
+        renderOnlinePresenceUsers();
         if (presenceChannel) {
           try {
-            await presenceChannel.track({ player_key: myPlayerKey, display_name: myDisplayName, screen: currentScreen, invite_room_code: inviteRoomCode || null, updated_at: new Date().toISOString() });
+            await presenceChannel.track({
+              player_key: myPlayerKey,
+              display_name: myDisplayName,
+              screen: currentScreen,
+              invite_room_code: inviteRoomCode || null,
+              updated_at: new Date().toISOString()
+            });
           } catch (e) {}
           try {
             await presenceChannel.send({
               type: "broadcast",
               event: "lobby_heartbeat",
-              payload: { player_key: myPlayerKey, display_name: myDisplayName, screen: currentScreen, invite_room_code: inviteRoomCode || null, sent_at: new Date().toISOString() }
+              payload: {
+                player_key: myPlayerKey,
+                display_name: myDisplayName,
+                screen: currentScreen,
+                invite_room_code: inviteRoomCode || null,
+                sent_at: new Date().toISOString()
+              }
             });
           } catch (e) {}
         }
@@ -1546,6 +1588,19 @@
               onlineReady = true;
               refreshBadge();
               renderOnlinePresenceUsers();
+            })
+            .on("presence", { event: "join" }, function (ev) {
+              if (ev && ev.key && ev.newPresences && ev.newPresences.length) {
+                const latest = ev.newPresences[ev.newPresences.length - 1];
+                registerRemoteOnlineUser(latest.player_key || ev.key, latest.display_name, latest.screen, latest.invite_room_code);
+              }
+            })
+            .on("presence", { event: "leave" }, function (ev) {
+              if (ev && ev.key && ev.key !== myPlayerKey) {
+                delete onlineUsersMap[ev.key];
+                refreshBadge();
+                renderOnlinePresenceUsers();
+              }
             })
             .on("broadcast", { event: "lobby_heartbeat" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : null;
@@ -1861,7 +1916,7 @@
               });
               hand = hand.filter(function (c) { return !meldCardIds.has(c.id); });
               botOpened = true;
-              botPoints += sumPts;
+              botPoints = hasThreeSetsOpening ? Math.max(41, botPoints + sumPts) : (botPoints + sumPts);
             }
           }
 
@@ -1897,8 +1952,6 @@
               const thrown = hand.splice(bestIdx, 1)[0];
               disc.push(Object.assign({}, thrown, { laid_off_this_turn: false, is_laid_off: false }));
               if (hand.length === 0) won = true;
-            } else {
-              showToast("🚫 ኮምፒተር ገቢ ያደረገውን ካርድ መጣል አልቻለም!");
             }
           } else {
             won = true;
@@ -2008,6 +2061,10 @@
 
       window.returnToLobby = async function () {
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
+        if (roomChannel && sb) {
+          try { sb.removeChannel(roomChannel); } catch (e) {}
+          roomChannel = null;
+        }
         const overlay = document.getElementById("endOverlay");
         if (overlay) overlay.classList.remove("active");
         rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
@@ -2413,6 +2470,7 @@
         }];
 
         subscribeToRoom(activeRoom.id);
+        await announceOnlinePresence(activeRoom.code);
 
         if (isPrivate) {
           lobbyCountdownActive = false;
@@ -2940,6 +2998,9 @@
         const addPts = safeNum(parsed.totalPoints, 0);
         const nextTotal = safeNum(totalOpenedPoints, 0) + addPts;
         const qualifiesByThreeSets = parsed.setCount >= 3;
+        if (!hasOpened41() && nextTotal < 41 && !qualifiesByThreeSets) {
+          return showToast("ለመክፈት 41 ነጥብ (ወይም 3 Set / 3 ትሪስ) ያስፈልጋል! አሁን: " + nextTotal + "/41");
+        }
         const effectivePoints = qualifiesByThreeSets ? Math.max(41, nextTotal) : nextTotal;
         const nextHand = myHand.filter(function (c) { return !usedIds.has(c.id); });
         const addedMelds = parsed.melds.map(function (m) { return { id: Math.random().toString(36).slice(2, 8), ownerKey: myPlayerKey, ownerName: myDisplayName, type: m.type, label: m.label || m.type.toUpperCase(), cards: m.cards }; });
@@ -2985,6 +3046,7 @@
         if (chosen.length !== 1) return showToast("1 ካርድ ይምረጡ (የተሰየመውን ጆከር የሚተካ ካርድ)።");
         const replacementCard = chosen[0];
         if (isCardLaidOffBlocked(replacementCard)) return showToast("🚫 ገቢ የሆነን ካርድ መጠቀም/መጣል አይቻልም!");
+        if (isRealJoker(replacementCard)) return showToast("🃏 በሌላ ጆከር መቀየር አይቻልም።");
 
         const melds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : [];
         let swappedNamedJokerCard = null;
@@ -2998,16 +3060,10 @@
               const trialCards = mCards.slice();
               trialCards[jIdx] = replacementCard;
               const ev = evaluateMeld(trialCards);
-              const matchedRank = !ev.valid && trialCards.some(function (c, idx) {
-                return idx !== jIdx && !isNamedJokerCard(c) && !isRealJoker(c) && Math.abs(safeNum(c.rank, 0) - safeNum(replacementCard.rank, 0)) === 1;
-              });
-              if (ev.valid || matchedRank) {
+              if (ev.valid) {
                 swappedNamedJokerCard = targetCard;
-                const orderedAfterSwap = ev.valid
-                  ? (ev.orderedCards || trialCards)
-                  : orderRunCardsInSequence(trialCards);
                 melds[mIdx] = Object.assign({}, melds[mIdx], {
-                  cards: orderedAfterSwap
+                  cards: ev.orderedCards || trialCards
                 });
                 swappedDone = true;
                 break;
@@ -3017,7 +3073,7 @@
         }
 
         if (!swappedDone || !swappedNamedJokerCard) {
-          return showToast("የመረጡት ካርድ በጠረጴዛው ላይ ያለውን የተሰየመ ጆከር ቦታ አይተካም።");
+          return showToast("የመረጡት ካርድ በጠረጴዛው ላይ ያለውን ጆከር በትክክል አይተካም።");
         }
 
         const nextHand = myHand.filter(function (c) { return c.id !== replacementCard.id; }).concat([swappedNamedJokerCard]);
@@ -3173,9 +3229,13 @@
       function computeFixedFanMetrics(totalCards, containerWidth) {
         const rootStyle = getComputedStyle(document.documentElement);
         const baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 39;
-        const availW = Math.max(200, (containerWidth || window.innerWidth) - 20);
+        const availW = Math.max(200, (containerWidth || window.innerWidth) - 18);
         let overlapPx = -16;
-        if (totalCards > 1) overlapPx = Math.min(20, Math.floor((availW - baseCardW) / (totalCards - 1))) - baseCardW;
+        if (totalCards > 1) {
+          const step = Math.floor((availW - baseCardW) / (totalCards - 1));
+          const minTouchStep = 14;
+          overlapPx = Math.min(20, Math.max(minTouchStep, step)) - baseCardW;
+        }
         const smallCountFactor = totalCards <= 3 ? 0.2 : Math.min(1.0, totalCards / 14);
         return { overlapPx: overlapPx, maxAngleDeg: 14 * smallCountFactor, maxArcLiftPx: 7 * smallCountFactor };
       }
