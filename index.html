@@ -736,7 +736,7 @@
         navigator.serviceWorker.getRegistrations().then(function (regs) {
           regs.forEach(function (r) { r.update(); });
         }).catch(function () {});
-        navigator.serviceWorker.register("service-worker.js?v=20261214i").catch(function () {});
+        navigator.serviceWorker.register("service-worker.js?v=20261214j").catch(function () {});
       });
     }
 
@@ -1207,6 +1207,10 @@
         return Boolean(card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id));
       }
 
+      function hasOpened41() {
+        return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= 41);
+      }
+
       function isPrivateCodeOnlyActive() { return Boolean(window.__PRIVATE_ONLY_CODE_MODE__ || privateCodeData); }
       function hasHumanOpponentInRoom() { return roomPlayers.filter(function (p) { return !isBotPlayer(p) && p.player_key !== myPlayerKey; }).length > 0; }
       function hasAnyOpponentInRoom() { return roomPlayers.filter(function (p) { return p.player_key !== myPlayerKey; }).length > 0; }
@@ -1523,10 +1527,10 @@
       function has14StarterCards() { return Boolean(gameState && gameState.is_opening_phase && isMyTurn() && myHand.length === 14); }
       function mustDrawBeforeDiscard() { if (!isMyTurn()) return true; if (myHand.length >= 14) return false; if (gameState && gameState.has_drawn_this_turn) return false; return myHand.length < 14; }
       function mustOpen41BeforeDiscard() {
-        if (hasOpened) return false;
+        if (hasOpened41()) return false;
         if (gameState && gameState.is_opening_phase && myHand.length >= 14) return false;
         if (gameState && gameState.is_opening_phase && !has14StarterCards()) return true;
-        return pickedDiscardThisTurn && (!hasOpened || safeNum(totalOpenedPoints, 0) < 41);
+        return pickedDiscardThisTurn || !hasOpened41();
       }
 
       function getNextTurnPlayerKey(currentKey) {
@@ -1659,7 +1663,7 @@
               botOpened = true; botPoints += sumPts;
             }
           }
-          if (melds.length > 0) {
+          if (botOpened && melds.length > 0) {
             const remaining = [];
             for (let i = 0; i < hand.length; i++) {
               const card = hand[i];
@@ -1862,6 +1866,7 @@
       function syncActionButtons() {
         const canAct = isMyTurn() && !(gameState && gameState.winner_name);
         const alreadyDrawn = Boolean(gameState && gameState.has_drawn_this_turn) || myHand.length >= 14;
+        const opened41 = hasOpened41();
         const btnDraw = document.getElementById("btnDraw");
         const btnOpen = document.getElementById("btnOpen");
         const btnLayOff = document.getElementById("btnLayOff");
@@ -1871,8 +1876,8 @@
         if (btnAutoSort) btnAutoSort.disabled = false;
         if (btnDraw) btnDraw.disabled = !canAct || alreadyDrawn;
         if (btnOpen) btnOpen.disabled = !canAct;
-        if (btnLayOff) btnLayOff.disabled = !canAct;
-        if (btnSwap) btnSwap.disabled = !canAct;
+        if (btnLayOff) btnLayOff.disabled = !canAct || !opened41;
+        if (btnSwap) btnSwap.disabled = !canAct || !opened41;
         if (btnDiscard) btnDiscard.disabled = !canAct;
       }
 
@@ -1884,7 +1889,7 @@
         if (isMyTurn()) {
           if (myHand.length >= 14) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይጣሉ/ይክፈቱ");
           else if (!gameState.has_drawn_this_turn) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
-          else if (!hasOpened && pickedDiscardThisTurn && safeNum(totalOpenedPoints, 0) < 41) setText("drawTurnStatus", "41+ (ወይም 3 ትሪስ) ከፍተው ይጣሉ");
+          else if (!hasOpened41()) setText("drawTurnStatus", "41+ (ወይም 3 ትሪስ) ከፍተው ይጣሉ");
           else setText("drawTurnStatus", "የእርስዎ ተራ ✅");
         } else {
           setText("drawTurnStatus", "የ" + turnName + " ተራ");
@@ -2456,7 +2461,7 @@
         bar.innerHTML = "";
         if (!groups.length) return;
         const setGroups = groups.filter(function (g) { return g.type === "SET"; });
-        if (setGroups.length >= 3 && !hasOpened) {
+        if (setGroups.length >= 3 && !hasOpened41()) {
           const allCards = [];
           setGroups.slice(0, 3).forEach(function (sg) { sg.cards.forEach(function (c) { allCards.push(c); }); });
           const threeBtn = document.createElement("span");
@@ -2487,7 +2492,7 @@
         const multi = parseMultipleMeldsFromSelection(chosen);
         if (multi && multi.melds.length > 0) {
           const mPts = safeNum(multi.totalPoints, 0);
-          if (multi.setCount >= 3 && !hasOpened) { setText("selectedSummary", "3 ትሪስ (3 SETS) +" + mPts + " ✅ 41 ባይሞላም ይከፈታል" + jokerSuffix); return; }
+          if (multi.setCount >= 3 && !hasOpened41()) { setText("selectedSummary", "3 ትሪስ (3 SETS) +" + mPts + " ✅ 41 ባይሞላም ይከፈታል" + jokerSuffix); return; }
           const res = multi.melds[0];
           setText("selectedSummary", (res.label || res.type.toUpperCase()) + " +" + mPts + " (" + (safePts + mPts) + "/41)" + jokerSuffix);
           return;
@@ -2595,19 +2600,23 @@
         parsed.melds.forEach(function (m) { (m.cards || []).forEach(function (c) { usedIds.add(c.id); }); });
         const addPts = safeNum(parsed.totalPoints, 0);
         const nextTotal = safeNum(totalOpenedPoints, 0) + addPts;
-        const qualifiesByThreeSets = !hasOpened && parsed.setCount >= 3;
-        const nextOpened = hasOpened || nextTotal >= 41 || qualifiesByThreeSets;
+        const qualifiesByThreeSets = !hasOpened41() && parsed.setCount >= 3;
+        const nextOpened = hasOpened41() || nextTotal >= 41 || qualifiesByThreeSets;
+        if (!nextOpened && nextTotal < 41 && !qualifiesByThreeSets) {
+          return showToast("41 ነጥብ (ወይም 3 ትሪስ) መሙላት አለበት! (" + nextTotal + "/41)");
+        }
         const nextHand = myHand.filter(function (c) { return !usedIds.has(c.id); });
         const addedMelds = parsed.melds.map(function (m) { return { id: Math.random().toString(36).slice(2, 8), ownerKey: myPlayerKey, ownerName: myDisplayName, type: m.type, label: m.label || m.type.toUpperCase(), cards: m.cards }; });
         const nextMelds = (Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : []).concat(addedMelds);
         selectedIds.clear();
         playSoundCue("open41");
         if (qualifiesByThreeSets && nextTotal < 41) showToast("✅ 3 ትሪስ (3 SETS) ስለወረደ 41 ባይሞላም ተከፍቷል!");
-        await persistHandAndState(nextHand, { has_opened: nextOpened, opened_points: nextTotal }, { table_melds: nextMelds, is_opening_phase: false });
+        await persistHandAndState(nextHand, { has_opened: true, opened_points: nextTotal }, { table_melds: nextMelds, is_opening_phase: false });
       };
 
       window.layOffCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+        if (!hasOpened41()) return showToast("41 ያልከፈተ ሰው ገቢ ማስገባት አይችልም!");
         const chosen = getSelectedCards();
         if (!chosen.length) return showToast("ገቢ ለማድረግ ካርድ ይምረጡ።");
         const nextMelds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : [];
@@ -2635,6 +2644,7 @@
 
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+        if (!hasOpened41()) return showToast("41 ያልከፈተ ሰው ጆከር መቀየር አይችልም!");
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("በእጅዎ ያለ 1 ካርድ (ለምሳሌ 8♠) ይምረጡ።");
         const replacementCard = chosen[0];
@@ -2685,7 +2695,7 @@
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
-        if (mustOpen41BeforeDiscard()) return showToast("41 ነጥብ (ወይም 3 ትሪስ) ሳይወርድ መጣል አይቻልም! (" + safeNum(totalOpenedPoints, 0) + "/41)");
+        if (!hasOpened41() && mustOpen41BeforeDiscard()) return showToast("41 ነጥብ (ወይም 3 ትሪስ) ሳይወርድ መጣል አይቻልም! (" + safeNum(totalOpenedPoints, 0) + "/41)");
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
@@ -2782,7 +2792,7 @@
         }
         const maxP = safeNum(currentRoom && currentRoom.max_players, playerCount);
         setText("deckInfo", maxP + "P (" + (maxP === 2 ? 54 : 108) + ") • ጆከር: " + cfg.rankLabel + " + JK=" + cfg.rankLabel);
-        setText("openStatus", hasOpened ? safePts + "pt ✅" : safePts + "/41");
+        setText("openStatus", hasOpened41() ? safePts + "pt ✅" : safePts + "/41");
         const wideZone = document.getElementById("wideDiscardZone");
         if (wideZone) wideZone.classList.toggle("ready-to-drop", selectedIds.size === 1 && isMyTurn());
         const slot = document.getElementById("discardStackSlot");
