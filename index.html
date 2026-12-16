@@ -1568,7 +1568,7 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> የተሰየሙትን የጆከር ካርዶች ወክሎ ይጫወታል (ለምሳሌ የተሰየመው ጆከር 7 ቀዮች ከሆነ JK እንደ 7♦ ወይም 7♥ ሆኖ ያገለግላል፤ 7♣ እንደ 7♣ ብቻ ይቆጠራል)።</p>
+          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በፍጹም እንደ Q ወይም እንደ ሌላ ቁጥር አይቀየርም — የተሰየመውን ጆከር ብቻ ይወክላል።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
           <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ ሊሆን የሚችል/የሆነ ካርድ መጣል አይቻልም።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
@@ -2267,7 +2267,7 @@
         return suit === "hearts" || suit === "diamonds";
       }
 
-      function isRealJoker(c) { return Boolean(c && (c.is_real_joker || c.suit === "joker" || c.rank === 0)); }
+      function isRealJoker(c) { return Boolean(c && (c.is_real_joker || c.suit === "joker" || c.rank === 0 || c.rank === "JK")); }
 
       function normalizeTurnedCard(raw) {
         if (raw && typeof raw === "object" && raw.suit && SUITS.indexOf(raw.suit) !== -1 && Number(raw.rank) >= 1 && Number(raw.rank) <= 13) {
@@ -2391,22 +2391,6 @@
         });
       }
 
-      function isDesignatedJokerCard(c) {
-        if (!c || isRealJoker(c)) return false;
-        const cfg = getJokerConfig();
-        if (!cfg || !Array.isArray(cfg.allowedSuits) || cfg.allowedSuits.indexOf(c.suit) === -1) return false;
-        if (!cfg.ranks || !cfg.ranks.has(Number(c.rank))) return false;
-        return true;
-      }
-
-      function getDesignatedJokerCardsInHand() {
-        return [];
-      }
-
-      function getChosenJokerCardInHand() {
-        return null;
-      }
-
       function renderJokerCardPicker() {
         const bar = document.getElementById("jokerCardPickerBar");
         if (bar) bar.classList.remove("active");
@@ -2416,32 +2400,15 @@
         return Boolean(c && isRealJoker(c));
       }
 
-      // Only real jokers (JK) act as wildcards representing the designated joker cards
+      // JK በፍጹም እንደ Q ወይም እንደ ሌላ ቁጥር አይቀየርም፤ በRUN ውስጥ wild rank substitution የለም
       function isWildInMeldContext(c, contextCards, meldKind) {
-        return Boolean(c && isRealJoker(c) && Array.isArray(contextCards) && contextCards.length >= 3);
+        if (!c || !isRealJoker(c)) return false;
+        return meldKind === "set" && Array.isArray(contextCards) && contextCards.length >= 3;
       }
 
-      // Real joker (JK) represents the designated joker cards (e.g. 7♦ and 7♥ when designated joker is red 7)
       function getNormalCardOptions(c, contextCards, meldKind) {
         if (!c) return [];
-        const cfg = getJokerConfig();
-        const designatedSuits = (cfg.allowedSuits && cfg.allowedSuits.length) ? cfg.allowedSuits : [getSubstitutedJokerCard().suit];
-        const designatedRanks = (cfg.rankList && cfg.rankList.length) ? cfg.rankList : [getSubstitutedJokerCard().rank];
-
-        if (isRealJoker(c)) {
-          const opts = [];
-          designatedSuits.forEach(function (s) {
-            designatedRanks.forEach(function (r) {
-              opts.push({ suit: s, rank: r });
-            });
-          });
-          if (!opts.length) {
-            const sub = getSubstitutedJokerCard();
-            opts.push({ suit: sub.suit, rank: sub.rank });
-          }
-          return opts;
-        }
-
+        if (isRealJoker(c)) return [];
         return [{ suit: c.suit, rank: c.rank }];
       }
 
@@ -3673,108 +3640,64 @@
         return Boolean(cfg && cfg.turnedCard && card.suit === cfg.turnedCard.suit && card.rank === cfg.turnedCard.rank);
       }
 
+      // JK እንደ Q ሆኖ በRUN ውስጥ አይገባም፤ የተሰየመው ጆከር ካርድ (እንደ ጥቁር 7 ወይም ቀይ 7) ራሱ ብቻ እንደ ካርዱ ይቆጠራል
       function orderRunCardsInSequence(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return cards.slice();
-        const wilds = cards.filter(function (c) { return isWildInMeldContext(c, cards, "run"); });
-        const naturals = cards.filter(function (c) { return !isWildInMeldContext(c, cards, "run"); });
-        if (!naturals.length) return cards.slice();
-        const totalLen = cards.length;
-        for (let s = 0; s < SUITS.length; s++) {
-          const suit = SUITS[s];
-          if (!naturals.every(function (c) { return getNormalCardOptions(c, cards, "run").some(function (o) { return o.suit === suit; }); })) continue;
-          const mapped = naturals.map(function (c) {
-            const opt = getNormalCardOptions(c, cards, "run").find(function (o) { return o.suit === suit; });
-            return { card: c, rank: safeNum(opt && opt.rank, 1) };
-          }).sort(function (a, b) { return a.rank - b.rank; });
-          let hasDup = false;
-          for (let i = 1; i < mapped.length; i++) { if (mapped[i].rank === mapped[i - 1].rank) { hasDup = true; break; } }
-          if (hasDup) continue;
-          const minStart = Math.max(1, mapped[mapped.length - 1].rank - totalLen + 1);
-          const maxStart = Math.min(13 - totalLen + 1, mapped[0].rank);
-          for (let start = minStart; start <= maxStart; start++) {
-            const rankToNat = {};
-            let fits = true;
-            for (let j = 0; j < mapped.length; j++) {
-              const rk = mapped[j].rank;
-              if (rk < start || rk >= start + totalLen) { fits = false; break; }
-              rankToNat[rk] = mapped[j].card;
-            }
-            if (!fits) continue;
-            const neededSlots = [];
-            for (let step = 0; step < totalLen; step++) { if (!rankToNat[start + step]) neededSlots.push(step); }
-            if (neededSlots.length === wilds.length) {
-              const ordered = new Array(totalLen);
-              let wIdx = 0;
-              for (let step = 0; step < totalLen; step++) {
-                const seqRank = start + step;
-                ordered[step] = rankToNat[seqRank] ? rankToNat[seqRank] : wilds[wIdx++];
-              }
-              return ordered;
-            }
-          }
-        }
-        return cards.slice();
+        if (cards.some(isRealJoker)) return cards.slice();
+        const sorted = cards.slice().sort(function (a, b) { return a.rank - b.rank; });
+        return sorted;
       }
 
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
         const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
         if (uniqueIds.size !== cards.length) return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
-        if (countWildCardsInList(cards) > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ ቦታ ላይ ከ2 በላይ JK ካርድ ማስገባት አይቻልም!" };
 
-        const setNormCards = cards.filter(function (c) { return !isWildInMeldContext(c, cards, "set"); });
-        if (setNormCards.length >= 1) {
-          const targetRank = safeNum(setNormCards[0].rank, 0);
-          if (targetRank >= 1 && targetRank <= 13 && setNormCards.every(function (c) { return safeNum(c.rank, 0) === targetRank; }) && cards.length <= 4) {
-            return {
-              valid: true,
-              type: "set",
-              label: "SET",
-              points: safeNum(cards.length * cardPointValue(targetRank, false), 0),
-              orderedCards: cards.slice()
-            };
-          }
+        // JK በፍጹም እንደ Q ወይም እንደ ሌላ ቁጥር በRUN ውስጥ አይቆጠርም
+        if (cards.some(isRealJoker)) {
+          return { valid: false, points: 0, error: "JK እንደ Q ወይም እንደ ሌላ ካርድ ተቀይሮ መግባት አይችልም!" };
         }
 
-        const normalCards = cards.filter(function (c) { return !isWildInMeldContext(c, cards, "run"); });
-        if (!normalCards.length) return { valid: false, points: 0, error: "በጆከር ብቻ ጥምረት አይቻልም።" };
-        const normalOptionSets = normalCards.map(function (c) { return getNormalCardOptions(c, cards, "run"); });
-        let bestMatch = null;
-        function evaluateConcreteNorms(concreteNorms) {
-          const targetSuit = concreteNorms[0].suit;
-          if (concreteNorms.every(function (c) { return c.suit === targetSuit; })) {
-            const sortedNat = concreteNorms.slice().sort(function (a, b) { return a.rank - b.rank; });
-            for (let i = 1; i < sortedNat.length; i++) { if (sortedNat[i].rank === sortedNat[i - 1].rank) return null; }
-            const totalLen = cards.length;
-            const minStart = Math.max(1, sortedNat[sortedNat.length - 1].rank - totalLen + 1);
-            const maxStart = Math.min(13 - totalLen + 1, sortedNat[0].rank);
-            for (let start = minStart; start <= maxStart; start++) {
-              let fits = true;
-              for (let j = 0; j < sortedNat.length; j++) { if (sortedNat[j].rank < start || sortedNat[j].rank >= start + totalLen) { fits = false; break; } }
-              if (fits) {
-                const isAceLowRun = start === 1;
-                const isAceHighRun = (start + totalLen - 1) === 13 && concreteNorms.some(function (c) { return c.rank === 1; });
-                let pts = 0;
-                for (let step = 0; step < totalLen; step++) pts += cardPointValue(start + step, isAceLowRun);
-                if (isAceHighRun) pts += 11;
-                if (totalLen === 4 && start === 10) pts = 41;
-                else if (totalLen === 3 && start === 11) pts = 31;
-                return { valid: true, type: "run", label: (totalLen === 4 && start === 10) ? "RUN JQK1 (41)" : ((totalLen === 3 && start === 11) ? "RUN QKA (31)" : "RUN"), points: safeNum(pts, 0), orderedCards: orderRunCardsInSequence(cards) };
-              }
-            }
-          }
-          return null;
+        const firstRank = safeNum(cards[0].rank, 0);
+        if (firstRank >= 1 && firstRank <= 13 && cards.every(function (c) { return safeNum(c.rank, 0) === firstRank; }) && cards.length <= 4) {
+          return {
+            valid: true,
+            type: "set",
+            label: "SET",
+            points: safeNum(cards.length * cardPointValue(firstRank, false), 0),
+            orderedCards: cards.slice()
+          };
         }
-        function walkOptions(idx, acc) {
-          if (idx === normalOptionSets.length) {
-            const hit = evaluateConcreteNorms(acc);
-            if (hit && (!bestMatch || safeNum(hit.points, 0) > safeNum(bestMatch.points, 0))) bestMatch = hit;
-            return;
-          }
-          normalOptionSets[idx].forEach(function (opt) { acc.push(opt); walkOptions(idx + 1, acc); acc.pop(); });
+
+        const targetSuit = cards[0].suit;
+        if (!cards.every(function (c) { return c.suit === targetSuit; })) {
+          return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
         }
-        walkOptions(0, []);
-        return bestMatch || { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
+
+        const sortedNat = cards.slice().sort(function (a, b) { return a.rank - b.rank; });
+        for (let i = 1; i < sortedNat.length; i++) {
+          if (sortedNat[i].rank !== sortedNat[i - 1].rank + 1) {
+            return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
+          }
+        }
+
+        const totalLen = sortedNat.length;
+        const start = sortedNat[0].rank;
+        const isAceLowRun = start === 1;
+        const isAceHighRun = (start + totalLen - 1) === 13 && sortedNat.some(function (c) { return c.rank === 1; });
+        let pts = 0;
+        for (let step = 0; step < totalLen; step++) pts += cardPointValue(start + step, isAceLowRun);
+        if (isAceHighRun) pts += 11;
+        if (totalLen === 4 && start === 10) pts = 41;
+        else if (totalLen === 3 && start === 11) pts = 31;
+
+        return {
+          valid: true,
+          type: "run",
+          label: (totalLen === 4 && start === 10) ? "RUN JQK1 (41)" : ((totalLen === 3 && start === 11) ? "RUN QKA (31)" : "RUN"),
+          points: safeNum(pts, 0),
+          orderedCards: sortedNat
+        };
       }
 
       function parseMultipleMeldsFromSelection(cards) {
@@ -3820,43 +3743,37 @@
       function detectRunsAndSets(cards) {
         const usedIds = new Set();
         const groups = [];
-        const wildsPool = cards.filter(function (c) { return isRealJoker(c) && !usedIds.has(c.id); });
 
         SUITS.forEach(function (suit) {
           const suitCards = cards
             .filter(function (c) { return !isRealJoker(c) && !usedIds.has(c.id) && c.suit === suit; })
             .sort(function (a, b) { return a.rank - b.rank; });
-          let currentRun = [], runWildCount = 0;
+          let currentRun = [];
           for (let i = 0; i < suitCards.length; i++) {
             const c = suitCards[i];
-            if (!currentRun.length) { currentRun.push(c); }
-            else {
+            if (!currentRun.length) {
+              currentRun.push(c);
+            } else {
               const prevRank = currentRun[currentRun.length - 1].rank;
-              const gap = c.rank - prevRank - 1;
-              const availWilds = wildsPool.filter(function (j) { return !usedIds.has(j.id); });
-              if (gap === 0) { currentRun.push(c); }
-              else if (gap > 0 && gap <= availWilds.length && runWildCount + gap <= MAX_WILDS_PER_MELD) {
-                for (let g = 0; g < gap; g++) currentRun.push(availWilds[g]);
-                runWildCount += gap;
+              if (c.rank === prevRank + 1) {
                 currentRun.push(c);
               } else {
                 if (currentRun.length >= 3) {
                   const ev = evaluateMeld(currentRun);
                   if (ev.valid) {
-                    const ordered = ev.orderedCards || orderRunCardsInSequence(currentRun);
+                    const ordered = ev.orderedCards || currentRun.slice();
                     ordered.forEach(function (x) { usedIds.add(x.id); });
                     groups.push({ type: "RUN", label: ev.label || "RUN", cards: ordered, points: safeNum(ev.points, 0) });
                   }
                 }
                 currentRun = [c];
-                runWildCount = 0;
               }
             }
           }
           if (currentRun.length >= 3) {
             const ev2 = evaluateMeld(currentRun);
             if (ev2.valid) {
-              const ordered2 = ev2.orderedCards || orderRunCardsInSequence(currentRun);
+              const ordered2 = ev2.orderedCards || currentRun.slice();
               ordered2.forEach(function (x) { usedIds.add(x.id); });
               groups.push({ type: "RUN", label: ev2.label || "RUN", cards: ordered2, points: safeNum(ev2.points, 0) });
             }
@@ -3871,11 +3788,8 @@
         });
         Object.keys(rankBuckets).forEach(function (rk) {
           const pool = rankBuckets[rk].filter(function (c) { return !usedIds.has(c.id); });
-          const availWilds = wildsPool.filter(function (j) { return !usedIds.has(j.id); });
-          if (pool.length >= 1 && pool.length + availWilds.length >= 3) {
-            const takeNat = pool.slice(0, Math.min(4, pool.length));
-            const needExtra = Math.min(availWilds.length, Math.max(0, 4 - takeNat.length));
-            const combo = takeNat.concat(availWilds.slice(0, needExtra));
+          if (pool.length >= 3) {
+            const combo = pool.slice(0, Math.min(4, pool.length));
             const evalRes = evaluateMeld(combo);
             if (evalRes.valid) {
               combo.forEach(function (c) { usedIds.add(c.id); });
@@ -3925,8 +3839,7 @@
         const safePts = safeNum(totalOpenedPoints, 0);
         const safeTris = safeNum(openedTrisCount, 0);
         if (chosen.length === 1 && isRealJoker(chosen[0])) {
-          const sub = getSubstitutedJokerCard();
-          setText("selectedSummary", "JK (= " + (rankSym[sub.rank] || sub.rank) + (suitSym[sub.suit] || "") + ")");
+          setText("selectedSummary", "JK (ጆከር)");
           return;
         }
         if (chosen.length === 1 && chosen[0].rank === 1) { setText("selectedSummary", "A = 11pt"); return; }
