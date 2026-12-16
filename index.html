@@ -1568,7 +1568,7 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በዚያ ዙር የተሰየመውን የጆከር ካርድ ተክቶ ይጫወታል (ራሱ ጆከር አይደለም)።</p>
+          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በጥምረት ውስጥ በዚያ ዙር የተሰየመውን የጆከር ካርድ ተክቶ ይጫወታል (ብቻውን ሲቀመጥ ግን ጆከር አይደለም)።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
           <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> በተራ መክፈት ይቻላል፤ 41 በላይ መክፈት በቂ ነው ወይም 3 ትሪስ ማውረድ 41 ባይሞላም ጨዋታውን ያስቀጥላል። ገቢ የሆነው ካርድ ራሱ አይጣልም (እጅ ላይ ካለ ሌሎች ካርዶችን መጣል ይቻላል)፤ የተገለበጠው ካርድ ገቢ አይሆንም፣ ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ይሰራል።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
@@ -2433,7 +2433,7 @@
 
       function isJokerCard(c) {
         if (!c) return false;
-        if (isRealJoker(c)) return false;
+        if (isRealJoker(c)) return true;
         if (!isNamedJokerCard(c)) return false;
         const candidates = getEligibleJokerCandidatesInHand();
         if (candidates.length >= 2 && myHand.some(function (hc) { return hc && hc.id === c.id; })) {
@@ -2443,9 +2443,12 @@
         return true;
       }
 
+      // JK acts as a wild joker inside melds (Set/Run), while remaining a normal card outside melds
       function isWildInMeldContext(c, contextCards, meldKind) {
         if (!c) return false;
-        if (isRealJoker(c)) return false;
+        if (isRealJoker(c)) {
+          return Array.isArray(contextCards) && contextCards.length >= 3;
+        }
         if (!isNamedJokerCard(c)) return false;
         const inHandCandidates = getEligibleJokerCandidatesInHand();
         if (inHandCandidates.length >= 2 && Array.isArray(contextCards)) {
@@ -3748,7 +3751,6 @@
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
         const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
         if (uniqueIds.size !== cards.length) return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
-        if (cards.some(isRealJoker)) return { valid: false, points: 0, error: "JK በራሱ ጆከር አይደለም።" };
         if (countWildCardsInList(cards) > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ ቦታ ላይ ከ1 በላይ ጆከር ማስገባት አይቻልም!" };
 
         const setNormCards = cards.filter(function (c) { return !isWildInMeldContext(c, cards, "set"); });
@@ -3849,7 +3851,7 @@
       function detectRunsAndSets(cards) {
         const usedIds = new Set();
         const groups = [];
-        const wildsPool = cards.filter(function (c) { return isNamedJokerCard(c) && !usedIds.has(c.id); });
+        const wildsPool = cards.filter(function (c) { return (isNamedJokerCard(c) || isRealJoker(c)) && !usedIds.has(c.id); });
 
         SUITS.forEach(function (suit) {
           const suitCards = cards
@@ -3955,7 +3957,7 @@
         const safePts = safeNum(totalOpenedPoints, 0);
         const safeTris = safeNum(openedTrisCount, 0);
         const jokerSuffix = getEligibleJokerCandidatesInHand().length >= 2 && pickedJoker ? " • ጆከር=" + cardRankText(pickedJoker) + cardSuitText(pickedJoker) : "";
-        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (ጆከር ተካ)" + jokerSuffix); return; }
+        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (በጥምረት ውስጥ ጆከር ይሆናል)" + jokerSuffix); return; }
         if (chosen.length === 1 && isJokerCard(chosen[0])) { setText("selectedSummary", cardLabel(chosen[0]) + jokerSuffix); return; }
         if (chosen.length === 1 && chosen[0].rank === 1) { setText("selectedSummary", "A = 11pt" + jokerSuffix); return; }
         const multi = parseMultipleMeldsFromSelection(chosen);
@@ -4183,7 +4185,6 @@
         await persistHandAndState(nextHand, null, { table_melds: melds });
       };
 
-      // Only the laid-off card itself cannot be discarded; other cards in hand can be discarded freely
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
