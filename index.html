@@ -1568,9 +1568,9 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በጥምረት (Set ወይም Run) ውስጥ የተሰየሙትን የጆከር ካርዶች/ቁጥሮች ተክቶ ይሠራል።</p>
+          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> የተሰየሙትን የጆከር ካርዶች ተክቶ ይሠራል፤ ሌሎች ቁጥሮች በፍጹም ጆከር አይሆኑም።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
-          <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ የሆነው ካርድ ራሱ አይጣልም፤ የተገለበጠው ካርድ ገቢ አይሆንም፣ ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ይሰራል።</p>
+          <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ የሆነው ካርድ ራሱ አይጣልም፤ የተገለበጠው ካርድ ገቢ አይሆንም።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
         </div>
       </div>
@@ -1630,7 +1630,7 @@
       <div class="table-top-box">
         <div class="hud-left-stack">
           <div class="hud-tag-pill" id="hudPlayerNameTag">Player</div>
-          <div class="hud-tag-pill" id="deckInfo">2P (54) • ጆከር: ★ ቀይ 5 + 2 JK</div>
+          <div class="hud-tag-pill" id="deckInfo">2P (54) • ጆከር: ★ ቀይ A + 2 JK</div>
           <div class="hud-tag-pill" id="openStatus">0/41 (0/3 ትሪስ)</div>
         </div>
         <div class="hud-right-grid">
@@ -1662,10 +1662,10 @@
           <div class="deck-with-turned-col" onclick="event.stopPropagation(); handleTurnedCardOrDeckTap()">
             <div class="deck-turned-composite">
               <div class="turned-under-card" id="turnedJokerCard" onclick="event.stopPropagation(); handleTurnedCardTap()">
-                <div class="turned-under-corner"><span>5</span><span>♣</span></div>
-                <span class="turned-under-center">♣</span>
+                <div class="turned-under-corner"><span>A</span><span>♠</span></div>
+                <span class="turned-under-center">♠</span>
               </div>
-              <div class="pile-back" id="deckCount" onclick="event.stopPropagation(); drawOneCard()">26</div>
+              <div class="pile-back" id="deckCount" onclick="event.stopPropagation(); drawOneCard()">25</div>
             </div>
             <div class="pile-label">DECK</div>
             <div class="joker-dir-badge" id="jokerDirectionBadge">ጎን</div>
@@ -1679,7 +1679,7 @@
           </div>
         </div>
 
-        <div class="arena-turn-footer" id="drawTurnStatus">የእርስዎ ተራ (14): ይጣሉ/ይክፈቱ</div>
+        <div class="arena-turn-footer" id="drawTurnStatus">የእርስዎ ተራ</div>
       </div>
 
       <div class="player-dock">
@@ -2256,7 +2256,7 @@
         if (raw && typeof raw === "object" && raw.suit && SUITS.indexOf(raw.suit) !== -1 && Number(raw.rank) >= 1 && Number(raw.rank) <= 13) {
           return { suit: raw.suit, rank: Number(raw.rank) };
         }
-        return { suit: "clubs", rank: 5 };
+        return { suit: "spades", rank: 1 };
       }
 
       function getJokerConfig() {
@@ -2374,24 +2374,21 @@
         });
       }
 
-      function isNamedJokerCard(c) {
+      // Only designated joker cards (suit & rank matching getJokerConfig) or real JK can be jokers
+      function isDesignatedJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
         const cfg = getJokerConfig();
         if (cfg.allowedSuits.indexOf(c.suit) === -1) return false;
-        return cfg.ranks.has(c.rank);
+        return cfg.ranks.has(Number(c.rank));
       }
 
-      function getNamedJokerCardsInHand() {
+      function getDesignatedJokerCardsInHand() {
         if (!Array.isArray(myHand)) return [];
-        return myHand.filter(function (c) { return c && isNamedJokerCard(c); });
-      }
-
-      function getEligibleJokerCandidatesInHand() {
-        return getNamedJokerCardsInHand().slice();
+        return myHand.filter(function (c) { return c && isDesignatedJokerCard(c); });
       }
 
       function getChosenJokerCardInHand() {
-        const candidates = getEligibleJokerCandidatesInHand();
+        const candidates = getDesignatedJokerCardsInHand();
         if (!candidates.length) return null;
         if (preferredJokerCardId) {
           const found = candidates.find(function (c) { return c.id === preferredJokerCardId; });
@@ -2405,7 +2402,7 @@
         const labelEl = document.getElementById("jokerCardPickerLabel");
         const btnsEl = document.getElementById("jokerCardPickerButtons");
         if (!bar || !btnsEl) return;
-        const candidates = getEligibleJokerCandidatesInHand();
+        const candidates = getDesignatedJokerCardsInHand();
         if (candidates.length < 2) {
           bar.classList.remove("active");
           btnsEl.innerHTML = "";
@@ -2434,8 +2431,8 @@
       function isJokerCard(c) {
         if (!c) return false;
         if (isRealJoker(c)) return true;
-        if (!isNamedJokerCard(c)) return false;
-        const candidates = getEligibleJokerCandidatesInHand();
+        if (!isDesignatedJokerCard(c)) return false;
+        const candidates = getDesignatedJokerCardsInHand();
         if (candidates.length >= 2 && myHand.some(function (hc) { return hc && hc.id === c.id; })) {
           const chosen = getChosenJokerCardInHand();
           return Boolean(chosen && chosen.id === c.id);
@@ -2443,14 +2440,13 @@
         return true;
       }
 
-      // JK substitutes for designated joker cards in Set or Run melds
       function isWildInMeldContext(c, contextCards, meldKind) {
         if (!c) return false;
         if (isRealJoker(c)) {
           return Array.isArray(contextCards) && contextCards.length >= 3;
         }
-        if (!isNamedJokerCard(c)) return false;
-        const inHandCandidates = getEligibleJokerCandidatesInHand();
+        if (!isDesignatedJokerCard(c)) return false;
+        const inHandCandidates = getDesignatedJokerCardsInHand();
         if (inHandCandidates.length >= 2 && Array.isArray(contextCards)) {
           const chosen = getChosenJokerCardInHand();
           const hasChosenInCtx = chosen && contextCards.some(function (x) { return x && x.id === chosen.id; });
@@ -3705,7 +3701,7 @@
         const starterKey = players[starterIndex].player_key;
         let rawTurned = deck.pop();
         while (rawTurned && isRealJoker(rawTurned) && deck.length > 0) { deck.unshift(rawTurned); rawTurned = deck.pop(); }
-        const turnedCard = normalizeTurnedCard(Object.assign({}, rawTurned || { suit: "clubs", rank: 5 }, { is_turned_card: true }));
+        const turnedCard = normalizeTurnedCard(Object.assign({}, rawTurned || { suit: "spades", rank: 1 }, { is_turned_card: true }));
         const roundJokerMode = drawnJokerMode || JOKER_MODES[Math.floor(Math.random() * JOKER_MODES.length)];
         drawnJokerMode = roundJokerMode;
         const initialState = {
@@ -3898,11 +3894,11 @@
       function detectRunsAndSets(cards) {
         const usedIds = new Set();
         const groups = [];
-        const wildsPool = cards.filter(function (c) { return (isNamedJokerCard(c) || isRealJoker(c)) && !usedIds.has(c.id); });
+        const wildsPool = cards.filter(function (c) { return (isDesignatedJokerCard(c) || isRealJoker(c)) && !usedIds.has(c.id); });
 
         SUITS.forEach(function (suit) {
           const suitCards = cards
-            .filter(function (c) { return !isNamedJokerCard(c) && !isRealJoker(c) && !usedIds.has(c.id) && c.suit === suit; })
+            .filter(function (c) { return !isDesignatedJokerCard(c) && !isRealJoker(c) && !usedIds.has(c.id) && c.suit === suit; })
             .sort(function (a, b) { return a.rank - b.rank; });
           let currentRun = [], runWildCount = 0;
           for (let i = 0; i < suitCards.length; i++) {
@@ -3943,7 +3939,7 @@
 
         const rankBuckets = {};
         cards.forEach(function (c) {
-          if (isNamedJokerCard(c) || isRealJoker(c) || usedIds.has(c.id)) return;
+          if (isDesignatedJokerCard(c) || isRealJoker(c) || usedIds.has(c.id)) return;
           if (!rankBuckets[c.rank]) rankBuckets[c.rank] = [];
           rankBuckets[c.rank].push(c);
         });
@@ -4003,7 +3999,7 @@
         const pickedJoker = getChosenJokerCardInHand();
         const safePts = safeNum(totalOpenedPoints, 0);
         const safeTris = safeNum(openedTrisCount, 0);
-        const jokerSuffix = getEligibleJokerCandidatesInHand().length >= 2 && pickedJoker ? " • ጆከር=" + cardRankText(pickedJoker) + cardSuitText(pickedJoker) : "";
+        const jokerSuffix = getDesignatedJokerCardsInHand().length >= 2 && pickedJoker ? " • ጆከር=" + cardRankText(pickedJoker) + cardSuitText(pickedJoker) : "";
         if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (የተሰየመውን ካርድ ይተካል)" + jokerSuffix); return; }
         if (chosen.length === 1 && isJokerCard(chosen[0])) { setText("selectedSummary", cardLabel(chosen[0]) + jokerSuffix); return; }
         if (chosen.length === 1 && chosen[0].rank === 1) { setText("selectedSummary", "A = 11pt" + jokerSuffix); return; }
@@ -4106,7 +4102,7 @@
       function tryOpenWithChosenJoker(chosenCards) {
         const parsed = parseMultipleMeldsFromSelection(chosenCards);
         if (parsed && parsed.melds.length > 0) return parsed;
-        const candidates = getEligibleJokerCandidatesInHand();
+        const candidates = getDesignatedJokerCardsInHand();
         const chosenIds = new Set(chosenCards.map(function (c) { return c.id; }));
         for (let i = 0; i < candidates.length; i++) {
           const candCard = candidates[i];
@@ -4329,9 +4325,9 @@
 
         const turnedEl = document.getElementById("turnedJokerCard");
         if (turnedEl) {
-          const tSuit = cfg.turnedCard.suit || "clubs";
+          const tSuit = cfg.turnedCard.suit || "spades";
           const tRank = rankSym[cfg.turnedCard.rank] || cfg.turnedCard.rank;
-          const sTxt = suitSym[tSuit] || "♣";
+          const sTxt = suitSym[tSuit] || "♠";
           turnedEl.className = "turned-under-card " + (isRedSuit(tSuit) ? "red" : "black");
           turnedEl.innerHTML = '<div class="turned-under-corner"><span>' + tRank + "</span><span>" + sTxt + '</span></div><span class="turned-under-center">' + sTxt + "</span>";
         }
