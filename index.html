@@ -1568,7 +1568,7 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> የተሰየሙትን የጆከር ካርዶች ተክቶ ይሠራል፤ ሌሎች ቁጥሮች በፍጹም ጆከር አይሆኑም።</p>
+          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> የተሰየመውን የጆከር ቁጥርና ቀለም ተክቶ ብቻ ይሠራል (ለምሳሌ ጆከሩ 6 ቀይ ከሆነ JK ልክ እንደ 6 ቀይ ያገለግላል)።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
           <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ የሆነው ካርድ ራሱ አይጣልም፤ የተገለበጠው ካርድ ገቢ አይሆንም።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
@@ -2374,7 +2374,7 @@
         });
       }
 
-      // Only designated joker cards (suit & rank matching getJokerConfig) or real JK can be jokers
+      // Designated joker cards: suit & rank matching getJokerConfig
       function isDesignatedJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
         const cfg = getJokerConfig();
@@ -2456,55 +2456,29 @@
         return true;
       }
 
+      // JK acts strictly as the designated joker card(s) (suit in allowedSuits, rank in rankList)
       function getNormalCardOptions(c, contextCards, meldKind) {
         if (!c) return [];
         const cfg = getJokerConfig();
-        const sub = getSubstitutedJokerCard();
+        const designatedSuits = (cfg.allowedSuits && cfg.allowedSuits.length) ? cfg.allowedSuits : [getSubstitutedJokerCard().suit];
+        const designatedRanks = (cfg.rankList && cfg.rankList.length) ? cfg.rankList : [getSubstitutedJokerCard().rank];
 
         if (isRealJoker(c)) {
           const opts = [];
-          if (Array.isArray(contextCards) && contextCards.length > 0) {
-            const naturals = contextCards.filter(function (x) {
-              return x && !isRealJoker(x) && !isWildInMeldContext(x, contextCards, meldKind);
+          designatedSuits.forEach(function (s) {
+            designatedRanks.forEach(function (r) {
+              opts.push({ suit: s, rank: r });
             });
-            if (meldKind === "set" && naturals.length > 0) {
-              const targetRank = safeNum(naturals[0].rank, 0);
-              if (targetRank >= 1 && targetRank <= 13) {
-                for (let s = 0; s < cfg.allowedSuits.length; s++) {
-                  opts.push({ suit: cfg.allowedSuits[s], rank: targetRank });
-                }
-                if (!opts.length) {
-                  for (let s2 = 0; s2 < SUITS.length; s2++) {
-                    opts.push({ suit: SUITS[s2], rank: targetRank });
-                  }
-                }
-              }
-            }
-            if (meldKind === "run" && naturals.length > 0) {
-              const targetSuit = naturals[0].suit;
-              if (SUITS.indexOf(targetSuit) !== -1) {
-                for (let r = 1; r <= 13; r++) {
-                  opts.push({ suit: targetSuit, rank: r });
-                }
-              }
-            }
-          }
-          if (sub && sub.suit && sub.rank) {
-            const exists = opts.some(function (o) { return o.suit === sub.suit && o.rank === sub.rank; });
-            if (!exists) opts.push({ suit: sub.suit, rank: sub.rank });
-          }
+          });
           if (!opts.length) {
-            for (let s3 = 0; s3 < SUITS.length; s3++) {
-              for (let r2 = 1; r2 <= 13; r2++) opts.push({ suit: SUITS[s3], rank: r2 });
-            }
+            const sub = getSubstitutedJokerCard();
+            opts.push({ suit: sub.suit, rank: sub.rank });
           }
           return opts;
         }
 
         if (isWildInMeldContext(c, contextCards, meldKind)) {
           const opts2 = [];
-          const designatedSuits = cfg.allowedSuits && cfg.allowedSuits.length ? cfg.allowedSuits : [c.suit];
-          const designatedRanks = cfg.rankList && cfg.rankList.length ? cfg.rankList : [c.rank];
           designatedSuits.forEach(function (s) {
             designatedRanks.forEach(function (r) {
               opts2.push({ suit: s, rank: r });
@@ -4000,7 +3974,11 @@
         const safePts = safeNum(totalOpenedPoints, 0);
         const safeTris = safeNum(openedTrisCount, 0);
         const jokerSuffix = getDesignatedJokerCardsInHand().length >= 2 && pickedJoker ? " • ጆከር=" + cardRankText(pickedJoker) + cardSuitText(pickedJoker) : "";
-        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (የተሰየመውን ካርድ ይተካል)" + jokerSuffix); return; }
+        if (chosen.length === 1 && isRealJoker(chosen[0])) {
+          const sub = getSubstitutedJokerCard();
+          setText("selectedSummary", "JK (= " + (rankSym[sub.rank] || sub.rank) + (suitSym[sub.suit] || "") + ")" + jokerSuffix);
+          return;
+        }
         if (chosen.length === 1 && isJokerCard(chosen[0])) { setText("selectedSummary", cardLabel(chosen[0]) + jokerSuffix); return; }
         if (chosen.length === 1 && chosen[0].rank === 1) { setText("selectedSummary", "A = 11pt" + jokerSuffix); return; }
         const multi = parseMultipleMeldsFromSelection(chosen);
