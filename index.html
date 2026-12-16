@@ -520,7 +520,6 @@
       border-color: #fff0b3;
     }
 
-    /* የባለፈው የጠረጴዛ ዲዛይን እና ቀለም ተጠብቆ የተቀመጠ */
     .table-screen {
       position: relative;
       justify-content: space-between;
@@ -1050,7 +1049,6 @@
       box-shadow: 0 0 0 2px var(--gold), 0 10px 18px rgba(0, 0, 0, 0.55);
     }
 
-    /* የታችኛው የእጅ ካርዶች እና የድርጊት ቁልፎች ረድፍ ሁልጊዜ በግልጽ እንዲታይ የተስተካከለ */
     .player-dock {
       background: rgba(5, 20, 14, 0.95);
       border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -1589,10 +1587,11 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና ነጥብ፡</b> 2P = 54 ካርድ (1 ዴክ + 2 ጆከር)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 ጆከር)። <b>A = 11</b> (በRUN ላይ 1 ወይም 11)፣ <b>2–10 = ነጥባቸው</b>፣ <b>J, Q, K = 10</b>፣ <b>JK = ጆከር</b>።</p>
+          <p><b>1. ካርድና ነጥብ፡</b> 2P = 54 ካርድ (1 ዴክ + 2 ጆከር)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 ጆከር)። <b>A = 11</b> (በRUN ላይ 1 ወይም 11)፣ <b>2–10 = ነጥባቸው</b>፣ <b>J, Q, K = 10</b>፣ <b>JK</b> የተሰየመውን ቦታ ብቻ ይይዛል (ጆከር ሆኖ አያገለግልም)።</p>
           <p><b>2. መክፈት (41 ነጥብ)፡</b> ቢያንስ <b>41 ነጥብ</b> (Set / Run) ወይም <b>3 Set (3 ትሪስ)</b> ማውረድ። ጆከር በአንድ ቦታ <b>1 ብቻ</b>።</p>
-          <p><b>3. የጆከር ህግ፡</b> የተገለጠው ካርድ ቀለም (ቀይ/ጥቁር) ካለው <b>ላይ / ታች / ጎን / ላይና ታች</b> 2 ካርዶች እንደ ጆከር ይቆጠራሉ።</p>
-          <p><b>4. ተራ &amp; ጊዜ፡</b> እያንዳንዱ ተራ <b>40 ሰከንድ</b> ነው፤ ጊዜው ካለቀ ተጫዋቹ ይሸነፋል።</p>
+          <p><b>3. የጆከር ህግ፡</b> የተገለጠው ካርድ ቀለም (ቀይ/ጥቁር) ካለው <b>ላይ / ታች / ጎን / ላይና ታች</b> 2 ካርዶች ጆከር ናቸው። JK ጆከር ሆኖ አይሰራም።</p>
+          <p><b>4. ገቢ &amp; DISCARD፡</b> ገቢ የተደረገን ካርድ ፈጽሞ መጣልም ከ DISCARD መልሶ ማንሳትም አይቻልም። ጆከርን ከ DISCARD ማንሳት የሚቻለው ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ነው።</p>
+          <p><b>5. ተራ &amp; ጊዜ፡</b> እያንዳንዱ ተራ <b>90 ሰከንድ</b> ነው፤ ጊዜው ካለቀ ተጫዋቹ ይሸነፋል።</p>
         </div>
       </div>
     </section>
@@ -1645,7 +1644,7 @@
         <div style="display:flex;align-items:center;gap:5px;">
           <button type="button" class="mini-btn" onclick="returnToLobby()">←</button>
           <span class="hud-pill gold" id="drawTurnStatus">...</span>
-          <span class="hud-pill" id="discardTimerBadge">⏱ 40s</span>
+          <span class="hud-pill" id="discardTimerBadge">⏱ 90s</span>
         </div>
         <div style="display:flex;align-items:center;gap:5px;">
           <span class="hud-pill" id="openStatus">0pt</span>
@@ -1810,7 +1809,8 @@
 
       const MAX_WILDS_PER_MELD = 1;
       const MAX_WAITING_SEATS = 4;
-      const DISCARD_TIMEOUT_SEC = 40;
+      // ህግ #6 & #7: እያንዳንዱ ተጫዋች በተራው ለመጫወት 90 ሰከንድ አለው፤ ካለቀ ይሸነፋል
+      const DISCARD_TIMEOUT_SEC = 90;
       const JOIN_REQUEST_TIMEOUT_SEC = 60;
       const ONLINE_TTL_MS = 25000;
 
@@ -1917,7 +1917,9 @@
       let onlineUsersMap = {};
       let outgoingJoinTarget = null;
       let incomingJoinRequest = null;
+      // ህግ #3 & #5: ገቢ የተደረጉ ካርዶችን መከታተያ
       const laidOffCardIdsThisTurn = new Set();
+      const permanentLaidOffIds = new Set();
 
       let rematchState = {
         requesterKey: null,
@@ -1984,12 +1986,29 @@
       function hasAnyOpponentInRoom() {
         return Array.isArray(roomPlayers) && roomPlayers.some(function (p) { return p && p.player_key && p.player_key !== myPlayerKey; });
       }
+
       function syncLaidOffIdsFromHand(cards) {
         laidOffCardIdsThisTurn.clear();
         if (!Array.isArray(cards)) return;
-        cards.forEach(function (c) { if (c && c.laid_off_this_turn) laidOffCardIdsThisTurn.add(c.id); });
+        cards.forEach(function (c) {
+          if (!c) return;
+          if (c.laid_off_this_turn) laidOffCardIdsThisTurn.add(c.id);
+          if (c.was_laid_off || c.laid_off_this_turn) permanentLaidOffIds.add(c.id);
+        });
       }
-      function isCardLaidOffBlocked(card) { return Boolean(card && (card.laid_off_this_turn || laidOffCardIdsThisTurn.has(card.id))); }
+
+      // ህግ #3 & #5: ገቢ የሆነን ካርድ መጣልም ሆነ ከ DISCARD መልሶ ማንሳት ፈጽሞ አይቻልም
+      function isCardLaidOffBlocked(card) {
+        if (!card) return false;
+        return Boolean(
+          card.laid_off_this_turn ||
+          card.was_laid_off ||
+          card.is_laid_off ||
+          laidOffCardIdsThisTurn.has(card.id) ||
+          permanentLaidOffIds.has(card.id)
+        );
+      }
+
       function hasOpened41() { return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= 41); }
       function has14StarterCards() {
         const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
@@ -2242,6 +2261,8 @@
         if (cardObj && isRealJoker(cardObj)) return cardObj.joker_color === "red" || String(cardObj.id || "").indexOf("red") !== -1;
         return suit === "hearts" || suit === "diamonds";
       }
+
+      // ህግ #1: JK (Real Joker) ጆከር ሆኖ አያገለግልም (የተሰየመውን ካርድ ቦታ ብቻ ይይዛል)
       function isRealJoker(c) { return Boolean(c && (c.is_real_joker || c.suit === "joker" || c.rank === 0)); }
 
       function normalizeTurnedCard(raw) {
@@ -2251,6 +2272,7 @@
         return { suit: "diamonds", rank: 4 };
       }
 
+      // ህግ #2: ላይና ታች ሁለቱንም አቅጣጫ ይይዛል (ለምሳሌ 2♠ ከተሰየመ A♠ እና 3♠ ጆከር ይሆናሉ)
       function getJokerConfig() {
         const turnedCard = normalizeTurnedCard(gameState && gameState.turned_card);
         const rawDir = (gameState && gameState.joker_direction) || drawnJokerMode || "ላይ";
@@ -2280,9 +2302,9 @@
         };
       }
 
+      // ህግ #1: JK ጆከር ሆኖ አይሰራም፤ የተሰየመው ቀለም እና ደረጃ ብቻ ጆከር ይሆናሉ
       function isNamedJokerCard(c) {
-        if (!c) return false;
-        if (isRealJoker(c)) return true;
+        if (!c || isRealJoker(c)) return false;
         const cfg = getJokerConfig();
         if (cfg.allowedSuits.indexOf(c.suit) === -1) return false;
         return cfg.ranks.has(c.rank);
@@ -2294,7 +2316,6 @@
       }
 
       function getEligibleJokerCandidatesInHand() {
-        if (!Array.isArray(myHand)) return [];
         return getNamedJokerCardsInHand().slice();
       }
 
@@ -2305,8 +2326,7 @@
           const found = candidates.find(function (c) { return c.id === preferredJokerCardId; });
           if (found) return found;
         }
-        const realJk = candidates.find(function (c) { return isRealJoker(c); });
-        return realJk || candidates[0];
+        return candidates[0];
       }
 
       function renderJokerCardPicker() {
@@ -2329,20 +2349,19 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "joker-opt-btn" + (isPicked ? " picked" : "");
-          btn.textContent = (isPicked ? "★ " : "") + (isRealJoker(c) ? "JK" : cardRankText(c) + cardSuitText(c));
+          btn.textContent = (isPicked ? "★ " : "") + cardRankText(c) + cardSuitText(c);
           btn.onclick = function () {
             preferredJokerCardId = c.id;
             renderJokerCardPicker();
             updateSelectedPointsText();
-            showToast("★ ጆከር ሆኖ የተመረጠው: " + (isRealJoker(c) ? "JK" : cardRankText(c) + cardSuitText(c)));
+            showToast("★ ጆከር ሆኖ የተመረጠው: " + cardRankText(c) + cardSuitText(c));
           };
           btnsEl.appendChild(btn);
         });
       }
 
       function isJokerCard(c) {
-        if (!c) return false;
-        if (isRealJoker(c)) return true;
+        if (!c || isRealJoker(c)) return false;
         if (!isNamedJokerCard(c)) return false;
         const candidates = getEligibleJokerCandidatesInHand();
         if (candidates.length >= 2 && myHand.some(function (hc) { return hc && hc.id === c.id; })) {
@@ -2353,8 +2372,7 @@
       }
 
       function isWildInMeldContext(c, contextCards) {
-        if (!c) return false;
-        if (isRealJoker(c)) return true;
+        if (!c || isRealJoker(c)) return false;
         if (!isNamedJokerCard(c)) return false;
         const inHandCandidates = getEligibleJokerCandidatesInHand();
         if (inHandCandidates.length >= 2 && Array.isArray(contextCards)) {
@@ -2374,6 +2392,10 @@
             for (let r = 1; r <= 13; r++) opts.push({ suit: SUITS[s], rank: r });
           }
           return opts;
+        }
+        // JK ጆከር ሆኖ አያገለግልም፤ እንደ ተራ ካርድ (rank 0, suit "joker") የተሰየመውን ቦታ ብቻ ይይዛል
+        if (isRealJoker(c)) {
+          return [{ suit: c.suit || "joker", rank: 0 }];
         }
         return [{ suit: c.suit, rank: c.rank }];
       }
@@ -2963,15 +2985,14 @@
         const others = roomPlayers.filter(function (p) { return p.player_key !== curKey; });
         const winnerName = others.length > 0 ? others[0].display_name : myDisplayName;
         gameState = Object.assign({}, gameState, { winner_name: winnerName, updated_at: new Date().toISOString() });
-        showToast("⏱ የ" + loserName + " 40 ሰከንድ ስላለቀ ተሸንፏል!");
+        showToast("⏱ የ" + loserName + " 90 ሰከንድ ስላለቀ ተሸንፏል!");
         renderAll();
       }
 
       function scoreCardForDiscard(card, diff) {
         if (!card) return 0;
         if (isCardLaidOffBlocked(card)) return -999999;
-        if (isRealJoker(card)) return diff === "hard" ? -200 : -120;
-        if (isNamedJokerCard(card)) return diff === "hard" ? -150 : -90;
+        if (isJokerCard(card)) return diff === "hard" ? -150 : -90;
         let pts = card.rank === 1 ? 11 : (card.rank >= 11 ? 10 : safeNum(card.rank, 1));
         if (diff === "easy") return pts + Math.random() * 12;
         return pts;
@@ -3143,7 +3164,7 @@
         gameState = null; currentRoom = null; roomPlayers = []; outgoingJoinTarget = null; incomingJoinRequest = null;
         renderIncomingInviteModal();
         window.__PRIVATE_ONLY_CODE_MODE__ = false; privateCodeData = null; jokerLockedForRound = false; jokerPickerKeyForRound = null; preferredJokerCardId = null;
-        laidOffCardIdsThisTurn.clear(); myHand = []; selectedIds.clear(); hasOpened = false; totalOpenedPoints = 0; pickedDiscardThisTurn = false;
+        laidOffCardIdsThisTurn.clear(); permanentLaidOffIds.clear(); myHand = []; selectedIds.clear(); hasOpened = false; totalOpenedPoints = 0; pickedDiscardThisTurn = false;
         window.showScreen("homeScreen");
         await announceOnlinePresence(null);
         await readOnlinePlayersFromSupabaseDB();
@@ -3196,7 +3217,7 @@
         if (!badge) return;
         const s = typeof secVal === "number" && Number.isFinite(secVal) ? secVal : DISCARD_TIMEOUT_SEC;
         badge.textContent = "⏱ " + s + "s";
-        badge.classList.toggle("danger", s <= 10);
+        badge.classList.toggle("danger", s <= 15);
       }
 
       function syncActionButtons() {
@@ -3516,7 +3537,7 @@
         window.__PRIVATE_ONLY_CODE_MODE__ = false; privateCodeData = null;
         if (currentRoom) currentRoom.is_private = false;
         lobbyCountdownActive = false; outgoingJoinTarget = null; matchRoundCounter += 1; recordedWinnerForMatch = null;
-        laidOffCardIdsThisTurn.clear(); preferredJokerCardId = null; jokerLockedForRound = true; jokerPickerKeyForRound = null;
+        laidOffCardIdsThisTurn.clear(); permanentLaidOffIds.clear(); preferredJokerCardId = null; jokerLockedForRound = true; jokerPickerKeyForRound = null;
         rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
         const overlay = document.getElementById("endOverlay");
         if (overlay) overlay.classList.remove("active");
@@ -3686,7 +3707,7 @@
 
         SUITS.forEach(function (suit) {
           const suitCards = cards
-            .filter(function (c) { return !isNamedJokerCard(c) && !usedIds.has(c.id) && c.suit === suit; })
+            .filter(function (c) { return !isNamedJokerCard(c) && !isRealJoker(c) && !usedIds.has(c.id) && c.suit === suit; })
             .sort(function (a, b) { return a.rank - b.rank; });
           let currentRun = [], runWildCount = 0;
           for (let i = 0; i < suitCards.length; i++) {
@@ -3727,7 +3748,7 @@
 
         const rankBuckets = {};
         cards.forEach(function (c) {
-          if (isNamedJokerCard(c) || usedIds.has(c.id)) return;
+          if (isNamedJokerCard(c) || isRealJoker(c) || usedIds.has(c.id)) return;
           if (!rankBuckets[c.rank]) rankBuckets[c.rank] = [];
           rankBuckets[c.rank].push(c);
         });
@@ -3747,8 +3768,8 @@
         });
 
         const leftovers = cards.filter(function (c) { return !usedIds.has(c.id); }).sort(function (a, b) {
-          const ja = isRealJoker(a) ? 0 : (isNamedJokerCard(a) ? 1 : 2);
-          const jb = isRealJoker(b) ? 0 : (isNamedJokerCard(b) ? 1 : 2);
+          const ja = isRealJoker(a) ? 2 : (isNamedJokerCard(a) ? 0 : 1);
+          const jb = isRealJoker(b) ? 2 : (isNamedJokerCard(b) ? 0 : 1);
           if (ja !== jb) return ja - jb;
           if (a.rank !== b.rank) return a.rank - b.rank;
           return SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
@@ -3796,8 +3817,8 @@
         const chosen = getSelectedCards();
         const pickedJoker = getChosenJokerCardInHand();
         const safePts = safeNum(totalOpenedPoints, 0);
-        const jokerSuffix = getEligibleJokerCandidatesInHand().length >= 2 && pickedJoker ? " • ጆከር=" + (isRealJoker(pickedJoker) ? "JK" : cardRankText(pickedJoker) + cardSuitText(pickedJoker)) : "";
-        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (ጆከር)" + jokerSuffix); return; }
+        const jokerSuffix = getEligibleJokerCandidatesInHand().length >= 2 && pickedJoker ? " • ጆከር=" + cardRankText(pickedJoker) + cardSuitText(pickedJoker) : "";
+        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (ጆከር አይደለም)" + jokerSuffix); return; }
         if (chosen.length === 1 && isJokerCard(chosen[0])) { setText("selectedSummary", cardLabel(chosen[0]) + jokerSuffix); return; }
         if (chosen.length === 1 && chosen[0].rank === 1) { setText("selectedSummary", "A = 11pt" + jokerSuffix); return; }
         const multi = parseMultipleMeldsFromSelection(chosen);
@@ -3825,6 +3846,7 @@
         renderAll(skipReorder);
       }
 
+      // ህግ #4: የጆከር ካርድን ከ DISCARD ማንሳት የሚቻለው ጨዋታውን የሚያስጨርስ (የሚያሸንፍ) ከሆነ ብቻ ነው
       function canDrawTopDiscardFinishesGame(topCard) {
         if (!topCard || !isJokerCard(topCard)) return true;
         const simHand = myHand.concat([topCard]);
@@ -3852,8 +3874,10 @@
         const disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
         if (!disc.length) return showToast("DISCARD ባዶ ነው።");
         const topCard = disc[disc.length - 1];
-        if (isCardLaidOffBlocked(topCard)) return showToast("🚫 ገቢ የተደረገውን ካርድ ማንሳት አይችሉም!");
-        if (isJokerCard(topCard) && !canDrawTopDiscardFinishesGame(topCard)) return showToast("★ የጆከር ካርድን DISCARD ላይ ስበው መውሰድ የሚቻለው ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ነው!");
+        // ህግ #3: ገቢ የተደረገን ካርድ ከ DISCARD መልሶ ማንሳት አይቻልም
+        if (isCardLaidOffBlocked(topCard)) return showToast("🚫 ገቢ የተደረገውን ካርድ ከ DISCARD መልሶ ማንሳት አይቻልም!");
+        // ህግ #4: የጆከር ካርድን ከ DISCARD ማንሳት የሚቻለው ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ነው
+        if (isJokerCard(topCard) && !canDrawTopDiscardFinishesGame(topCard)) return showToast("★ የጆከር ካርድን ከ DISCARD ማንሳት የሚቻለው ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ነው!");
         pickedDiscardThisTurn = true;
         playSoundCue("draw");
         await persistHandAndState(myHand.concat([disc.pop()]), null, { discard_pile: disc, has_drawn_this_turn: true, is_opening_phase: false });
@@ -3929,12 +3953,16 @@
               nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], { cards: ev.orderedCards || candidate });
               addedIds.add(card.id);
               laidOffCardIdsThisTurn.add(card.id);
+              permanentLaidOffIds.add(card.id);
               break;
             }
           }
         }
         if (!addedIds.size) return showToast("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
-        const nextHand = myHand.filter(function (c) { return !addedIds.has(c.id); }).map(function (c) { return Object.assign({}, c, { laid_off_this_turn: Boolean(c.laid_off_this_turn || laidOffCardIdsThisTurn.has(c.id)) }); });
+        const nextHand = myHand.filter(function (c) { return !addedIds.has(c.id); }).map(function (c) {
+          const marked = laidOffCardIdsThisTurn.has(c.id) || permanentLaidOffIds.has(c.id);
+          return Object.assign({}, c, { laid_off_this_turn: Boolean(c.laid_off_this_turn || marked), was_laid_off: Boolean(c.was_laid_off || marked) });
+        });
         addedIds.forEach(function (id) { selectedIds.delete(id); });
         playSoundCue("open41");
         showToast("✅ ገቢ ሆኗል!");
@@ -3946,8 +3974,8 @@
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("1 ካርድ ይምረጡ።");
         const replacementCard = chosen[0];
-        if (isCardLaidOffBlocked(replacementCard)) return showToast("🚫 ገቢ የሆነን ካርድ መጠቀም/መጣል አይቻልም!");
-        if (isRealJoker(replacementCard)) return showToast("🃏 በሌላ ጆከር መቀየር አይቻልም።");
+        if (isCardLaidOffBlocked(replacementCard)) return showToast("🚫 ገቢ የሆነን ካርድ ፈጽሞ መጣልም ሆነ መጠቀም አይቻልም!");
+        if (isRealJoker(replacementCard)) return showToast("🃏 JK ጆከር ሆኖ አያገለግልም።");
 
         const melds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : [];
         let swappedNamedJokerCard = null;
@@ -3985,7 +4013,8 @@
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
-        if (isCardLaidOffBlocked(card)) return showToast("🚫 ገቢ የሆነን ካርድ ወደ መሬት / ጠረጴዛ መጣል አይቻልም!");
+        // ህግ #5: ገቢ የሆነን ካርድ ፈጽሞ መጣል አይቻልም
+        if (isCardLaidOffBlocked(card)) return showToast("🚫 ገቢ የሆነን ካርድ ፈጽሞ መጣል (Discard) አይቻልም!");
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
         selectedIds.clear(); pickedDiscardThisTurn = false;
