@@ -1568,9 +1568,9 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በጥምረት (Set ወይም Run) ውስጥ በዚያ ዙር የተሰየመውን የጆከር ካርድ ወይም የሚያስፈልገውን ካርድ (እንደ 4♥፣ 4♦ ጋር 4♠/4♣ ወይም ሌላ ጥምረት) ተክቶ ይሠራል።</p>
+          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በጥምረት (Set ወይም Run) ውስጥ የተሰየሙትን የጆከር ካርዶች/ቁጥሮች ተክቶ ይሠራል።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
-          <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> በተራ መክፈት ይቻላል፤ 41 በላይ መክፈት በቂ ነው ወይም 3 ትሪስ ማውረድ 41 ባይሞላም ጨዋታውን ያስቀጥላል። ገቢ የሆነው ካርድ ራሱ አይጣልም (እጅ ላይ ካለ ሌሎች ካርዶችን መጣል ይቻላል)፤ የተገለበጠው ካርድ ገቢ አይሆንም፣ ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ይሰራል።</p>
+          <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ የሆነው ካርድ ራሱ አይጣልም፤ የተገለበጠው ካርድ ገቢ አይሆንም፣ ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ይሰራል።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
         </div>
       </div>
@@ -2292,9 +2292,9 @@
         }
 
         const rankLabel = rankList.map(function (r) { return rankSym[r] || String(r); }).join("/");
-        const colorLabel = allowedSuits.indexOf("hearts") !== -1 || allowedSuits.indexOf("diamonds") !== -1
-          ? (allowedSuits.indexOf("spades") !== -1 || allowedSuits.indexOf("clubs") !== -1 ? "ቀይ/ጥቁር" : "ቀይ")
-          : "ጥቁር";
+        const hasRed = allowedSuits.indexOf("hearts") !== -1 || allowedSuits.indexOf("diamonds") !== -1;
+        const hasBlack = allowedSuits.indexOf("spades") !== -1 || allowedSuits.indexOf("clubs") !== -1;
+        const colorLabel = hasRed && hasBlack ? "ቀይ/ጥቁር" : (hasRed ? "ቀይ" : "ጥቁር");
 
         return {
           turnedCard: turnedCard,
@@ -2443,7 +2443,7 @@
         return true;
       }
 
-      // JK substitutes for needed cards inside melds (Set or Run), without blocking meld evaluation
+      // JK substitutes for designated joker cards in Set or Run melds
       function isWildInMeldContext(c, contextCards, meldKind) {
         if (!c) return false;
         if (isRealJoker(c)) {
@@ -2462,15 +2462,25 @@
 
       function getNormalCardOptions(c, contextCards, meldKind) {
         if (!c) return [];
+        const cfg = getJokerConfig();
+        const sub = getSubstitutedJokerCard();
+
         if (isRealJoker(c)) {
           const opts = [];
           if (Array.isArray(contextCards) && contextCards.length > 0) {
-            const naturals = contextCards.filter(function (x) { return x && !isRealJoker(x) && !isWildInMeldContext(x, contextCards, meldKind); });
+            const naturals = contextCards.filter(function (x) {
+              return x && !isRealJoker(x) && !isWildInMeldContext(x, contextCards, meldKind);
+            });
             if (meldKind === "set" && naturals.length > 0) {
               const targetRank = safeNum(naturals[0].rank, 0);
               if (targetRank >= 1 && targetRank <= 13) {
-                for (let s = 0; s < SUITS.length; s++) {
-                  opts.push({ suit: SUITS[s], rank: targetRank });
+                for (let s = 0; s < cfg.allowedSuits.length; s++) {
+                  opts.push({ suit: cfg.allowedSuits[s], rank: targetRank });
+                }
+                if (!opts.length) {
+                  for (let s2 = 0; s2 < SUITS.length; s2++) {
+                    opts.push({ suit: SUITS[s2], rank: targetRank });
+                  }
                 }
               }
             }
@@ -2483,25 +2493,33 @@
               }
             }
           }
-          const sub = getSubstitutedJokerCard();
           if (sub && sub.suit && sub.rank) {
             const exists = opts.some(function (o) { return o.suit === sub.suit && o.rank === sub.rank; });
             if (!exists) opts.push({ suit: sub.suit, rank: sub.rank });
           }
           if (!opts.length) {
-            for (let s2 = 0; s2 < SUITS.length; s2++) {
-              for (let r2 = 1; r2 <= 13; r2++) opts.push({ suit: SUITS[s2], rank: r2 });
+            for (let s3 = 0; s3 < SUITS.length; s3++) {
+              for (let r2 = 1; r2 <= 13; r2++) opts.push({ suit: SUITS[s3], rank: r2 });
             }
           }
           return opts;
         }
+
         if (isWildInMeldContext(c, contextCards, meldKind)) {
           const opts2 = [];
-          for (let s3 = 0; s3 < SUITS.length; s3++) {
-            for (let r3 = 1; r3 <= 13; r3++) opts2.push({ suit: SUITS[s3], rank: r3 });
+          const designatedSuits = cfg.allowedSuits && cfg.allowedSuits.length ? cfg.allowedSuits : [c.suit];
+          const designatedRanks = cfg.rankList && cfg.rankList.length ? cfg.rankList : [c.rank];
+          designatedSuits.forEach(function (s) {
+            designatedRanks.forEach(function (r) {
+              opts2.push({ suit: s, rank: r });
+            });
+          });
+          if (!opts2.some(function (o) { return o.suit === c.suit && o.rank === c.rank; })) {
+            opts2.push({ suit: c.suit, rank: c.rank });
           }
           return opts2;
         }
+
         return [{ suit: c.suit, rank: c.rank }];
       }
 
@@ -3986,7 +4004,7 @@
         const safePts = safeNum(totalOpenedPoints, 0);
         const safeTris = safeNum(openedTrisCount, 0);
         const jokerSuffix = getEligibleJokerCandidatesInHand().length >= 2 && pickedJoker ? " • ጆከር=" + cardRankText(pickedJoker) + cardSuitText(pickedJoker) : "";
-        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (በጥምረት ውስጥ ጆከር ይሆናል)" + jokerSuffix); return; }
+        if (chosen.length === 1 && isRealJoker(chosen[0])) { setText("selectedSummary", "JK (የተሰየመውን ካርድ ይተካል)" + jokerSuffix); return; }
         if (chosen.length === 1 && isJokerCard(chosen[0])) { setText("selectedSummary", cardLabel(chosen[0]) + jokerSuffix); return; }
         if (chosen.length === 1 && chosen[0].rank === 1) { setText("selectedSummary", "A = 11pt" + jokerSuffix); return; }
         const multi = parseMultipleMeldsFromSelection(chosen);
