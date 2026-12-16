@@ -1993,12 +1993,10 @@
         );
       }
 
-      // 41 በላይ መክፈት በቂ ነው፤ ወይም 3 ትሪስ ማውረድ 41 ባይሞላም ጨዋታውን ያስቀጥላል
       function hasOpened41() {
         return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= REQUIRED_POINTS || safeNum(openedTrisCount, 0) >= REQUIRED_TRIS);
       }
 
-      // 41ም ሳይሞላ እና 3 ትሪስም ሳይሞላ ጥምረት ከጀመረ ብቻ ነው መጣል የሚከለከለው
       function isMidOpeningIncomplete() {
         if (hasOpened41()) return false;
         return safeNum(openedTrisCount, 0) > 0 || safeNum(totalOpenedPoints, 0) > 0;
@@ -2252,6 +2250,7 @@
         return suit === "hearts" || suit === "diamonds";
       }
 
+      // JK is a substitution card (plays as the named joker of the round), NOT a joker itself
       function isRealJoker(c) { return Boolean(c && (c.is_real_joker || c.suit === "joker" || c.rank === 0)); }
 
       function normalizeTurnedCard(raw) {
@@ -2376,6 +2375,7 @@
         });
       }
 
+      // Only cards matching the round's named joker rule are named jokers (never arbitrary cards like 8♠ when target is red 8)
       function isNamedJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
         const cfg = getJokerConfig();
@@ -2445,9 +2445,10 @@
         return true;
       }
 
+      // JK acts strictly as a substitute for the round's named joker card (not a free wildcard)
       function isWildInMeldContext(c, contextCards, meldKind) {
         if (!c) return false;
-        if (isRealJoker(c)) return true;
+        if (isRealJoker(c)) return false;
         if (!isNamedJokerCard(c)) return false;
         const inHandCandidates = getEligibleJokerCandidatesInHand();
         if (inHandCandidates.length >= 2 && Array.isArray(contextCards)) {
@@ -2463,13 +2464,7 @@
         if (!c) return [];
         if (isRealJoker(c)) {
           const sub = getSubstitutedJokerCard();
-          const opts = [{ suit: sub.suit, rank: sub.rank }];
-          for (let s = 0; s < SUITS.length; s++) {
-            for (let r = 1; r <= 13; r++) {
-              if (SUITS[s] !== sub.suit || r !== sub.rank) opts.push({ suit: SUITS[s], rank: r });
-            }
-          }
-          return opts;
+          return [{ suit: sub.suit, rank: sub.rank }];
         }
         if (isWildInMeldContext(c, contextCards, meldKind)) {
           const opts = [];
@@ -3768,8 +3763,12 @@
         return cards.slice();
       }
 
+      // Only valid non-overlapping melds are accepted
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
+        const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
+        if (uniqueIds.size !== cards.length) return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
+        if (cards.some(isRealJoker)) return { valid: false, points: 0, error: "JK በራሱ ጆከር አይደለም።" };
         if (countWildCardsInList(cards) > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ ቦታ ላይ ከ1 በላይ ጆከር ማስገባት አይቻልም!" };
 
         const setNormCards = cards.filter(function (c) { return !isWildInMeldContext(c, cards, "set"); });
@@ -3827,6 +3826,7 @@
         return bestMatch || { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
       }
 
+      // Disjoint partition solver: never shares a card across multiple melds
       function parseMultipleMeldsFromSelection(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return null;
         const single = evaluateMeld(cards);
@@ -3867,10 +3867,11 @@
         return solved ? { melds: solved.melds, totalPoints: safeNum(solved.points, 0), meldCount: safeNum(solved.meldCount, 0) } : null;
       }
 
+      // Strictly disjoint meld detection: every card enters at most ONE group
       function detectRunsAndSets(cards) {
         const usedIds = new Set();
         const groups = [];
-        const wildsPool = cards.filter(function (c) { return (isNamedJokerCard(c) || isRealJoker(c)) && !usedIds.has(c.id); });
+        const wildsPool = cards.filter(function (c) { return isNamedJokerCard(c) && !usedIds.has(c.id); });
 
         SUITS.forEach(function (suit) {
           const suitCards = cards
@@ -4092,7 +4093,6 @@
         return null;
       }
 
-      // 41 በላይ መክፈት በቂ ነው፤ ወይም 3 ትሪስ ማውረድ 41 ባይሞላም ጨዋታውን ያስቀጥላል
       window.openMeld41 = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
