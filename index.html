@@ -1570,7 +1570,7 @@
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
           <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በዚያ ዙር የተሰየመውን የጆከር ካርድ ተክቶ ይጫወታል (ራሱ ጆከር አይደለም)።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
-          <p><b>3. በተራ መክፈት (3 ትሪስ &amp; 41) &amp; ገቢ：</b> በተራ መክፈት ይቻላል፤ 3 ትሪስ እና 41 ካልሞላ መጣል አይቻልም። ገቢ የሚሆን ካርድ (JQKAን ጨምሮ) አይጣልም፤ የተገለበጠው ካርድ ገቢ አይሆንም፣ ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ይሰራል።</p>
+          <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> በተራ መክፈት ይቻላል፤ 41 በላይ መክፈት በቂ ነው ወይም 3 ትሪስ ማውረድ 41 ባይሞላም ጨዋታውን ያስቀጥላል። ገቢ የሚሆን ካርድ (JQKAን ጨምሮ) አይጣልም፤ የተገለበጠው ካርድ ገቢ አይሆንም፣ ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ይሰራል።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
         </div>
       </div>
@@ -1993,12 +1993,12 @@
         );
       }
 
-      // 3 ትሪስ እና 41 ነጥብ ሲሞላ ተከፍቷል ይባላል
+      // 41 በላይ መክፈት በቂ ነው፤ ወይም 3 ትሪስ ማውረድ 41 ባይሞላም ጨዋታውን ያስቀጥላል
       function hasOpened41() {
-        return Boolean(hasOpened || (safeNum(totalOpenedPoints, 0) >= REQUIRED_POINTS && safeNum(openedTrisCount, 0) >= REQUIRED_TRIS));
+        return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= REQUIRED_POINTS || safeNum(openedTrisCount, 0) >= REQUIRED_TRIS);
       }
 
-      // በተራ መክፈት ጀምሮ ገና 41 ወይም 3 ትሪስ ሳይሞላ ከሆነ መጣል አይቻልም
+      // 41ም ሳይሞላ እና 3 ትሪስም ሳይሞላ ጥምረት ከጀመረ ብቻ ነው መጣል የሚከለከለው
       function isMidOpeningIncomplete() {
         if (hasOpened41()) return false;
         return safeNum(openedTrisCount, 0) > 0 || safeNum(totalOpenedPoints, 0) > 0;
@@ -2261,10 +2261,6 @@
         return { suit: "clubs", rank: 5 };
       }
 
-      // የጆከር ህግ፦
-      // - ጎን: የተገለጠው ቁጥር ያለው ተቃራኒ ቀለም ካርድ ጆከር ይሆናል (ለምሳሌ 5♣ -> 5♥ እና 5♦)
-      // - ላይ / ታች / ላይና ታች: የተገለጠው ካርድ ተመሳሳይ ቀለም እና የተሰየመው ቦታ ጆከር ይሆናል (ለምሳሌ 5♣ -> ላይ = 6♠ እና 6♣)
-      // - JK ማለት በዚያ ዙር የተሰየመውን የጆከር ካርድ ተክቶ የሚጫወት ካርድ ነው (ራሱ ጆከር አይደለም)
       function getJokerConfig() {
         const turnedCard = normalizeTurnedCard(gameState && gameState.turned_card);
         const rawDir = (gameState && gameState.joker_direction) || drawnJokerMode || "ጎን";
@@ -2313,7 +2309,6 @@
         };
       }
 
-      // JK በጥምረት ውስጥ የተሰየመውን የጆከር ካርድ ተክቶ ሲገባ የሚወክለው ካርድ
       function getSubstitutedJokerCard() {
         const cfg = getJokerConfig();
         const suit = cfg.allowedSuits[0] || (RED_SUITS.indexOf(cfg.turnedCard.suit) !== -1 ? "hearts" : "spades");
@@ -2440,7 +2435,7 @@
 
       function isJokerCard(c) {
         if (!c) return false;
-        if (isRealJoker(c)) return false; // JK ራሱ ጆከር አይደለም፤ የተሰየመውን ጆከር ተክቶ ይጫወታል
+        if (isRealJoker(c)) return false;
         if (!isNamedJokerCard(c)) return false;
         const candidates = getEligibleJokerCandidatesInHand();
         if (candidates.length >= 2 && myHand.some(function (hc) { return hc && hc.id === c.id; })) {
@@ -2450,7 +2445,6 @@
         return true;
       }
 
-      // JK በጥምረት ውስጥ የተሰየመውን ጆከር ተክቶ ሲጫወት wild/substitute ይሆናል
       function isWildInMeldContext(c, contextCards, meldKind) {
         if (!c) return false;
         if (isRealJoker(c)) return true;
@@ -2468,7 +2462,6 @@
       function getNormalCardOptions(c, contextCards, meldKind) {
         if (!c) return [];
         if (isRealJoker(c)) {
-          // JK የተሰየመውን የጆከር ካርድ ተክቶ ይጫወታል (በRUN/SET ውስጥም እንደ wild ሊያገለግል ይችላል)
           const sub = getSubstitutedJokerCard();
           const opts = [{ suit: sub.suit, rank: sub.rank }];
           for (let s = 0; s < SUITS.length; s++) {
@@ -3096,7 +3089,6 @@
         if (gameState.winner_name && gameState.winner_name !== prevWinner) renderEndGameOverlay();
       }
 
-      // ጨዋታው የሚያልቀው ሰከንዱ ሲያልቅ ብቻ ነው
       async function handleTurnTimeoutLoss() {
         if (!gameState || gameState.winner_name) return;
         const curKey = gameState.current_turn_key;
@@ -3140,7 +3132,6 @@
 
           if (hand.length < 14 && pile.length > 0) hand.push(pile.pop());
 
-          // ኮምፒተሩ ቀድሞ ከከፈተ፣ ገቢ የሚሆኑ ካርዶችን በግዴታ ገቢ ያደርጋል
           if (botOpened && melds.length > 0) {
             let added = true;
             while (added) {
@@ -3167,7 +3158,7 @@
           const totalCandidatePts = botPoints + detected.groups.reduce(function (s, g) { return s + safeNum(g.points, 0); }, 0);
           const totalCandidateTris = botTris + detected.groups.length;
 
-          if (!botOpened && detected.groups.length > 0 && totalCandidateTris >= REQUIRED_TRIS && totalCandidatePts >= REQUIRED_POINTS) {
+          if (!botOpened && detected.groups.length > 0 && (totalCandidatePts >= REQUIRED_POINTS || totalCandidateTris >= REQUIRED_TRIS)) {
             const meldCardIds = new Set();
             detected.groups.forEach(function (g) {
               g.cards.forEach(function (c) { meldCardIds.add(c.id); });
@@ -3181,7 +3172,6 @@
 
           let won = false;
           if (hand.length > 0) {
-            // ገቢ የሚሆን ካርድ ካለ ኮምፒተሩ እንዳይጥል ይከለከላል
             const safePool = hand.filter(function (c) {
               if (!c || isCardLaidOffBlocked(c)) return false;
               if (!botOpened || !melds.length) return true;
@@ -3384,7 +3374,6 @@
         if (btnDraw) btnDraw.disabled = !canAct || alreadyDrawn;
         if (btnOpen) btnOpen.disabled = !canAct;
         if (btnLayOff) btnLayOff.disabled = !canAct || !opened41;
-        // ጆከር መቀየር (★ ቀይር) የሚቻለው ተጫዋቹ 41 ከከፈተ በኋላ ብቻ ነው
         if (btnSwap) btnSwap.disabled = !canAct || !opened41;
         if (btnDiscard) btnDiscard.disabled = !canAct;
       }
@@ -3397,7 +3386,7 @@
         if (isMyTurn()) {
           if (myHand.length >= 14) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይጣሉ/ይክፈቱ");
           else if (!gameState.has_drawn_this_turn) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
-          else if (isMidOpeningIncomplete()) setText("drawTurnStatus", "3 ትሪስ እና 41 ሳይሞላ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)");
+          else if (isMidOpeningIncomplete()) setText("drawTurnStatus", "41 ወይም 3 ትሪስ ሳይሞላ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)");
           else if (mustOpen41BeforeDiscard()) setText("drawTurnStatus", "የተጣለውን ስለወሰዱ 41 ሞልቶ ይክፈቱ (" + safeNum(totalOpenedPoints, 0) + "/41)");
           else setText("drawTurnStatus", "የእርስዎ ተራ ✅");
         } else {
@@ -3720,7 +3709,6 @@
         return Boolean(cfg && cfg.turnedCard && card.suit === cfg.turnedCard.suit && card.rank === cfg.turnedCard.rank);
       }
 
-      // የተጫዋቹ እጅ ላይ በጠረጴዛው ካሉ ጥምረቶች ጋር ገቢ የሚሆን ካርድ መኖሩን ማረጋገጫ
       function hasMandatoryLayoffCardInHand() {
         if (!hasOpened41()) return false;
         const melds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds : [];
@@ -3784,7 +3772,6 @@
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
         if (countWildCardsInList(cards) > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ ቦታ ላይ ከ1 በላይ ጆከር ማስገባት አይቻልም!" };
 
-        // 1. SET
         const setNormCards = cards.filter(function (c) { return !isWildInMeldContext(c, cards, "set"); });
         if (setNormCards.length >= 2) {
           const targetRank = safeNum(setNormCards[0].rank, 0);
@@ -3799,7 +3786,6 @@
           }
         }
 
-        // 2. RUN
         const normalCards = cards.filter(function (c) { return !isWildInMeldContext(c, cards, "run"); });
         if (!normalCards.length) return { valid: false, points: 0, error: "በጆከር ብቻ ጥምረት አይቻልም።" };
         const normalOptionSets = normalCards.map(function (c) { return getNormalCardOptions(c, cards, "run"); });
@@ -4027,7 +4013,6 @@
         return simHand.filter(function (c) { return !allMeldCardIds.has(c.id); }).length <= 1;
       }
 
-      // የተገለበጠውን ካርድ (Turned Card) መጠቀም የሚቻለው ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ነው
       function canUseTurnedCardFinishesGame(turnedCardObj) {
         if (!turnedCardObj) return false;
         const simHand = myHand.concat([Object.assign({}, turnedCardObj, { id: "turned_check_" + Math.random().toString(36).slice(2, 6) })]);
@@ -4107,7 +4092,7 @@
         return null;
       }
 
-      // በተራ መክፈት: 3 ትሪስ እና 41 ነጥብ በተራ ማውረድ ይቻላል፤ 41 እና 3 ትሪስ ሳይሞላ መጣል አይቻልም
+      // 41 በላይ መክፈት በቂ ነው፤ ወይም 3 ትሪስ ማውረድ 41 ባይሞላም ጨዋታውን ያስቀጥላል
       window.openMeld41 = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
@@ -4121,7 +4106,7 @@
         const addTris = safeNum(parsed.meldCount, 1);
         const nextTotalPts = safeNum(totalOpenedPoints, 0) + addPts;
         const nextTotalTris = safeNum(openedTrisCount, 0) + addTris;
-        const nowOpened = hasOpened41() || (nextTotalPts >= REQUIRED_POINTS && nextTotalTris >= REQUIRED_TRIS);
+        const nowOpened = hasOpened41() || nextTotalPts >= REQUIRED_POINTS || nextTotalTris >= REQUIRED_TRIS;
 
         const nextHand = myHand.filter(function (c) { return !usedIds.has(c.id); });
         const addedMelds = parsed.melds.map(function (m) { return { id: Math.random().toString(36).slice(2, 8), ownerKey: myPlayerKey, ownerName: myDisplayName, type: m.type, label: m.label || m.type.toUpperCase(), cards: m.cards }; });
@@ -4129,10 +4114,12 @@
         selectedIds.clear();
         playSoundCue("open41");
 
-        if (nowOpened) {
-          showToast("✅ ተከፍቷል! (" + nextTotalTris + " ትሪስ • " + nextTotalPts + " ነጥብ)");
+        if (nextTotalPts >= REQUIRED_POINTS) {
+          showToast("✅ ተከፍቷል! (" + nextTotalPts + " ነጥብ • " + nextTotalTris + " ትሪስ)");
+        } else if (nextTotalTris >= REQUIRED_TRIS) {
+          showToast("✅ 3 ትሪስ ወርዷል — ጨዋታው ይቀጥላል (" + nextTotalTris + " ትሪስ • " + nextTotalPts + " ነጥብ)");
         } else {
-          showToast("➕ +" + addPts + "pt (" + nextTotalTris + "/3 ትሪስ • " + nextTotalPts + "/41) — 41 ሳይሞላ መጣል አይቻልም");
+          showToast("➕ +" + addPts + "pt (" + nextTotalTris + "/3 ትሪስ • " + nextTotalPts + "/41)");
         }
 
         await persistHandAndState(
@@ -4142,10 +4129,9 @@
         );
       };
 
-      // የተገለበጠው ካርድ ገቢ ማድረግ አይቻልም
       window.layOffCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (!hasOpened41()) return showToast("ገቢ ለማድረግ መጀመሪያ 3 ትሪስ እና 41 ነጥብ መክፈት አለብዎት።");
+        if (!hasOpened41()) return showToast("ገቢ ለማድረግ መጀመሪያ 41 ነጥብ ወይም 3 ትሪስ ማውረድ አለብዎት።");
         const chosen = getSelectedCards();
         if (!chosen.length) return showToast("ገቢ ለማድረግ ካርድ ይምረጡ።");
         if (chosen.some(isSameAsTurnedCard)) {
@@ -4180,7 +4166,6 @@
         await persistHandAndState(nextHand, null, { table_melds: nextMelds });
       };
 
-      // ጆከር መቀየር (★ ቀይር) የሚቻለው ተጫዋቹ 41 ከከፈተ በኋላ ብቻ ነው
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (!hasOpened41()) {
@@ -4220,12 +4205,11 @@
         await persistHandAndState(nextHand, null, { table_melds: melds });
       };
 
-      // 41 ካልሞላ መጣል አይቻልም፤ ገቢ የሚሆን ካርድ ካለም መጣል አይቻልም
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
         if (isMidOpeningIncomplete()) {
-          return showToast("🚫 3 ትሪስ እና 41 ነጥብ ሳይሞላ ካርድ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)!");
+          return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)!");
         }
         if (mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው! (" + safeNum(totalOpenedPoints, 0) + "/41)");
         if (hasMandatoryLayoffCardInHand()) {
