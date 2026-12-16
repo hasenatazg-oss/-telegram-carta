@@ -1568,9 +1568,9 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> የተሰየመውን የጆከር ቁጥርና ቀለም ተክቶ ብቻ ይሠራል (ለምሳሌ የተሰየመው ጆከር 3 ቀይ ከሆነ JK ልክ እንደ 3 ቀይ ያገለግላል)።</p>
+          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> የተሰየሙትን የጆከር ካርዶች ወክሎ ይጫወታል (ለምሳሌ የተሰየመው ጆከር 9 ቀዮች ከሆነ JK እንደ 9♥ ወይም 9♦ ሆኖ ያገለግላል)።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
-          <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ የሆነው ካርድ ራሱ አይጣልም፤ የተገለበጠው ካርድ ገቢ አይሆንም።</p>
+          <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ ሊሆን የሚችል/የሆነ ካርድ መጣል አይቻልም።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
         </div>
       </div>
@@ -1630,7 +1630,7 @@
       <div class="table-top-box">
         <div class="hud-left-stack">
           <div class="hud-tag-pill" id="hudPlayerNameTag">Player</div>
-          <div class="hud-tag-pill" id="deckInfo">2P (54) • ጆከር: ★ ቀይ A + 2 JK</div>
+          <div class="hud-tag-pill" id="deckInfo">2P (54) • ጆከር: ★ ቀይ 9 + 2 JK</div>
           <div class="hud-tag-pill" id="openStatus">0/41 (0/3 ትሪስ)</div>
         </div>
         <div class="hud-right-grid">
@@ -1982,15 +1982,32 @@
         });
       }
 
+      function canCardLayOffOntoTableMelds(card, meldsList) {
+        if (!card || isRealJoker(card) || isSameAsTurnedCard(card)) return false;
+        const melds = Array.isArray(meldsList) ? meldsList : (gameState && Array.isArray(gameState.table_melds) ? gameState.table_melds : []);
+        if (!melds.length) return false;
+        for (let mIdx = 0; mIdx < melds.length; mIdx++) {
+          const baseCards = Array.isArray(melds[mIdx] && melds[mIdx].cards) ? melds[mIdx].cards : [];
+          if (baseCards.some(function (bc) { return bc && bc.id === card.id; })) continue;
+          const candidate = baseCards.concat([card]);
+          if (countWildCardsInList(candidate) > MAX_WILDS_PER_MELD) continue;
+          if (evaluateMeld(candidate).valid) return true;
+        }
+        return false;
+      }
+
       function isCardLaidOffBlocked(card) {
         if (!card) return false;
-        return Boolean(
+        if (
           card.laid_off_this_turn ||
           card.was_laid_off ||
           card.is_laid_off ||
           laidOffCardIdsThisTurn.has(card.id) ||
           permanentLaidOffIds.has(card.id)
-        );
+        ) {
+          return true;
+        }
+        return canCardLayOffOntoTableMelds(card);
       }
 
       function hasOpened41() {
@@ -2259,9 +2276,6 @@
         return { suit: "spades", rank: 1 };
       }
 
-      // Designated joker rules:
-      // - ጎን: same rank as turned card, opposite color
-      // - ላይ / ታች / ላይና ታች: adjacent rank(s), same color
       function getJokerConfig() {
         const turnedCard = normalizeTurnedCard(gameState && gameState.turned_card);
         const rawDir = (gameState && gameState.joker_direction) || drawnJokerMode || "ጎን";
@@ -2377,7 +2391,7 @@
         });
       }
 
-      // Strictly matches getJokerConfig() rank and allowedSuits
+      // Designated joker matches getJokerConfig() rank and allowedSuits
       function isDesignatedJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
         const cfg = getJokerConfig();
@@ -2460,6 +2474,7 @@
         return true;
       }
 
+      // Real joker (JK) represents the designated joker cards (suit & rank from getJokerConfig())
       function getNormalCardOptions(c, contextCards, meldKind) {
         if (!c) return [];
         const cfg = getJokerConfig();
@@ -4219,7 +4234,9 @@
         const chosen = getSelectedCards();
         if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
-        if (isCardLaidOffBlocked(card)) return showToast("🚫 ገቢ የሆነውን ካርድ ራሱን መጣል (Discard) አይቻልም — ሌላ ካርድ ይምረጡ!");
+        if (isCardLaidOffBlocked(card)) {
+          return showToast("🚫 ገቢ ሊሆን የሚችል/የሆነውን ካርድ (" + cardLabel(card) + ") መጣል ክልክል ነው — ሌላ ካርድ ይምረጡ!");
+        }
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
         selectedIds.clear(); pickedDiscardThisTurn = false;
