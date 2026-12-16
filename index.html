@@ -1568,7 +1568,7 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> የተሰየመውን የጆከር ቁጥርና ቀለም ተክቶ ብቻ ይሠራል (ለምሳሌ ጆከሩ 6 ቀይ ከሆነ JK ልክ እንደ 6 ቀይ ያገለግላል)።</p>
+          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> የተሰየመውን የጆከር ቁጥርና ቀለም ተክቶ ብቻ ይሠራል (ለምሳሌ የተሰየመው ጆከር 3 ቀይ ከሆነ JK ልክ እንደ 3 ቀይ ያገለግላል)።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
           <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ የሆነው ካርድ ራሱ አይጣልም፤ የተገለበጠው ካርድ ገቢ አይሆንም።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
@@ -2259,6 +2259,9 @@
         return { suit: "spades", rank: 1 };
       }
 
+      // Designated joker rules:
+      // - ጎን: same rank as turned card, opposite color
+      // - ላይ / ታች / ላይና ታች: adjacent rank(s), same color
       function getJokerConfig() {
         const turnedCard = normalizeTurnedCard(gameState && gameState.turned_card);
         const rawDir = (gameState && gameState.joker_direction) || drawnJokerMode || "ጎን";
@@ -2374,12 +2377,13 @@
         });
       }
 
-      // Designated joker cards: suit & rank matching getJokerConfig
+      // Strictly matches getJokerConfig() rank and allowedSuits
       function isDesignatedJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
         const cfg = getJokerConfig();
-        if (cfg.allowedSuits.indexOf(c.suit) === -1) return false;
-        return cfg.ranks.has(Number(c.rank));
+        if (!cfg || !Array.isArray(cfg.allowedSuits) || cfg.allowedSuits.indexOf(c.suit) === -1) return false;
+        if (!cfg.ranks || !cfg.ranks.has(Number(c.rank))) return false;
+        return true;
       }
 
       function getDesignatedJokerCardsInHand() {
@@ -2456,7 +2460,6 @@
         return true;
       }
 
-      // JK acts strictly as the designated joker card(s) (suit in allowedSuits, rank in rankList)
       function getNormalCardOptions(c, contextCards, meldKind) {
         if (!c) return [];
         const cfg = getJokerConfig();
