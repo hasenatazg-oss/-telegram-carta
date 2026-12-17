@@ -3635,38 +3635,128 @@
         if (!Array.isArray(cards)) return 0;
         return cards.filter(isRealJoker).length;
       }
-
       function evaluateMeld(cards) {
-        if (!Array.isArray(cards) || cards.length < 3) {
-          return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
+  if (!Array.isArray(cards) || cards.length < 3) {
+    return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
+  }
+  const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
+  if (uniqueIds.size !== cards.length) {
+    return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
+  }
+
+  // ★ ጆከር የሆኑ ካርዶችን (JK እና በተሰየመው ህግ ጆከር የሆኑትን) እንደ wild መቁጠር
+  const wilds = cards.filter(function (c) { return isJokerCard(c); });
+  const naturals = cards.filter(function (c) { return !isJokerCard(c); });
+
+  if (naturals.length === 0 && wilds.length >= 3) {
+    const pts = wilds.reduce(function (sum, c) {
+      return sum + cardPointValue(c.rank || 10, false);
+    }, 0);
+    return {
+      valid: true,
+      type: "set",
+      label: "SET",
+      points: pts,
+      orderedCards: wilds.slice()
+    };
+  }
+
+  if (!naturals.length) {
+    return { valid: false, points: 0, error: "ቢያንስ 1 መደበኛ ካርድ ወይም 3 ጆከሮች ያስፈልጋሉ።" };
+  }
+
+  // 1. SET ፍተሻ
+  if (cards.length <= 4) {
+    const baseRank = Number(naturals[0].rank);
+    const allSameRank = naturals.every(function (c) { return Number(c.rank) === baseRank; });
+    const distinctSuits = new Set(naturals.map(function (c) { return c.suit; }));
+
+    if (allSameRank && distinctSuits.size === naturals.length && naturals.length + wilds.length <= 4) {
+      return {
+        valid: true,
+        type: "set",
+        label: "SET",
+        points: safeNum(cards.length * cardPointValue(baseRank, false), 0),
+        orderedCards: cards.slice()
+      };
+    }
+  }
+
+  // 2. RUN ፍተሻ (★ ጆከሮች በማንኛውም ቦታ ቅደም ተከተሉን ይሞላሉ)
+  const suit = naturals[0].suit;
+  if (naturals.every(function (c) { return c.suit === suit; })) {
+    const naturalRanks = naturals.map(function (c) { return Number(c.rank); });
+    const wildCount = wilds.length;
+
+    function canFormConsecutiveRun(natList, wCount, aceHigh) {
+      const mapped = natList.map(function (r) { return aceHigh && r === 1 ? 14 : r; });
+      const uniqueMapped = Array.from(new Set(mapped)).sort(function (a, b) { return a - b; });
+      if (uniqueMapped.length !== mapped.length) return null;
+
+      const minR = uniqueMapped[0];
+      const maxR = uniqueMapped[uniqueMapped.length - 1];
+      const totalLen = natList.length + wCount;
+
+      for (let start = Math.max(1, maxR - totalLen + 1); start <= minR; start++) {
+        const end = start + totalLen - 1;
+        if (end > (aceHigh ? 14 : 13)) continue;
+        const allInRange = uniqueMapped.every(function (r) { return r >= start && r <= end; });
+        if (!allInRange) continue;
+
+        const seq = [];
+        let neededWilds = 0;
+        for (let r = start; r <= end; r++) {
+          const actualRank = r === 14 ? 1 : r;
+          seq.push(actualRank);
+          if (uniqueMapped.indexOf(r) === -1) neededWilds += 1;
         }
-        const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
-        if (uniqueIds.size !== cards.length) {
-          return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
+        if (neededWilds <= wCount) {
+          return { seq: seq, aceHigh: aceHigh };
         }
+      }
+      return null;
+    }
 
-        const wildCount = countWildCardsInList(cards);
-        if (wildCount > MAX_WILDS_PER_MELD) {
-          return { valid: false, points: 0, error: "በአንድ ጥምረት ከ1 በላይ ጆከር መግባት አይችልም።" };
+    const fitLow = canFormConsecutiveRun(naturalRanks, wildCount, false);
+    const fitHigh = !fitLow ? canFormConsecutiveRun(naturalRanks, wildCount, true) : null;
+    const fit = fitLow || fitHigh;
+
+    if (fit) {
+      const isAceLowRun = !fit.aceHigh && fit.seq[0] === 1;
+      const pts = fit.seq.reduce(function (sum, r) {
+        return sum + cardPointValue(r, isAceLowRun);
+      }, 0);
+
+      const orderedCards = [];
+      const remainingNats = naturals.slice();
+      const remainingWilds = wilds.slice();
+
+      fit.seq.forEach(function (rk) {
+        const natIdx = remainingNats.findIndex(function (nc) { return Number(nc.rank) === rk; });
+        if (natIdx !== -1) {
+          orderedCards.push(remainingNats.splice(natIdx, 1)[0]);
+        } else if (remainingWilds.length > 0) {
+          orderedCards.push(remainingWilds.shift());
         }
+      });
+      while (remainingWilds.length > 0) {
+        orderedCards.push(remainingWilds.shift());
+      }
 
-        const naturals = cards.filter(function (c) { return !isRealJoker(c); });
-        if (!naturals.length) {
-          return { valid: false, points: 0, error: "ቢያንስ 2 መደበኛ ካርዶች ያስፈልጋሉ።" };
-        }
+      return {
+        valid: true,
+        type: "run",
+        label: "RUN",
+        points: safeNum(pts, 0),
+        orderedCards: orderedCards.length === cards.length ? orderedCards : cards.slice()
+      };
+    }
+  }
 
-        const designated = getDesignatedJokerCards();
+  return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
+}
 
-        if (cards.length <= 4) {
-          const baseRank = Number(naturals[0].rank);
-          const allSameRank = naturals.every(function (c) { return Number(c.rank) === baseRank; });
-          const distinctSuits = new Set(naturals.map(function (c) { return c.suit; }));
-
-          if (allSameRank && distinctSuits.size === naturals.length) {
-            if (wildCount > 0) {
-              const canJkMatchRank = designated.some(function (d) {
-                return Number(d.rank) === baseRank && !distinctSuits.has(d.suit);
-              });
+      
               if (!canJkMatchRank) {
                 return { valid: false, points: 0, error: "JK የተሰየመውን ጆከር ብቻ ነው መተካት የሚችለው!" };
               }
