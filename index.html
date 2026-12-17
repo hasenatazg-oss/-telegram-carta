@@ -4160,35 +4160,44 @@
         await persistHandAndState(nextHand, null, { table_melds: melds });
       };
 
-      // በእጅዎ ገቢ የሚሆን ካርድ ካለ መጣልን በግዴታ መከልከል
+            // በእጅዎ ገቢ ካርድ ቢኖርም ሌላውን መጣል ይቻላል፤ የተመረጠው ካርድ ገቢ ከሆነ ብቻ መጣል ይከልከል
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
 
-        const cardToDiscard = getSelectedCard(); // በኮድዎ የተመረጠውን ካርድ የሚያመጣውን ስም ይጠቀሙ
-        if (cardToDiscard && isCardLayOffable(cardToDiscard)) {
+        const chosen = getSelectedCards();
+        if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
+        const card = chosen[0];
+
+        if (hasOpened41() && findMatchingLayOffMeldIndex(card) !== -1) {
           return showToast("🚫 ገቢ ካርድ መጣል አይቻልም — በፈለጉት ጊዜ ወደ ገቢ ያስገቡ!");
         }
-
 
         if (isMidOpeningIncomplete()) {
           return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)!");
         }
         if (mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው! (" + safeNum(totalOpenedPoints, 0) + "/41)");
-        const chosen = getSelectedCards();
-        if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
-        const card = chosen[0];
+
         if (isCardLaidOffBlocked(card)) {
           return showToast("🚫 ገቢ የሆነውን ወይም ገቢ የሚሆነውን ካርድ (" + cardLabel(card) + ") መጣል ክልክል ነው!");
         }
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
-        selectedIds.clear(); pickedDiscardThisTurn = false;
+        selectedIds.clear();
+        pickedDiscardThisTurn = false;
         playSoundCue("discard");
         const won = nextHand.length === 0;
         const nextTurnKey = won ? gameState.current_turn_key : getNextTurnPlayerKey(myPlayerKey);
-        await persistHandAndState(nextHand, null, { discard_pile: nextDiscard, current_turn_key: nextTurnKey, is_opening_phase: false, has_drawn_this_turn: false, turn_started_at: new Date().toISOString(), winner_name: won ? myDisplayName : null });
+        await persistHandAndState(nextHand, null, {
+          discard_pile: nextDiscard,
+          current_turn_key: nextTurnKey,
+          is_opening_phase: false,
+          has_drawn_this_turn: false,
+          turn_started_at: new Date().toISOString(),
+          winner_name: won ? myDisplayName : null
+        });
       };
+
 
       function renderOpponentTopArc() {
         const arcRow = document.getElementById("opponentArcRow");
