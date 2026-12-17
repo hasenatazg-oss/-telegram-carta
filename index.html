@@ -1570,7 +1570,7 @@
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
           <p><b>1. JK ህግ：</b> <b>JK</b> በዚያ ዙር ጆከር ሆኖ የተሰየመውን ካርድ (ለምሳሌ <b>5♣/5♠</b> ወይም <b>J♥/J♦</b>) ብቻ ይተካል፤ በአንድ ጥምረት ከ<b>1</b> በላይ ጆከር አይገባም።</p>
           <p><b>2. የጆከር ህግ：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል (ለምሳሌ 5♣ + ጎን = 5♥/5♦)፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ።</p>
-          <p><b>3. 41 / 3 ትሪስ &amp; ገቢ：</b> 41+ ነጥብ ወይም 3 ትሪስ ማውረድ ይቻላል። 41 ከተከፈተ በኋላ <b>ገቢ የሚሆን ካርድ እያለ መጣል ክልክል ነው (ግዴታ ገቢ)</b>።</p>
+          <p><b>3. ገቢ &amp; መጣል ህግ：</b> 41 ከተከፈተ በኋላ <b>ገቢ የሆነን ካርድ መልሶ መጣል አይቻልም</b>፤ ገቢ ሊሆን የሚችል ካርድ ቢኖርም <b>ገቢ ያልሆኑ ሌሎች ካርዶችን መጣል ይቻላል</b>።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
         </div>
       </div>
@@ -1793,7 +1793,6 @@
       const suitSym = { spades: "♠", hearts: "♥", clubs: "♣", diamonds: "♦" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
 
-      // ህግ: በአንድ ጥምረት ውስጥ ከ1 በላይ ጆከር (ወይም JK) አይገባም
       const MAX_WILDS_PER_MELD = 1;
       const MAX_WAITING_SEATS = 4;
       const DISCARD_TIMEOUT_SEC = 90;
@@ -1982,43 +1981,16 @@
         });
       }
 
-      function canCardLayOffOntoTableMelds(card, meldsList) {
-        if (!card || isSameAsTurnedCard(card)) return false;
-        const melds = Array.isArray(meldsList) ? meldsList : (gameState && Array.isArray(gameState.table_melds) ? gameState.table_melds : []);
-        if (!melds.length) return false;
-        for (let mIdx = 0; mIdx < melds.length; mIdx++) {
-          const baseCards = Array.isArray(melds[mIdx] && melds[mIdx].cards) ? melds[mIdx].cards : [];
-          if (baseCards.some(function (bc) { return bc && bc.id === card.id; })) continue;
-          const candidate = baseCards.concat([card]);
-          if (countWildCardsInList(candidate) > MAX_WILDS_PER_MELD) continue;
-          if (evaluateMeld(candidate).valid) return true;
-        }
-        return false;
-      }
-
-      function hasAnyLayoffableCardInHand(cardsList) {
-        if (!hasOpened41()) return false;
-        const list = Array.isArray(cardsList) ? cardsList : myHand;
-        return list.some(function (c) {
-          return c && canCardLayOffOntoTableMelds(c);
-        });
-      }
-
+      // ገቢ የሆነ/የተደረገ ካርድ ብቻ ነው መጣል የማይቻለው؛ ገቢ ሊሆን የሚችል ሌላ ካርድ ቢኖርም መጣል ይቻላል
       function isCardLaidOffBlocked(card) {
         if (!card) return false;
-        if (
+        return Boolean(
           card.laid_off_this_turn ||
           card.was_laid_off ||
           card.is_laid_off ||
           laidOffCardIdsThisTurn.has(card.id) ||
           permanentLaidOffIds.has(card.id)
-        ) {
-          return true;
-        }
-        if (hasOpened41() && canCardLayOffOntoTableMelds(card)) {
-          return true;
-        }
-        return false;
+        );
       }
 
       function hasOpened41() {
@@ -2288,9 +2260,6 @@
         return { suit: "spades", rank: 1 };
       }
 
-      // የጆከር አወቃቀር፦
-      // ጎን -> የተገለጠው ካርድ ቁጥር ያለው ተቃራኒ ቀለም ካርድ (ለምሳሌ 5♣ -> 5♥ እና 5♦)
-      // ላይ / ታች / ላይና ታች -> የተገለጠው ካርድ ተመሳሳይ ቀለም እና የተሰየመው ቦታ (አንድ ደረጃ ከፍ / ዝቅ / ሁለቱም)
       function getJokerConfig() {
         const turnedCard = normalizeTurnedCard(gameState && gameState.turned_card);
         const rawDir = (gameState && gameState.joker_direction) || drawnJokerMode || "ጎን";
@@ -2339,7 +2308,6 @@
         };
       }
 
-      // በእጅ ያሉት ካርዶች ወጥተው ከቀሩት አማራጮች የሚመረጡ ጆከር ካርዶች
       function getRemainingJokerNamingOptions() {
         const turnedCard = normalizeTurnedCard(gameState && gameState.turned_card);
         const rawDir = drawnJokerMode || (gameState && gameState.joker_direction) || "ጎን";
@@ -2408,7 +2376,6 @@
         if (bar) bar.classList.remove("active");
       }
 
-      // የተሰየሙ የጆከር ካርዶችን ዝርዝር (ለምሳሌ 5♣/5♠ ወይም J♥/J♦) ይመልሳል
       function getNamedJokerCardsForRound() {
         const cfg = getJokerConfig();
         const out = [];
@@ -2421,7 +2388,6 @@
         return out;
       }
 
-      // የተሰየመ ጆከር ካርድ (JK በራሱ ገለልተኛ ጆከር ሳይሆን የተሰየመውን ጆከር ብቻ ይተካል)
       function isNamedJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
         const cfg = getJokerConfig();
@@ -2432,7 +2398,6 @@
       function isJokerCard(c) {
         if (!c) return false;
         if (isNamedJokerCard(c)) return true;
-        // JK በዚያ ዙር ጆከር ሆኖ የተሰየመውን ካርድ ብቻ ይተካል
         if (isRealJoker(c)) return getNamedJokerCardsForRound().length > 0;
         return false;
       }
@@ -3360,7 +3325,6 @@
         if (isMyTurn()) {
           if (myHand.length >= 14) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይጣሉ/ይክፈቱ");
           else if (!gameState.has_drawn_this_turn) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
-          else if (hasAnyLayoffableCardInHand(myHand)) setText("drawTurnStatus", "ገቢ የሚሆን ካርድ አለ — መጀመሪያ «ገቢ» ይጫኑ!");
           else if (isMidOpeningIncomplete()) setText("drawTurnStatus", "41 ወይም 3 ትሪስ ሳይሞላ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)");
           else if (mustOpen41BeforeDiscard()) setText("drawTurnStatus", "የተጣለውን ስለወሰዱ 41 ሞልቶ ይክፈቱ (" + safeNum(totalOpenedPoints, 0) + "/41)");
           else setText("drawTurnStatus", "የእርስዎ ተራ ✅");
@@ -3681,7 +3645,6 @@
         return cards.filter(function (c) { return isJokerCard(c); }).length;
       }
 
-      // JK በዚያ ዙር ጆከር ሆኖ የተሰየመውን ካርድ ብቻ ስለሚተካ፣ የሚተካውን የመጀመሪያ ካርድ ዋጋ ይይዛል
       function getSubstituteCardForWild(isAceLowRun) {
         const namedList = getNamedJokerCardsForRound();
         const firstNamed = namedList.length > 0 ? namedList[0] : null;
@@ -3693,11 +3656,6 @@
           };
         }
         return null;
-      }
-
-      function getNamedJokerReplacementRank(isAceLowRun) {
-        const sub = getSubstituteCardForWild(isAceLowRun);
-        return sub ? sub.points : 0;
       }
 
       function isSameAsTurnedCard(card) {
@@ -3752,7 +3710,6 @@
         return cards.slice();
       }
 
-      // ህግ፦ JK እና የተሰየሙ ጆከሮች በጥምረቱ ውስጥ የሚተኩትን ካርድ ይይዛሉ፣ ከ1 በላይ ጆከር በአንድ ጥምረት አይገባም
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
         const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
@@ -3765,20 +3722,17 @@
           return { valid: false, points: 0, error: "በአንድ ጥምረት ውስጥ ከ1 በላይ ጆከር መግባት አይቻልም!" };
         }
 
-        // JK ካለ፣ በዚያ ዙር የተሰየመ ጆከር ካርድ መኖሩን ማረጋገጥ
         const hasRealJ = jokers.some(isRealJoker);
         const namedSubs = getNamedJokerCardsForRound();
         if (hasRealJ && namedSubs.length === 0) {
           return { valid: false, points: 0, error: "JK ለመጠቀም በዙሩ የተሰየመ ጆከር ካርድ ያስፈልጋል።" };
         }
 
-        // 1. SET (ትሪስ / 4-Set) ፍተሻ
         if (cards.length <= 4 && nonJokers.length >= 2) {
           const targetSetRank = nonJokers[0].rank;
           if (targetSetRank >= 1 && targetSetRank <= 13 && nonJokers.every(function (c) { return c.rank === targetSetRank; })) {
             const setSuits = new Set(nonJokers.map(function (c) { return c.suit; }));
             if (setSuits.size === nonJokers.length) {
-              // JK ካለ ከተሰየሙት የጆከር ካርዶች መካከል የዚህን SET ቁጥር (rank) የሚተካ መኖር አለበት
               if (hasRealJ) {
                 const matchingNamedRank = namedSubs.some(function (ns) { return ns.rank === targetSetRank; });
                 if (!matchingNamedRank) {
@@ -3802,7 +3756,6 @@
           }
         }
 
-        // 2. RUN ፍተሻ
         if (!nonJokers.length) {
           return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
         }
@@ -3838,7 +3791,6 @@
             for (let p = 0; p < seqRanks.length; p++) {
               if (!usedNat.has(p)) missingSlotRanks.push(seqRanks[p]);
             }
-            // JK ካለ፣ በ RUN ውስጥ የሚተካው የተሰየመ ጆከር ካርድ ተመሳሳይ ቀለም (suit) እና የሚሞላውን ቁጥር (rank) መያዝ አለበት
             if (hasRealJ) {
               const canSubstituteInRun = missingSlotRanks.some(function (mRank) {
                 return namedSubs.some(function (ns) { return ns.suit === targetSuit && ns.rank === mRank; });
@@ -3928,7 +3880,6 @@
         const groups = [];
         const availableJokers = cards.filter(function (c) { return isJokerCard(c) && !usedIds.has(c.id); });
 
-        // 1. RUNs with at most 1 joker
         SUITS.forEach(function (suit) {
           const suitCards = cards
             .filter(function (c) { return !isJokerCard(c) && !usedIds.has(c.id) && c.suit === suit; })
@@ -3994,7 +3945,6 @@
           }
         });
 
-        // 2. SETs with at most 1 joker
         const rankBuckets = {};
         cards.forEach(function (c) {
           if (isJokerCard(c) || usedIds.has(c.id)) return;
@@ -4295,9 +4245,6 @@
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
-        if (hasAnyLayoffableCardInHand(myHand)) {
-          return showToast("🚫 41 ከከፈቱ በኋላ ገቢ ሊሆን የሚችል ካርድ እያለ መጣል አይቻልም — መጀመሪያ «ገቢ» ይጫኑ!");
-        }
         if (isMidOpeningIncomplete()) {
           return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)!");
         }
@@ -4306,7 +4253,7 @@
         if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0];
         if (isCardLaidOffBlocked(card)) {
-          return showToast("🚫 ገቢ ሊሆን የሚችል/የሆነውን ካርድ (" + cardLabel(card) + ") መጣል ክልክል ነው!");
+          return showToast("🚫 ገቢ የሆነውን ካርድ (" + cardLabel(card) + ") መጣል ክልክል ነው!");
         }
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
