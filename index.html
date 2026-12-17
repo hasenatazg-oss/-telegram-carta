@@ -2447,13 +2447,20 @@
         });
       }
 
-      function isJokerCard(c) {
-        return Boolean(c && isRealJoker(c));
+            function isJokerCard(c) {
+        if (!c) return false;
+        if (isRealJoker(c)) return true;
+        const cfg = getJokerConfig();
+        return (
+          cfg.allowedSuits.indexOf(c.suit) !== -1 &&
+          cfg.rankList.indexOf(Number(c.rank)) !== -1
+        );
       }
 
       function isWildInMeldContext(c, contextCards, meldKind) {
-        return Boolean(c && isRealJoker(c));
+        return isJokerCard(c);
       }
+
 
       function renderJokerPreTable() {
         const activeMode = drawnJokerMode || "ጎን";
