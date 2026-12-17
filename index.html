@@ -2478,6 +2478,28 @@
         });
       }
 
+      async function sendInviteSignal(eventName, payload) {
+        emitLocalTabEvent(eventName, payload);
+        if (presenceChannel) {
+          try {
+            await presenceChannel.send({
+              type: "broadcast",
+              event: eventName,
+              payload: payload
+            });
+          } catch (e) {}
+        }
+        if (roomChannel) {
+          try {
+            await roomChannel.send({
+              type: "broadcast",
+              event: eventName,
+              payload: payload
+            });
+          } catch (e) {}
+        }
+      }
+
       function emitLocalTabEvent(eventName, payload) {
         if (!localBus) return;
         try {
@@ -2551,16 +2573,21 @@
         if (!p || !p.fromKey || p.fromKey === myPlayerKey) return;
         if (p.toKey && p.toKey !== myPlayerKey) return;
         registerRemoteOnlineUser(p.fromKey, p.fromName, "homeScreen");
+        if (p.roomId) {
+          subscribeToRoom(p.roomId);
+        }
         incomingJoinRequest = {
           requestId: p.requestId || ("req_" + Math.random().toString(36).slice(2, 8)),
           fromKey: p.fromKey,
           fromName: p.fromName || "ተጫዋች",
+          roomId: p.roomId || null,
+          roomCode: p.roomCode || null,
           remainingSec: JOIN_REQUEST_TIMEOUT_SEC
         };
         renderIncomingInviteModal();
       }
 
-      function handleIncomingJoinResponsePayload(p) {
+      async function handleIncomingJoinResponsePayload(p) {
         if (!p) return;
         if (p.toKey && p.toKey !== myPlayerKey) return;
         if (!outgoingJoinTarget) return;
@@ -2574,8 +2601,8 @@
           window.showScreen("homeScreen");
           return;
         }
-        const sharedRoomId = p.roomId || ("live_room_" + (p.roomCode || makeCode()));
-        const sharedCode = p.roomCode || makeCode();
+        const sharedRoomId = p.roomId || (currentRoom && currentRoom.id) || ("live_room_" + (p.roomCode || makeCode()));
+        const sharedCode = p.roomCode || (currentRoom && currentRoom.code) || makeCode();
         currentRoom = {
           id: sharedRoomId,
           code: sharedCode,
@@ -2585,11 +2612,11 @@
           status: "playing"
         };
         roomPlayers = [
-          { room_id: currentRoom.id, player_key: targetKey, display_name: targetName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false },
-          { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false }
+          { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false },
+          { room_id: currentRoom.id, player_key: targetKey, display_name: targetName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false }
         ];
         subscribeToRoom(currentRoom.id);
-        window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
+        await window.startOnlineMatch(true);
       }
 
       window.requestJoinOnlineUser = async function (targetKey) {
@@ -2597,7 +2624,18 @@
         if (!target || targetKey === myPlayerKey) return;
         const targetDisplayName = target.display_name || "Player";
         const reqId = "req_" + Math.random().toString(36).slice(2, 9);
-        outgoingJoinTarget = { requestId: reqId, targetKey: targetKey, targetName: targetDisplayName };
+        const pendingCode = (currentRoom && currentRoom.code) || makeCode();
+        const pendingRoomId = (currentRoom && currentRoom.id) || ("live_room_" + pendingCode);
+        currentRoom = {
+          id: pendingRoomId,
+          code: pendingCode,
+          max_players: playerCount,
+          joined_count: 1,
+          is_private: false,
+          status: "waiting"
+        };
+        subscribeToRoom(currentRoom.id);
+        outgoingJoinTarget = { requestId: reqId, targetKey: targetKey, targetName: targetDisplayName, roomId: currentRoom.id, roomCode: currentRoom.code };
         waitTimer = JOIN_REQUEST_TIMEOUT_SEC;
         lobbyCountdownActive = true;
         renderOnlinePresenceUsers();
@@ -2607,20 +2645,12 @@
           fromKey: myPlayerKey,
           fromName: myDisplayName,
           toKey: targetKey,
-          toName: targetDisplayName
+          toName: targetDisplayName,
+          roomId: currentRoom.id,
+          roomCode: currentRoom.code
         };
 
-        emitLocalTabEvent("join_invite", invitePayload);
-
-        if (presenceChannel) {
-          try {
-            await presenceChannel.send({
-              type: "broadcast",
-              event: "join_invite",
-              payload: invitePayload
-            });
-          } catch (e) {}
-        }
+        await sendInviteSignal("join_invite", invitePayload);
 
         setText("waitSeconds", String(waitTimer));
         window.showScreen("waitScreen", { bypassPrivateGuard: true });
@@ -2639,22 +2669,13 @@
             toKey: req.fromKey,
             accepted: false
           };
-          emitLocalTabEvent("join_invite_response", rejPayload);
-          if (presenceChannel) {
-            try {
-              await presenceChannel.send({
-                type: "broadcast",
-                event: "join_invite_response",
-                payload: rejPayload
-              });
-            } catch (e) {}
-          }
+          await sendInviteSignal("join_invite_response", rejPayload);
           showToast("❌ የ" + (req.fromName || "ተጫዋች") + " Join ጥያቄ ውድቅ ተደርጓል።");
           return;
         }
         try {
-          const sharedCode = makeCode();
-          const sharedRoomId = "live_room_" + sharedCode;
+          const sharedCode = req.roomCode || makeCode();
+          const sharedRoomId = req.roomId || ("live_room_" + sharedCode);
           currentRoom = {
             id: sharedRoomId,
             code: sharedCode,
@@ -2669,8 +2690,8 @@
           await announceOnlinePresence(currentRoom.code);
           subscribeToRoom(currentRoom.id);
           roomPlayers = [
-            { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false },
-            { room_id: currentRoom.id, player_key: req.fromKey, display_name: req.fromName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false }
+            { room_id: currentRoom.id, player_key: req.fromKey, display_name: req.fromName, seat_order: 1, hand: [], is_starter: true, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false },
+            { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false }
           ];
           const accPayload = {
             requestId: req.requestId,
@@ -2682,14 +2703,7 @@
             roomId: currentRoom.id,
             roomCode: currentRoom.code
           };
-          emitLocalTabEvent("join_invite_response", accPayload);
-          if (presenceChannel) {
-            await presenceChannel.send({
-              type: "broadcast",
-              event: "join_invite_response",
-              payload: accPayload
-            });
-          }
+          await sendInviteSignal("join_invite_response", accPayload);
           await window.startOnlineMatch(true);
         } catch (e) {
           showToast("ጥያቄውን መቀበል አልተቻለም።");
@@ -2703,16 +2717,7 @@
             fromKey: myPlayerKey,
             toKey: outgoingJoinTarget.targetKey
           };
-          emitLocalTabEvent("join_invite_cancel", cancelPayload);
-          if (presenceChannel) {
-            try {
-              await presenceChannel.send({
-                type: "broadcast",
-                event: "join_invite_cancel",
-                payload: cancelPayload
-              });
-            } catch (e) {}
-          }
+          await sendInviteSignal("join_invite_cancel", cancelPayload);
         }
         outgoingJoinTarget = null;
         lobbyCountdownActive = false;
@@ -2746,7 +2751,7 @@
         if (!sb || presenceChannel) return;
         try {
           presenceChannel = sb.channel("conquer41-online-users", {
-            config: { presence: { key: myPlayerKey }, broadcast: { self: false } }
+            config: { presence: { key: myPlayerKey } }
           });
           presenceChannel
             .on("presence", { event: "sync" }, function () {
@@ -3210,10 +3215,7 @@
             const waitedName = outgoingJoinTarget ? outgoingJoinTarget.targetName : "ተጫዋች";
             if (outgoingJoinTarget) {
               const cPayload = { requestId: outgoingJoinTarget.requestId, fromKey: myPlayerKey, toKey: outgoingJoinTarget.targetKey };
-              emitLocalTabEvent("join_invite_cancel", cPayload);
-              if (presenceChannel) {
-                try { await presenceChannel.send({ type: "broadcast", event: "join_invite_cancel", payload: cPayload }); } catch (e) {}
-              }
+              await sendInviteSignal("join_invite_cancel", cPayload);
             }
             outgoingJoinTarget = null; lobbyCountdownActive = false; waitTimer = JOIN_REQUEST_TIMEOUT_SEC; setText("waitSeconds", "0");
             showToast("⏱ 60 ሰከንድ አልቋል — " + waitedName + " ስላልመለሰ ወደ ሎቢ ተመልሰዋል።");
@@ -3365,7 +3367,10 @@
         try {
           if (roomChannel) sb.removeChannel(roomChannel);
           roomChannel = sb
-            .channel("room-" + roomId, { config: { broadcast: { self: false } } })
+            .channel("room-" + roomId)
+            .on("broadcast", { event: "join_invite_response" }, function (msg) {
+              handleIncomingJoinResponsePayload(msg && msg.payload ? msg.payload : {});
+            })
             .on("broadcast", { event: "chat_message" }, function (msg) { appendIncomingChatMessage(msg && msg.payload ? msg.payload : null, false); })
             .on("broadcast", { event: "rematch_action" }, function (msg) {
               const p = msg && msg.payload ? msg.payload : {};
