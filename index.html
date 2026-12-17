@@ -1568,7 +1568,7 @@
 
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በፍጹም እንደ Q ወይም እንደ ሌላ ቁጥር አይቀየርም — የተሰየመውን ጆከር ብቻ ይወክላል።</p>
+          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)። <b>JK</b> በፍጹም እንደ ሌላ ቁጥር ወይም ካርድ ተቀይሮ በRUN ውስጥ አይገባም።</p>
           <p><b>2. የጆከር ህግ &amp; ቀይር：</b> <b>ጎን</b> ከተሰየመ የተገለጠው ቁጥር ያለው የተቃራኒ ቀለም ካርድ ጆከር ይሆናል፤ <b>ላይ / ታች / ላይና ታች</b> ተመሳሳይ ቀለምና ቦታ። <b>★ ቀይር</b> የሚቻለው <b>41 ከከፈቱ በኋላ ብቻ</b> ነው።</p>
           <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 በላይ መክፈት ወይም 3 ትሪስ ማውረድ ይቻላል። ገቢ ሊሆን የሚችል/የሆነ ካርድ መጣል አይቻልም።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
@@ -1630,7 +1630,7 @@
       <div class="table-top-box">
         <div class="hud-left-stack">
           <div class="hud-tag-pill" id="hudPlayerNameTag">Player</div>
-          <div class="hud-tag-pill" id="deckInfo">2P (54) • ጆከር: ★ ቀይ 7 + 2 JK</div>
+          <div class="hud-tag-pill" id="deckInfo">2P (54) • ጆከር: ★ ቀይ A + 2 JK</div>
           <div class="hud-tag-pill" id="openStatus">0/41 (0/3 ትሪስ)</div>
         </div>
         <div class="hud-right-grid">
@@ -2324,13 +2324,6 @@
         };
       }
 
-      function getSubstitutedJokerCard() {
-        const cfg = getJokerConfig();
-        const suit = cfg.allowedSuits[0] || (RED_SUITS.indexOf(cfg.turnedCard.suit) !== -1 ? "hearts" : "spades");
-        const rank = cfg.rankList[0] || cfg.turnedCard.rank;
-        return { suit: suit, rank: rank };
-      }
-
       function getRemainingJokerNamingOptions() {
         const turnedCard = normalizeTurnedCard(gameState && gameState.turned_card);
         const rawDir = drawnJokerMode || (gameState && gameState.joker_direction) || "ጎን";
@@ -2400,16 +2393,9 @@
         return Boolean(c && isRealJoker(c));
       }
 
-      // JK በፍጹም እንደ Q ወይም እንደ ሌላ ቁጥር አይቀየርም፤ በRUN ውስጥ wild rank substitution የለም
+      // JK በፍጹም እንደ wild card / substitute / 7♥ / Q ወይም እንደ ሌላ ካርድ አይቀየርም
       function isWildInMeldContext(c, contextCards, meldKind) {
-        if (!c || !isRealJoker(c)) return false;
-        return meldKind === "set" && Array.isArray(contextCards) && contextCards.length >= 3;
-      }
-
-      function getNormalCardOptions(c, contextCards, meldKind) {
-        if (!c) return [];
-        if (isRealJoker(c)) return [];
-        return [{ suit: c.suit, rank: c.rank }];
+        return false;
       }
 
       function renderJokerPreTable() {
@@ -3632,7 +3618,7 @@
       function cardSuitText(c) { if (isRealJoker(c)) return "★"; return suitSym[c.suit] || ""; }
       function cardLabel(c) { if (isRealJoker(c)) return "JK"; return cardRankText(c) + cardSuitText(c); }
       function cardPointValue(rank, isAceLowRun) { if (rank === 1) return isAceLowRun ? 1 : 11; if (rank >= 11) return 10; return rank; }
-      function countWildCardsInList(cards) { return Array.isArray(cards) ? cards.filter(function (c) { return isWildInMeldContext(c, cards); }).length : 0; }
+      function countWildCardsInList(cards) { return 0; }
 
       function isSameAsTurnedCard(card) {
         if (!card || isRealJoker(card)) return false;
@@ -3640,12 +3626,11 @@
         return Boolean(cfg && cfg.turnedCard && card.suit === cfg.turnedCard.suit && card.rank === cfg.turnedCard.rank);
       }
 
-      // JK እንደ Q ሆኖ በRUN ውስጥ አይገባም፤ የተሰየመው ጆከር ካርድ (እንደ ጥቁር 7 ወይም ቀይ 7) ራሱ ብቻ እንደ ካርዱ ይቆጠራል
+      // JK በፍጹም እንደ 7♥ ወይም እንደ ሌላ ካርድ ተቀይሮ በRUN ውስጥ አይገባም
       function orderRunCardsInSequence(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return cards.slice();
         if (cards.some(isRealJoker)) return cards.slice();
-        const sorted = cards.slice().sort(function (a, b) { return a.rank - b.rank; });
-        return sorted;
+        return cards.slice().sort(function (a, b) { return a.rank - b.rank; });
       }
 
       function evaluateMeld(cards) {
@@ -3653,9 +3638,9 @@
         const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
         if (uniqueIds.size !== cards.length) return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
 
-        // JK በፍጹም እንደ Q ወይም እንደ ሌላ ቁጥር በRUN ውስጥ አይቆጠርም
+        // JK በፍጹም እንደ wild card / substitute / 7♥ ወይም እንደ ሌላ ካርድ ተቀይሮ አይገባም
         if (cards.some(isRealJoker)) {
-          return { valid: false, points: 0, error: "JK እንደ Q ወይም እንደ ሌላ ካርድ ተቀይሮ መግባት አይችልም!" };
+          return { valid: false, points: 0, error: "JK እንደ ሌላ ካርድ ተቀይሮ መግባት አይችልም!" };
         }
 
         const firstRank = safeNum(cards[0].rank, 0);
