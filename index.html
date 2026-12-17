@@ -3667,17 +3667,52 @@
           winner_name: null,
           updated_at: new Date().toISOString()
         };
-        const updatedPlayers = players.map(function (p, idx) {
+                const updatedPlayers = players.map(function (p, idx) {
           const dealCount = idx === starterIndex ? 14 : 13;
-          return Object.assign({}, p, { hand: detectRunsAndSets(deck.splice(0, dealCount)).arrangedHand, is_starter: idx === starterIndex, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false });
+          return Object.assign({}, p, {
+            hand: detectRunsAndSets(deck.splice(0, dealCount)).arrangedHand,
+            is_starter: idx === starterIndex,
+            has_opened: false,
+            opened_points: 0,
+            opened_tris: 0,
+            is_eliminated: false
+          });
         });
         initialState.draw_pile = deck;
-        roomPlayers = updatedPlayers; gameState = initialState; currentRoom.status = "playing";
+        roomPlayers = updatedPlayers;
+        gameState = initialState;
+        currentRoom.status = "playing";
+
         const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; });
-        myHand = me ? me.hand : []; hasOpened = false; openedTrisCount = 0; totalOpenedPoints = 0; pickedDiscardThisTurn = false; selectedIds.clear();
-        broadcastTableUpdate({ turned_card: gameState.turned_card, joker_direction: gameState.joker_direction, joker_override: gameState.joker_override, joker_picker_key: null, joker_locked: true, go_to_table: true, current_turn_key: gameState.current_turn_key, draw_pile: gameState.draw_pile, discard_pile: gameState.discard_pile, room_players: roomPlayers });
-        window.showScreen("tableScreen", { bypassPrivateGuard: true });
-      };
+        myHand = (me && Array.isArray(me.hand)) ? me.hand.slice() : [];
+        syncLaidOffIdsFromHand(myHand);
+        hasOpened = false;
+        openedTrisCount = 0;
+        totalOpenedPoints = 0;
+        pickedDiscardThisTurn = false;
+        selectedIds.clear();
+
+        const openJokerPreFirst = Boolean(gameState.joker_picker_key) || !jokerLockedForRound;
+        broadcastTableUpdate({
+          turned_card: gameState.turned_card,
+          joker_direction: gameState.joker_direction,
+          joker_override: gameState.joker_override,
+          joker_picker_key: gameState.joker_picker_key || null,
+          joker_locked: !openJokerPreFirst,
+          go_to_table: !openJokerPreFirst,
+          open_joker_pre_table: openJokerPreFirst,
+          current_turn_key: gameState.current_turn_key,
+          draw_pile: gameState.draw_pile,
+          discard_pile: gameState.discard_pile,
+          room_players: roomPlayers
+        });
+
+        if (openJokerPreFirst) {
+          window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
+        } else {
+          window.showScreen("tableScreen", { bypassPrivateGuard: true });
+        }
+
 
       function cardRankText(c) { if (isRealJoker(c)) return "JK"; return rankSym[c.rank] || String(c.rank); }
       function cardSuitText(c) { if (isRealJoker(c)) return "★"; return suitSym[c.suit] || ""; }
