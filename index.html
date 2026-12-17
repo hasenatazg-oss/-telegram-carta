@@ -4165,9 +4165,11 @@
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
 
-        if (hasOpened41() && hasAnyLayOffCardInHand(myHand)) {
-          return showToast("🚫 ገቢ የሚሆን ካርድ ስላለ መጣል አይቻልም — ግዴታ ገቢ ያድርጉ!");
+        const cardToDiscard = getSelectedCard(); // በኮድዎ የተመረጠውን ካርድ የሚያመጣውን ስም ይጠቀሙ
+        if (cardToDiscard && isCardLayOffable(cardToDiscard)) {
+          return showToast("🚫 ገቢ ካርድ መጣል አይቻልም — በፈለጉት ጊዜ ወደ ገቢ ያስገቡ!");
         }
+
 
         if (isMidOpeningIncomplete()) {
           return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)!");
