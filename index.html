@@ -2447,7 +2447,7 @@
         });
       }
 
-            function isJokerCard(c) {
+      function isJokerCard(c) {
         if (!c) return false;
         if (isRealJoker(c)) return true;
         const cfg = getJokerConfig();
@@ -2460,7 +2460,6 @@
       function isWildInMeldContext(c, contextCards, meldKind) {
         return isJokerCard(c);
       }
-
 
       function renderJokerPreTable() {
         const activeMode = drawnJokerMode || "ጎን";
@@ -3667,7 +3666,7 @@
           winner_name: null,
           updated_at: new Date().toISOString()
         };
-                const updatedPlayers = players.map(function (p, idx) {
+        const updatedPlayers = players.map(function (p, idx) {
           const dealCount = idx === starterIndex ? 14 : 13;
           return Object.assign({}, p, {
             hand: detectRunsAndSets(deck.splice(0, dealCount)).arrangedHand,
@@ -3712,7 +3711,7 @@
         } else {
           window.showScreen("tableScreen", { bypassPrivateGuard: true });
         }
-
+      };
 
       function cardRankText(c) { if (isRealJoker(c)) return "JK"; return rankSym[c.rank] || String(c.rank); }
       function cardSuitText(c) { if (isRealJoker(c)) return "★"; return suitSym[c.suit] || ""; }
@@ -3876,7 +3875,7 @@
           return best;
         }
         const solved = solveMask((1 << n) - 1);
-        return solved ? { melds: solved.melds, totalPoints: safeNum(solved.points, 0), meldCount: safeNum(solved.meldCount, 0) } : null;
+        return solved ? { melds: solved.melds, totalPoints: safeNum(solved.totalPoints, 0), meldCount: safeNum(solved.meldCount, 0) } : null;
       }
 
       function detectRunsAndSets(cards) {
@@ -4202,7 +4201,7 @@
         await persistHandAndState(nextHand, null, { table_melds: melds });
       };
 
-            // በእጅዎ ገቢ ካርድ ቢኖርም ሌላውን መጣል ይቻላል፤ የተመረጠው ካርድ ገቢ ከሆነ ብቻ መጣል ይከልከል
+      // በእጅዎ ገቢ ካርድ ቢኖርም ሌላውን መጣል ይቻላል፤ የተመረጠው ካርድ ገቢ ከሆነ ብቻ መጣል ይከልከል
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
@@ -4239,7 +4238,6 @@
           winner_name: won ? myDisplayName : null
         });
       };
-
 
       function renderOpponentTopArc() {
         const arcRow = document.getElementById("opponentArcRow");
