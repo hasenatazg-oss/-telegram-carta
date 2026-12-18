@@ -3565,16 +3565,30 @@
         return cards.filter(isJokerCard).length;
       }
 
-              // JK እንደ ጆከር (wild) አይቆጠርም፤ ሁሌም የተሰየመውን ካርድ (ቁጥር ወይም J,Q,K + suit) ብቻ ተውኖ ይጫወታል
+             // JK ሁሌም በዙሩ የተሰየመውን rank + ቀለም (ለምሳሌ 5♥/5♦ ወይም 6♠/6♣) ብቻ ተክቶ ይሠራል
       function isJokerCard(c) {
-        return Boolean(c && isDesignatedJokerCard(c));
+        return Boolean(c && (isRealJoker(c) || isDesignatedJokerCard(c)));
+      }
+
+      // በዙሩ የተሰየመውን ካርድ (rank + color) ሁለት suit ያወጣል
+      function getDesignatedJokerColorPair() {
+        const designated = getDesignatedJokerCards();
+        const base = designated.length ? designated[0] : (gameState && gameState.designated_joker ? gameState.designated_joker : null);
+        if (!base || !base.rank || !base.suit) return designated;
+
+        const rank = Number(base.rank);
+        const isRed = RED_SUITS.indexOf(base.suit) !== -1;
+        const suits = isRed ? ["hearts", "diamonds"] : ["spades", "clubs"];
+        return suits.map(function (suit) {
+          return { suit: suit, rank: rank };
+        });
       }
 
       function getDesignatedJokerSubstitutes() {
-        return getDesignatedJokerCards();
+        const pair = getDesignatedJokerColorPair();
+        return pair && pair.length ? pair : getDesignatedJokerCards();
       }
 
-      // JK ን እንደ መደበኛ ካርድ (ቁጥር ወይም J/Q/K + suit) ቀይሮ አማራጮችን ማውጣት
       function expandCardsWithRealJokerSubstitutes(cards) {
         const subs = getDesignatedJokerSubstitutes();
         const realJokerIndices = [];
@@ -3607,10 +3621,12 @@
       }
 
       function isWildInMeldContext(c, contextCards, meldKind) {
-        if (!c) return false;
-        if (isDesignatedJokerCard(c)) return true;
-        // JK እንደ wild አይቆጠርም (የተተካውን ካርድ ብቻ ነው የሚሆነው)
-        return false;
+        if (!c || !isJokerCard(c)) return false;
+        if (!isRealJoker(c)) return true; // የተሰየመ ★ ካርድ
+        if (!Array.isArray(contextCards) || !contextCards.length) return true;
+        return expandCardsWithRealJokerSubstitutes(contextCards).some(function (variant) {
+          return evaluateMeldRaw(variant).valid;
+        });
       }
 
       function evaluateMeldRaw(cards) {
@@ -3622,18 +3638,17 @@
           return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
         }
 
-        // የ wild ገደብ በተሰየሙ ★ ካርዶች ብቻ (JK እንደ wild አይቆጠርም)
-        const wilds = cards.filter(isDesignatedJokerCard);
+        const wilds = cards.filter(isJokerCard);
         if (wilds.length > MAX_WILDS_PER_MELD) {
           return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ1 ጆከር በላይ መጠቀም አይቻልም።" };
         }
 
-        const naturals = cards.filter(function (c) { return !isDesignatedJokerCard(c); });
+        const naturals = cards.filter(function (c) { return !isJokerCard(c); });
         if (!naturals.length) {
           return { valid: false, points: 0, error: "ቢያንስ 2 መደበኛ ካርዶች ያስፈልጋሉ።" };
         }
 
-        // 1. SET ፍተሻ (ተመሳሳይ ቁጥር ወይም J/Q/K + የተለያዩ suit)
+        // 1. SET ፍተሻ
         if (cards.length <= 4) {
           const baseRank = Number(naturals[0].rank);
           const allSameRank = naturals.every(function (c) { return Number(c.rank) === baseRank; });
@@ -3649,7 +3664,7 @@
           }
         }
 
-        // 2. RUN ፍተሻ (ተመሳሳይ suit + ተከታታይ ቁጥሮች/J,Q,K)
+        // 2. RUN ፍተሻ
         const suit = naturals[0].suit;
         if (naturals.every(function (c) { return c.suit === suit; })) {
           const naturalRanks = naturals.map(function (c) { return Number(c.rank); });
@@ -3726,8 +3741,8 @@
         if (!Array.isArray(cards) || cards.length < 3) {
           return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
         }
-        const designatedWildCount = cards.filter(isDesignatedJokerCard).length;
-        if (designatedWildCount > MAX_WILDS_PER_MELD) {
+        const wildCount = cards.filter(isJokerCard).length;
+        if (wildCount > MAX_WILDS_PER_MELD) {
           return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ1 ጆከር በላይ መጠቀም አይቻልም።" };
         }
 
@@ -3736,7 +3751,6 @@
           return evaluateMeldRaw(cards);
         }
 
-        // JK በተሰየመው ካርድ (ቁጥር ወይም J/Q/K + suit) ብቻ ተተክቶ ሲፈተሽ
         const variants = expandCardsWithRealJokerSubstitutes(cards);
         for (let i = 0; i < variants.length; i++) {
           const ev = evaluateMeldRaw(variants[i]);
@@ -3751,16 +3765,16 @@
           }
         }
 
-        const desLabels = getDesignatedJokerSubstitutes()
+        const pairLabels = getDesignatedJokerSubstitutes()
           .map(function (d) { return (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || ""); })
           .join("/");
         return {
           valid: false,
           points: 0,
-          error: "JK የተሰየመውን ካርድ (" + (desLabels || "★") + ") ብቻ ነው መተካት የሚችለው!"
+          error: "JK የተሰየመውን ካርድ (" + (pairLabels || "★") + ") ብቻ ነው መተካት የሚችለው!"
         };
       }
-   
+
 
       function orderRunCardsInSequence(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return cards.slice();
