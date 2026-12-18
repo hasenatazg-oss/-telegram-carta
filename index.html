@@ -359,7 +359,7 @@
         <div class="panel rules-box">
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
           <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)።</p>
-          <p><b>2. የጆከር ህግ &amp; JK：</b> የተሰየሙት ጆከሮች ከተቆረጠው suit (<b>♣</b>) ብቻ <b>2♣ / K♣</b> ናቸው፤ <b>JK</b> እንደ ተሰየሙት ጆከሮች ሁሉ (SET/RUN) ይሰራል።</p>
+          <p><b>2. የጆከር ህግ &amp; JK：</b> የተሰየሙት ጆከሮች ከተቆረጠው suit ናቸው፤ <b>JK</b> እንደ ተሰየሙት ጆከሮች ሁሉ (SET/RUN) ይሰራል።</p>
           <p><b>3. በተራ መክፈት (41+ ወይም 3 ትሪስ) &amp; ገቢ：</b> 41 ነጥብ ወይም 3 ትሪስ ማውረድ ይቻላል።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
         </div>
@@ -410,7 +410,7 @@
       <div class="table-top-box">
         <div class="hud-left-stack">
           <div class="hud-tag-pill" id="hudPlayerNameTag">Player</div>
-          <div class="hud-tag-pill" id="deckInfo">2P (54) • ጆከር: ★ ♣ K/2 • JK=2♣/K♣</div>
+          <div class="hud-tag-pill" id="deckInfo">2P (54) • ጆከር: ★ ♣ K/2 • JK=K♣/2♣</div>
           <div class="hud-tag-pill" id="openStatus">0/41 (0/3 ትሪስ)</div>
         </div>
         <div class="hud-right-grid">
@@ -880,12 +880,14 @@
         return isDesignatedJokerCard(c);
       }
 
+      // JK እንደ ተሰየሙት ጆከሮች (ለምሳሌ 8♥ / 10♥) ይቆጠራል — 6♦ አይደለም
       function getEffectiveCardIdentity(c) {
         if (!c) return { suit: "clubs", rank: 1 };
         if (isRealJoker(c)) {
           const des = getDesignatedJokerCards();
           if (des.length > 0) return { suit: des[0].suit, rank: Number(des[0].rank) };
-          return { suit: "clubs", rank: 2 };
+          const cfg = getJokerConfig();
+          return { suit: cfg.turnedCard.suit || "clubs", rank: Number(cfg.turnedCard.rank) || 1 };
         }
         return { suit: c.suit, rank: Number(c.rank) };
       }
@@ -897,8 +899,8 @@
         document.querySelectorAll("#jokerPreTableChoices .joker-choice-btn").forEach(function (btn) { btn.classList.toggle("active", btn.getAttribute("data-joker-mode") === activeMode); });
         const banner = document.getElementById("jokerActiveSummaryBanner");
         const des = getDesignatedJokerCards();
-        const desText = des.map(function (d) { return "★ " + (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || ""); }).join(", ");
-        if (banner) banner.textContent = "አቅጣጫ: " + activeMode + " • የተሰየሙ ጆከሮች: " + (desText || "-") + " • JK = " + (desText || "2♣/K♣");
+        const desText = des.map(function (d) { return (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || ""); }).join("/");
+        if (banner) banner.textContent = "አቅጣጫ: " + activeMode + " • የተሰየሙ ጆከሮች: ★ " + (desText || "-") + " • JK = " + (desText || "-");
         setText("jokerPreTableTitle", "★ የጆከር ሎቢ (መሰየሚያ)");
         setText("jokerPreTableSub", "የሚሰይሙትን ቦታ ይምረጡ እና ወደ ጠረጴዛ ይግቡ");
       }
@@ -1689,7 +1691,7 @@
 
       function updateSelectedPointsText() {
         const chosen = getSelectedCards(), safePts = safeNum(totalOpenedPoints, 0), safeTris = safeNum(openedTrisCount, 0);
-        if (chosen.length === 1 && isRealJoker(chosen[0])) { const eff = getEffectiveCardIdentity(chosen[0]); setText("selectedSummary", "JK = " + (rankSym[eff.rank] || eff.rank) + (suitSym[eff.suit] || "")); return; }
+        if (chosen.length === 1 && isRealJoker(chosen[0])) { const des = getDesignatedJokerCards(); const desText = des.map(function (d) { return (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || ""); }).join("/"); setText("selectedSummary", "JK = " + (desText || "-")); return; }
         if (chosen.length === 1 && isDesignatedJokerCard(chosen[0])) { setText("selectedSummary", "★ ጆከር"); return; }
         if (chosen.length === 1 && getEffectiveCardIdentity(chosen[0]).rank === 1) { setText("selectedSummary", "A = 11pt"); return; }
         const multi = parseMultipleMeldsFromSelection(chosen);
@@ -1850,8 +1852,10 @@
 
       function buildCardInnerHTML(c) {
         if (isRealJoker(c)) {
-          const eff = getEffectiveCardIdentity(c), eRank = rankSym[eff.rank] || eff.rank, eSuit = suitSym[eff.suit] || "";
-          return '<div class="corner-tl"><span class="c-rank">JK</span><span class="c-suit">' + eSuit + '</span></div><div class="corner-br"><span class="c-rank">JK</span><span class="c-suit">' + eSuit + '</span></div><span class="joker-badge-star">★</span><div class="joker-center-wrap"><span class="real-joker-crown">👑</span><span class="real-joker-word">' + eRank + eSuit + '</span></div>';
+          const des = getDesignatedJokerCards();
+          const desText = des.map(function (d) { return (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || ""); }).join("/");
+          const eSuit = des.length > 0 ? (suitSym[des[0].suit] || "★") : "★";
+          return '<div class="corner-tl"><span class="c-rank">JK</span><span class="c-suit">' + eSuit + '</span></div><div class="corner-br"><span class="c-rank">JK</span><span class="c-suit">' + eSuit + '</span></div><span class="joker-badge-star">★</span><div class="joker-center-wrap"><span class="real-joker-crown">👑</span><span class="real-joker-word">' + (desText || "JK") + '</span></div>';
         }
         const eff = getEffectiveCardIdentity(c), isDesignated = isDesignatedJokerCard(c), rTxt = cardRankText(c), sTxt = cardSuitText(c);
         const starBadge = isDesignated ? '<span class="joker-badge-star">★</span>' : '';
@@ -1879,7 +1883,7 @@
         }
         const maxP = safeNum(currentRoom && currentRoom.max_players, playerCount);
         const jkPair = cfg.rankList.map(function (r) { return (rankSym[r] || r) + cfg.suitLabel; }).join("/");
-        setText("deckInfo", maxP + "P (" + (maxP === 2 ? 54 : 108) + ") • ጆከር: ★ " + cfg.suitLabel + " " + cfg.rankLabel + " • JK=" + (jkPair || "2♣/K♣"));
+        setText("deckInfo", maxP + "P (" + (maxP === 2 ? 54 : 108) + ") • ጆከር: ★ " + cfg.suitLabel + " " + cfg.rankLabel + " • JK=" + (jkPair || "-"));
         setText("openStatus", hasOpened41() ? safePts + "/41 ✅ (" + safeTris + " ትሪስ)" : (safePts + "/41 (" + safeTris + "/3 ትሪስ)"));
         const slot = document.getElementById("discardStackSlot"); if (!slot) return;
         if (!discArr.length) { slot.innerHTML = '<div class="pile-empty" id="discardTop">ባዶ</div>'; return; }
