@@ -3238,16 +3238,16 @@
         const turnPlayer = roomPlayers.find(function (p) { return p.player_key === gameState.current_turn_key; });
         const turnName = turnPlayer ? turnPlayer.display_name : "ተጫዋች";
         if (isMyTurn()) {
-          if (myHand.length >= 14) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይጣሉ/ይክፈቱ");
-          else if (!gameState.has_drawn_this_turn) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
-          else if (hasAnyLayOffCardInHand(myHand)) setText("drawTurnStatus", "ገቢ የሚሆን ካርድ ስላለ በግዴታ ገቢ ያድርጉ!");
-          else if (isMidOpeningIncomplete()) setText("drawTurnStatus", "41 ወይም 3 ትሪስ ሳይሞላ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)");
-          else if (mustOpen41BeforeDiscard()) setText("drawTurnStatus", "የተጣለውን ስለወሰዱ 41 ሞልቶ ይክፈቱ (" + safeNum(totalOpenedPoints, 0) + "/41)");
-          else setText("drawTurnStatus", "የእርስዎ ተራ ✅");
+        if (myHand.length >= 14) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይጣሉ/ይክፈቱ");
+        else if (!gameState.has_drawn_this_turn) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
+        else if (isMidOpeningIncomplete()) setText("drawTurnStatus", "41 ወይም 3 ትሪስ ሳይሞላ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)");
+        else if (mustOpen41BeforeDiscard()) setText("drawTurnStatus", "የተጣለውን ስለወሰዱ 41 ሞልቶ ይክፈቱ (" + safeNum(totalOpenedPoints, 0) + "/41)");
+        else setText("drawTurnStatus", "የእርስዎ ተራ ✅ (ገቢ ማድረግ ወይም ሌላ ካርድ መጣል ይችላሉ)");
         } else {
-          setText("drawTurnStatus", "የ" + turnName + " ተራ");
-        }
-      }
+        setText("drawTurnStatus", "የ" + turnName + " ተራ");
+       }
+     }
+
 
       window.showScreen = function (id, opts) {
         const bypassGuard = Boolean(opts && opts.bypassPrivateGuard);
