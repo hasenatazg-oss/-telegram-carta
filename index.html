@@ -3777,16 +3777,30 @@
         const variants = expandCardsWithRealJokerSubstitutes(cards);
         for (let i = 0; i < variants.length; i++) {
           const ev = evaluateMeldRaw(variants[i]);
-          if (ev.valid) {
-            return {
-              valid: true,
-              type: ev.type,
-              label: ev.label,
-              points: ev.points,
-              orderedCards: cards.slice()
-            };
+                    if (ev.valid) {
+            const subCards = variants[i].filter(function (c) {
+              return c && c.substituted_from_jk;
+            });
+            const subsMatchMeld = subCards.every(function (sc) {
+              if (ev.type === "set") {
+                return variants[i].every(function (c) {
+                  return Number(c.rank) === Number(sc.rank);
+                });
+              }
+              return true;
+            });
+
+            if (subsMatchMeld) {
+              return {
+                valid: true,
+                type: ev.type,
+                label: ev.label,
+                points: ev.points,
+                orderedCards: cards.slice()
+              };
+            }
           }
-        }
+
 
         const pairLabels = getDesignatedJokerSubstitutes()
           .map(function (d) { return (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || ""); })
