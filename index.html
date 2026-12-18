@@ -715,7 +715,12 @@
         return hasOpened41() && canCardLegallyLayOffAnyMeld(card);
       }
 
-      function hasOpened41() { return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= REQUIRED_POINTS || safeNum(openedTrisCount, 0) >= REQUIRED_TRIS); }
+      function hasOpened41() {
+        if (hasOpened || safeNum(totalOpenedPoints, 0) >= REQUIRED_POINTS || safeNum(openedTrisCount, 0) >= REQUIRED_TRIS) return true;
+        const tableMelds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds : [];
+        return tableMelds.some(function (m) { return m && m.ownerKey === myPlayerKey; });
+      }
+
       function isMidOpeningIncomplete() { return !hasOpened41() && (safeNum(openedTrisCount, 0) > 0 || safeNum(totalOpenedPoints, 0) > 0); }
       function has14StarterCards() { const me = roomPlayers.find(function (p) { return p.player_key === myPlayerKey; }); return Boolean((me && me.is_starter) || (gameState && gameState.current_turn_key === myPlayerKey && myHand.length >= 14)); }
       function mustDrawBeforeDiscard() {
@@ -723,7 +728,13 @@
         if (gameState && gameState.is_opening_phase && has14StarterCards()) return false;
         return !(gameState && gameState.has_drawn_this_turn);
       }
-      function mustOpen41BeforeDiscard() { return Boolean(isMyTurn() && pickedDiscardThisTurn && !hasOpened41()); }
+      function mustOpen41BeforeDiscard() {
+        if (hasOpened41()) {
+          pickedDiscardThisTurn = false;
+          return false;
+        }
+        return Boolean(isMyTurn() && pickedDiscardThisTurn);
+      }
 
       function setPrivateCodeData(code, roomObj) { privateCodeData = code ? { code: String(code).toUpperCase(), room: roomObj || currentRoom || null } : null; renderPrivateInviteBox(); }
       function renderPrivateInviteBox() {
@@ -1508,7 +1519,12 @@
               if (Array.isArray(p.room_players) && p.room_players.length) {
                 roomPlayers = p.room_players;
                 const me = roomPlayers.find(function (rp) { return rp.player_key === myPlayerKey; });
-                if (me && Array.isArray(me.hand)) { myHand = me.hand; syncLaidOffIdsFromHand(myHand); }
+                if (me) {
+                  if (Array.isArray(me.hand)) { myHand = me.hand; syncLaidOffIdsFromHand(myHand); }
+                  if (me.has_opened) { hasOpened = true; pickedDiscardThisTurn = false; }
+                  if (typeof me.opened_points === "number") totalOpenedPoints = Math.max(totalOpenedPoints, me.opened_points);
+                  if (typeof me.opened_tris === "number") openedTrisCount = Math.max(openedTrisCount, me.opened_tris);
+                }
               }
               applyIncomingGameState({
                 discard_pile: p.discard_pile || (gameState ? gameState.discard_pile : []),
@@ -1808,7 +1824,7 @@
         const topCard = disc[disc.length - 1];
         if (isCardLaidOffBlocked(topCard, myHand.length + 1)) return showToast("🚫 ገቢ የተደረገውን ካርድ ከ DISCARD መልሶ ማንሳት አይቻልም!");
         if (isJokerCard(topCard) && !canDrawTopDiscardFinishesGame(topCard)) return showToast("★ የጆከር ካርድን ከ DISCARD ማንሳት የሚቻለው ጨዋታውን የሚያስጨርስ ከሆነ ብቻ ነው!");
-        pickedDiscardThisTurn = true; const poppedCard = disc.pop(); drawnFromDiscardIds.add(poppedCard.id); playSoundCue("draw");
+        pickedDiscardThisTurn = !hasOpened41(); const poppedCard = disc.pop(); drawnFromDiscardIds.add(poppedCard.id); playSoundCue("draw");
         await persistHandAndState(myHand.concat([poppedCard]), null, { discard_pile: disc, has_drawn_this_turn: true, is_opening_phase: false });
       };
 
@@ -1819,6 +1835,8 @@
         const usedIds = new Set(); parsed.melds.forEach(function (m) { (m.cards || []).forEach(function (c) { usedIds.add(c.id); }); });
         const nextTotalPts = safeNum(totalOpenedPoints, 0) + safeNum(parsed.totalPoints, 0), nextTotalTris = safeNum(openedTrisCount, 0) + safeNum(parsed.meldCount, 1);
         const nowOpened = hasOpened41() || nextTotalPts >= REQUIRED_POINTS || nextTotalTris >= REQUIRED_TRIS;
+        if (nowOpened) { hasOpened = true; pickedDiscardThisTurn = false; }
+        totalOpenedPoints = nextTotalPts; openedTrisCount = nextTotalTris;
         const nextHand = myHand.filter(function (c) { return !usedIds.has(c.id); });
         const addedMelds = parsed.melds.map(function (m) { return { id: Math.random().toString(36).slice(2, 8), ownerKey: myPlayerKey, ownerName: myDisplayName, type: m.type, label: m.label || m.type.toUpperCase(), cards: m.cards, jkProxy: m.jkProxy || null }; });
         const nextMelds = (Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : []).concat(addedMelds);
@@ -1886,7 +1904,7 @@
           const mCards = Array.isArray(melds[mIdx].cards) ? melds[mIdx].cards.slice() : [];
           for (let jIdx = 0; jIdx < mCards.length; jIdx++) {
             const targetCard = mCards[jIdx];
-            if (isRealJoker(targetCard)) continue; // JK በ ★ ቀይር አይቀየርም
+            if (isRealJoker(targetCard)) continue;
             if (isWildInMeldContext(targetCard)) {
               const trialCards = mCards.slice(); trialCards[jIdx] = replacementCard; const ev = evaluateMeld(trialCards);
               if (ev.valid) { swappedJokerCard = targetCard; melds[mIdx] = Object.assign({}, melds[mIdx], { cards: ev.orderedCards || trialCards }); swappedDone = true; break; }
@@ -1904,7 +1922,7 @@
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
         const isLastCardFinishing = myHand.length === 1;
         if (!isLastCardFinishing && isMidOpeningIncomplete()) return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም!");
-        if (!isLastCardFinishing && mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው!");
+        if (!isLastCardFinishing && !hasOpened41() && mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው!");
         const chosen = getSelectedCards(); if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
         const card = chosen[0]; if (isCardLaidOffBlocked(card, myHand.length)) return showToast("🚫 ገቢ የሆነውን ካርድ መጣል ክልክል ነው!");
         const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
@@ -1956,7 +1974,7 @@
 
       function renderPiles() {
         const drawArr = gameState && Array.isArray(gameState.draw_pile) ? gameState.draw_pile : [], discArr = gameState && Array.isArray(gameState.discard_pile) ? gameState.discard_pile : [];
-        const cfg = getJokerConfig(), safePts = safeNum(totalOpenedPoints, 0), safeTris = safeNum(openedTrisCount, 0);
+        const cfg = getJokerConfig(), opened = hasOpened41(), safePts = safeNum(totalOpenedPoints, 0), safeTris = safeNum(openedTrisCount, 0);
         setText("deckCount", String(drawArr.length)); setText("jokerDirectionBadge", cfg.direction); setText("hudPlayerNameTag", myDisplayName);
         const turnedEl = document.getElementById("turnedJokerCard");
         if (turnedEl) {
@@ -1968,7 +1986,7 @@
         const reps = getJkRepresentedCards();
         const jkPair = reps.map(function (d) { return (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || ""); }).join("/");
         setText("deckInfo", maxP + "P (" + (maxP === 2 ? 54 : 108) + ") • ጆከር: ★ " + cfg.suitLabel + " " + cfg.rankLabel + " • JK=" + (jkPair || "-"));
-        setText("openStatus", hasOpened41() ? safePts + "/41 ✅ (" + safeTris + " ትሪስ)" : (safePts + "/41 (" + safeTris + "/3 ትሪስ)"));
+        setText("openStatus", opened ? (safePts > 0 ? safePts + "/41 ✅ (" + safeTris + " ትሪስ)" : "41 ✅ (" + safeTris + " ትሪስ)") : (safePts + "/41 (" + safeTris + "/3 ትሪስ)"));
         const slot = document.getElementById("discardStackSlot"); if (!slot) return;
         if (!discArr.length) { slot.innerHTML = '<div class="pile-empty" id="discardTop">ባዶ</div>'; return; }
         slot.innerHTML = "";
@@ -2016,6 +2034,7 @@
 
       function renderAll(skipReorder) {
         totalOpenedPoints = safeNum(totalOpenedPoints, 0); openedTrisCount = safeNum(openedTrisCount, 0);
+        if (hasOpened41()) { hasOpened = true; pickedDiscardThisTurn = false; }
         syncLaidOffIdsFromHand(myHand);
         if (!skipReorder) autoArrangeHand(true); else renderDetectedGroups(detectRunsAndSets(myHand).groups);
         renderPlayersStrip(); renderOpponentTopArc(); renderPiles(); renderMelds(); renderHand();
