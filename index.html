@@ -1963,6 +1963,28 @@
         });
       }
 
+            function canCardLegallyLayOffAnyMeld(card) {
+        if (!card) return false;
+        const tableMelds = Array.isArray(gameState && gameState.table_melds)
+          ? gameState.table_melds
+          : [];
+        if (!tableMelds.length) return false;
+
+        if (isRealJoker(card)) {
+          const variants = expandCardsWithRealJokerSubstitutes([card]);
+          if (!variants.length) return false;
+          return variants.some(function (variantCard) {
+            return typeof canCardLayOffOntoTableMelds === "function"
+              ? canCardLayOffOntoTableMelds(variantCard)
+              : false;
+          });
+        }
+
+        return typeof canCardLayOffOntoTableMelds === "function"
+          ? canCardLayOffOntoTableMelds(card)
+          : false;
+      }
+
       function isCardLaidOffBlocked(card, handLen) {
         if (!card) return false;
         const currentLen = typeof handLen === "number" ? handLen : myHand.length;
@@ -1976,8 +1998,9 @@
         ) {
           return true;
         }
-        return hasOpened41() && canCardLayOffOntoTableMelds(card);
+        return hasOpened41() && canCardLegallyLayOffAnyMeld(card);
       }
+
 
       function hasOpened41() {
         return Boolean(hasOpened || safeNum(totalOpenedPoints, 0) >= REQUIRED_POINTS || safeNum(openedTrisCount, 0) >= REQUIRED_TRIS);
