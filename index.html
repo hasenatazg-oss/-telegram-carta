@@ -1603,7 +1603,11 @@
       function evaluateMeldRaw(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
         const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean)); if (uniqueIds.size !== cards.length) return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
-        const designatedJokers = cards.filter(function (c) { return !isRealJoker(c) && isDesignatedJokerCard(c); }), wildCount = designatedJokers.length;
+        const designatedJokers = cards.filter(function (c) {
+  return !isRealJoker(c) && isDesignatedJokerCard(c);
+});
+const realJokers = cards.filter(isRealJoker);
+const wildCount = designatedJokers.length + realJokers.length;
         if (wildCount > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ1 ጆከር በላይ መጠቀም አይቻልም።" };
         const jkCards = cards.filter(isRealJoker), jkProxies = getJkRepresentedCards();
         if (jkCards.length > 0 && jkProxies.length === 0) return { valid: false, points: 0, error: "JK የሚወክለው የተሰየመ ካርድ የለም።" };
