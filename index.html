@@ -946,87 +946,17 @@
       function showToast(msg) { const el = document.getElementById("toastBanner"); if (!el) return; el.textContent = msg; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2800); }
       function setText(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
 
-      <script>
-      function isRealJokerCard(card) {
-      if (!card || typeof card !== "object") return false;
-      const rank = String(card.rank || "").toUpperCase();
-      const suit = String(card.suit || "").toLowerCase();
-      const code = String(card.code || "").toUpperCase();
-      const id = String(card.id || "").toLowerCase();
-      return (
-        card.is_real_joker === true ||
-        card.is_joker === true ||
-        card.isJoker === true ||
-        suit === "joker" ||
-        card.rank === 0 ||
-        rank === "JK" ||
-        rank === "JOKER" ||
-        card.joker_color === "gold" ||
-        code.startsWith("JK") ||
-        id.startsWith("jk_") ||
-        id.includes("joker")
-      );
-    }
-
-  function normalizeJokerCard(card) {
-    if (!isRealJokerCard(card)) return card;
-    return Object.assign({}, card, {
-      rank: "JK",
-      suit: "joker",
-      is_real_joker: true,
-      is_joker: true,
-      isJoker: true,
-      value: 0,
-      points: 0
-    });
-  }
-
-  window.isRealJoker = isRealJokerCard;
-  window.isRealJokerCard = isRealJokerCard;
-  window.normalizeJokerCard = normalizeJokerCard;
-
-  const origBuildCardInnerHTML = window.buildCardInnerHTML;
-  if (typeof origBuildCardInnerHTML === "function") {
-    window.buildCardInnerHTML = function (card, opts) {
-      if (isRealJokerCard(card)) {
-        return origBuildCardInnerHTML.call(this, normalizeJokerCard(card), opts);
+      function isRealJoker(c) {
+        if (!c) return false;
+        return Boolean(
+          c.is_real_joker === true ||
+          c.suit === "joker" ||
+          c.rank === 0 ||
+          c.rank === "JK" ||
+          c.joker_color === "gold" ||
+          (typeof c.id === "string" && c.id.indexOf("jk_") === 0)
+        );
       }
-      return origBuildCardInnerHTML.call(this, card, opts);
-    };
-  }
-})();
-</script>
-
-
-  function normalizeJokerCard(card) {
-    if (!isRealJokerCard(card)) return card;
-    return Object.assign({}, card, {
-      rank: "JK",
-      suit: "JOKER",
-      is_joker: true,
-      isJoker: true,
-      value: 0,
-      points: 0
-    });
-  }
-
-  // ማንኛውም hand ወይም meld ሲጸዳ JK በፍጹም አይቀየርም
-  window.normalizeJokerCard = normalizeJokerCard;
-  window.isRealJokerCard = isRealJokerCard;
-
-  const origBuildCardInnerHTML = window.buildCardInnerHTML;
-  if (typeof origBuildCardInnerHTML === "function") {
-    window.buildCardInnerHTML = function (card, opts) {
-      if (isRealJokerCard(card)) {
-        const cleanJk = normalizeJokerCard(card);
-        return origBuildCardInnerHTML.call(this, cleanJk, opts);
-      }
-      return origBuildCardInnerHTML.call(this, card, opts);
-    };
-  }
-})();
-</script>
-
 
       function getJkCargoProxy(c) {
         if (!c || !c.jk_cargo_proxy) return null;
