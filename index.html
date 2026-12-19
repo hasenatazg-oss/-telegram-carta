@@ -933,9 +933,18 @@
       function showToast(msg) { const el = document.getElementById("toastBanner"); if (!el) return; el.textContent = msg; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2800); }
       function setText(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
 
-      function isRealJoker(c) { return Boolean(c && (c.is_real_joker || c.suit === "joker" || c.rank === 0 || c.rank === "JK")); }
+      // ቋሚ የ JK መለያ፡ ቀለሙን፣ ቅርጹንና ምስሉን አይቀይርም
+      function isRealJoker(c) {
+        if (!c) return false;
+        return Boolean(
+          c.is_real_joker ||
+          c.suit === "joker" ||
+          c.rank === 0 ||
+          c.rank === "JK" ||
+          (typeof c.id === "string" && c.id.indexOf("joker") !== -1)
+        );
+      }
 
-      // ቋሚ የ JK ማንነት፡ ቀለሙን፣ ቦታውንና ምልክቱን አይቀይርም
       function normalizeCardForDisplay(c) {
         if (!c) return c;
         if (isRealJoker(c)) {
@@ -961,7 +970,7 @@
                 ? { suit: c.jk_proxy.suit, rank: Number(c.jk_proxy.rank) }
                 : null;
               return {
-                id: c.id,
+                id: c.id || ("jk_" + Math.random().toString(36).slice(2, 7)),
                 suit: "joker",
                 rank: 0,
                 is_real_joker: true,
