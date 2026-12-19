@@ -234,8 +234,36 @@
     .detected-groups-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; min-height: 18px; max-height: 22px; }
     .hint-tag { background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.45); color: #fde047; border-radius: 999px; padding: 2px 8px; font-size: 9px; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
 
-    .hand-row { position: relative; width: 100%; height: 102px; display: flex; align-items: flex-end; justify-content: center; padding: 14px 4px 2px; overflow: visible; }
-    .hand-row .card.hand-card { height: var(--card-h); }
+    .hand-row {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 6px 4px;
+  overflow: visible;
+}
+
+.hand-row .card.hand-card {
+  width: var(--card-w);
+  height: var(--card-h);
+  transform-origin: 50% 135%;
+  will-change: transform;
+}
+
+.hand-row .card.hand-card:hover {
+  z-index: 45 !important;
+}
+
+.hand-row .card.hand-card.selected {
+  border-color: #fde047;
+  box-shadow:
+    0 0 0 2px #f5c542,
+    0 0 18px rgba(245, 197, 66, 0.72),
+    0 16px 24px rgba(0, 0, 0, 0.68);
+}
+
 
     .card {
       position: relative; width: var(--card-w); height: var(--card-h); border-radius: 8px;
