@@ -486,7 +486,7 @@
           <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
           <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)።</p>
           <p><b>2. የጆከር ሎቢ በዕጣ：</b> በእያንዳንዱ ዙር በዕጣ የተመረጠው ተጫዋች ይሰይማል፤ ከዚያ ሁለቱም በአንድ ጊዜ ወደ ጠረጴዛ ይገባሉ።</p>
-          <p><b>3. JK ህግ：</b> JK መልኩንና ቀለሙን አይቀይርም፣ በ ★ ቀይር አይቀየርም፣ የተሰየሙትን ካርዶች ወክሎ በተጫዋቹ ቦታ (RUN/SET) ይቀጥላል።</p>
+          <p><b>3. JK ህግ：</b> JK መልኩን፣ ቀለሙንና መጠኑን አይቀይርም፤ የራሱን ሜሴጅ/መታወቂያ ይዞ በተጫዋቹ ቦታ (RUN/SET) ይቀጥላል።</p>
           <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
         </div>
       </div>
@@ -933,7 +933,11 @@
       function showToast(msg) { const el = document.getElementById("toastBanner"); if (!el) return; el.textContent = msg; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2800); }
       function setText(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
 
-      // ቋሚ የ JK መለያ፡ ቀለሙን፣ ቅርጹንና ምስሉን በምንም ሁኔታ አይቀይርም
+      // =========================================================================
+      // የ JK ህግ (STRICT SEPARATION OF LOGIC/CARGO vs VISUAL/MESSAGE)
+      // - ኢሜጅ፣ ቀለም፣ ሳይዝ እና ሜሴጅ ሁልጊዜ የራሱ JK ብቻ ነው
+      // - የሚተካው ካርድ (proxy) በውስጥ ስሌት (jk_cargo_proxy) ብቻ ይቆያል
+      // =========================================================================
       function isRealJoker(c) {
         if (!c) return false;
         return Boolean(
@@ -945,20 +949,27 @@
         );
       }
 
+      function buildStandaloneJokerMessageCard(sourceCard, proxyOverride) {
+        const src = sourceCard || {};
+        const id = src.id || ("jk_" + Math.random().toString(36).slice(2, 8));
+        const proxy = (proxyOverride && proxyOverride.suit && Number(proxyOverride.rank) >= 1)
+          ? { suit: proxyOverride.suit, rank: Number(proxyOverride.rank) }
+          : (src.jk_cargo_proxy && src.jk_cargo_proxy.suit && Number(src.jk_cargo_proxy.rank) >= 1
+            ? { suit: src.jk_cargo_proxy.suit, rank: Number(src.jk_cargo_proxy.rank) }
+            : null);
+        return {
+          id: id,
+          suit: "joker",
+          rank: 0,
+          is_real_joker: true,
+          joker_color: "gold",
+          jk_cargo_proxy: proxy
+        };
+      }
+
       function normalizeCardForDisplay(c) {
         if (!c) return c;
-        if (isRealJoker(c)) {
-          return {
-            id: c.id || ("jk_" + Math.random().toString(36).slice(2, 7)),
-            suit: "joker",
-            rank: 0,
-            is_real_joker: true,
-            joker_color: "gold",
-            jk_proxy: (c.jk_proxy && c.jk_proxy.suit && Number(c.jk_proxy.rank) >= 1)
-              ? { suit: c.jk_proxy.suit, rank: Number(c.jk_proxy.rank) }
-              : null
-          };
-        }
+        if (isRealJoker(c)) return buildStandaloneJokerMessageCard(c, c.jk_cargo_proxy || null);
         return c;
       }
 
@@ -969,7 +980,7 @@
           const rawCards = Array.isArray(m.cards) ? m.cards : [];
           const cleanCards = rawCards.map(function (c) {
             if (!c) return c;
-            if (isRealJoker(c)) return normalizeCardForDisplay(c);
+            if (isRealJoker(c)) return buildStandaloneJokerMessageCard(c, c.jk_cargo_proxy || null);
             return c;
           });
           return Object.assign({}, m, { cards: cleanCards });
@@ -1021,8 +1032,8 @@
       function getDesignatedJokerCards() { const cfg = getJokerConfig(), designated = []; cfg.allowedSuits.forEach(function (s) { cfg.rankList.forEach(function (r) { designated.push({ suit: s, rank: r }); }); }); return designated; }
       function getJkRepresentedCards() {
         const cfg = getJokerConfig(), designated = getDesignatedJokerCards(), result = [], seen = new Set();
-        if (cfg.direction === "ላይና ታች") { const suit = cfg.turnedCard.suit || "diamonds"; cfg.rankList.forEach(function (r) { const key = suit + "_" + Number(r); if (!seen.has(key)) { seen.add(key); result.push({ suit: suit, rank: Number(r), is_jk_proxy: true }); } }); return result; }
-        designated.forEach(function (d) { const color = isRedSuit(d.suit) ? "red" : "black"; SUITS.filter(function (s) { return (isRedSuit(s) ? "red" : "black") === color; }).forEach(function (s) { const key = s + "_" + Number(d.rank); if (!seen.has(key)) { seen.add(key); result.push({ suit: s, rank: Number(d.rank), is_jk_proxy: true }); } }); });
+        if (cfg.direction === "ላይና ታች") { const suit = cfg.turnedCard.suit || "diamonds"; cfg.rankList.forEach(function (r) { const key = suit + "_" + Number(r); if (!seen.has(key)) { seen.add(key); result.push({ suit: suit, rank: Number(r), is_jk_cargo_proxy: true }); } }); return result; }
+        designated.forEach(function (d) { const color = isRedSuit(d.suit) ? "red" : "black"; SUITS.filter(function (s) { return (isRedSuit(s) ? "red" : "black") === color; }).forEach(function (s) { const key = s + "_" + Number(d.rank); if (!seen.has(key)) { seen.add(key); result.push({ suit: s, rank: Number(d.rank), is_jk_cargo_proxy: true }); } }); });
         return result;
       }
 
@@ -1033,7 +1044,7 @@
       function getEffectiveCardIdentity(c) {
         if (!c) return { suit: "clubs", rank: 1 };
         if (isRealJoker(c)) {
-          if (c.jk_proxy && c.jk_proxy.suit && Number(c.jk_proxy.rank) >= 1) return { suit: c.jk_proxy.suit, rank: Number(c.jk_proxy.rank) };
+          if (c.jk_cargo_proxy && c.jk_cargo_proxy.suit && Number(c.jk_cargo_proxy.rank) >= 1) return { suit: c.jk_cargo_proxy.suit, rank: Number(c.jk_cargo_proxy.rank) };
           const reps = getJkRepresentedCards();
           if (reps.length > 0) return { suit: reps[0].suit, rank: Number(reps[0].rank) };
           const cfg = getJokerConfig();
@@ -1155,7 +1166,10 @@
         if (!p) return; if (currentRoom && p.room_id && currentRoom.id !== p.room_id && p.room_code !== currentRoom.code) return;
         if (!currentRoom && p.room_id) currentRoom = { id: p.room_id, code: p.room_code || "LIVE", max_players: 2, joined_count: 2, is_private: false, status: "playing" };
         if (Array.isArray(p.room_players) && p.room_players.length) {
-          roomPlayers = p.room_players; const me = roomPlayers.find(function (rp) { return rp.player_key === myPlayerKey; });
+          roomPlayers = p.room_players.map(function (rp) {
+            return Object.assign({}, rp, { hand: Array.isArray(rp.hand) ? rp.hand.map(normalizeCardForDisplay) : [] });
+          });
+          const me = roomPlayers.find(function (rp) { return rp.player_key === myPlayerKey; });
           if (me) { if (Array.isArray(me.hand)) { myHand = me.hand.map(normalizeCardForDisplay); syncLaidOffIdsFromHand(myHand); } if (me.has_opened) { hasOpened = true; pickedDiscardThisTurn = false; } if (typeof me.opened_points === "number") totalOpenedPoints = Math.max(totalOpenedPoints, me.opened_points); if (typeof me.opened_tris === "number") openedTrisCount = Math.max(openedTrisCount, me.opened_tris); }
         }
         if (p.joker_picker_key) jokerPickerKeyForRound = p.joker_picker_key;
@@ -1258,6 +1272,11 @@
         const msg = Object.assign({}, payload || {});
         if (currentRoom) { msg.room_id = currentRoom.id; msg.room_code = currentRoom.code; }
         if (Array.isArray(msg.table_melds)) msg.table_melds = normalizeMeldsArray(msg.table_melds);
+        if (Array.isArray(msg.room_players)) {
+          msg.room_players = msg.room_players.map(function (rp) {
+            return Object.assign({}, rp, { hand: Array.isArray(rp.hand) ? rp.hand.map(normalizeCardForDisplay) : [] });
+          });
+        }
         emitLocalTabEvent("table_move", msg);
         if (roomChannel) { try { roomChannel.send({ type: "broadcast", event: "table_move", payload: msg }); } catch (e) {} }
         if (presenceChannel) { try { presenceChannel.send({ type: "broadcast", event: "table_move", payload: msg }); } catch (e) {} }
@@ -1501,8 +1520,8 @@
         const decks = count === 2 ? 1 : 2, cards = [];
         for (let d = 0; d < decks; d++) {
           for (let s = 0; s < SUITS.length; s++) { for (let r = 0; r < RANKS.length; r++) cards.push({ id: d + "-" + SUITS[s] + "-" + RANKS[r] + "-" + Math.random().toString(36).slice(2, 6), suit: SUITS[s], rank: RANKS[r] }); }
-          cards.push({ id: d + "-joker-red-" + Math.random().toString(36).slice(2, 6), suit: "joker", rank: 0, is_real_joker: true, joker_color: "gold" });
-          cards.push({ id: d + "-joker-black-" + Math.random().toString(36).slice(2, 6), suit: "joker", rank: 0, is_real_joker: true, joker_color: "gold" });
+          cards.push(buildStandaloneJokerMessageCard({ id: d + "-joker-gold-a-" + Math.random().toString(36).slice(2, 6) }));
+          cards.push(buildStandaloneJokerMessageCard({ id: d + "-joker-gold-b-" + Math.random().toString(36).slice(2, 6) }));
         }
         for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = cards[i]; cards[i] = cards[j]; cards[j] = tmp; }
         return cards;
@@ -1541,26 +1560,19 @@
         const realJkMap = {};
         (sourceCards || []).forEach(function (c) {
           if (c && c.id && isRealJoker(c)) {
-            realJkMap[c.id] = normalizeCardForDisplay(c);
+            realJkMap[c.id] = buildStandaloneJokerMessageCard(c, c.jk_cargo_proxy || null);
           }
         });
         const list = Array.isArray(orderedCandidate) && orderedCandidate.length ? orderedCandidate : (sourceCards || []);
         return list.map(function (item) {
           if (item && item.id && realJkMap[item.id]) {
             const orig = realJkMap[item.id];
-            const proxy = (item.jk_proxy && item.jk_proxy.suit && Number(item.jk_proxy.rank) >= 1)
-              ? { suit: item.jk_proxy.suit, rank: Number(item.jk_proxy.rank) }
-              : (orig.jk_proxy || null);
-            return {
-              id: orig.id,
-              suit: "joker",
-              rank: 0,
-              is_real_joker: true,
-              joker_color: "gold",
-              jk_proxy: proxy
-            };
+            const proxy = (item.jk_cargo_proxy && item.jk_cargo_proxy.suit && Number(item.jk_cargo_proxy.rank) >= 1)
+              ? { suit: item.jk_cargo_proxy.suit, rank: Number(item.jk_cargo_proxy.rank) }
+              : (orig.jk_cargo_proxy || null);
+            return buildStandaloneJokerMessageCard(orig, proxy);
           }
-          if (isRealJoker(item)) return normalizeCardForDisplay(item);
+          if (isRealJoker(item)) return buildStandaloneJokerMessageCard(item, item.jk_cargo_proxy || null);
           return item;
         });
       }
@@ -1708,25 +1720,11 @@
           const reps = getJkRepresentedCards(), options = [];
           reps.forEach(function (proxy) {
             const nonJk = chosen.filter(function (c) { return !isRealJoker(c); });
-            const trial = nonJk.concat([Object.assign({}, proxy, {
-              id: realJkCard.id,
-              is_real_joker: true,
-              joker_color: "gold",
-              jk_proxy: { suit: proxy.suit, rank: proxy.rank }
-            })]);
+            const trial = nonJk.concat([buildStandaloneJokerMessageCard(realJkCard, proxy)]);
             const ev = evaluateMeldRaw(trial);
             if (ev.valid) {
               const orderedWithRealJk = preserveRealJokerInCards(chosen, ev.orderedCards || trial).map(function (item) {
-                if (item && item.id === realJkCard.id) {
-                  return {
-                    id: realJkCard.id,
-                    suit: "joker",
-                    rank: 0,
-                    is_real_joker: true,
-                    joker_color: "gold",
-                    jk_proxy: { suit: proxy.suit, rank: proxy.rank }
-                  };
-                }
+                if (item && item.id === realJkCard.id) return buildStandaloneJokerMessageCard(realJkCard, proxy);
                 return item;
               });
               options.push({
