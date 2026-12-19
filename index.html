@@ -1642,7 +1642,7 @@ const wildCount = designatedJokers.length + realJokers.length;
             const lowMatch = checkSequenceWithWilds(naturalRanks), highRanks = naturalRanks.map(function (r) { return r === 1 ? 14 : r; }), highMatch = !lowMatch ? checkSequenceWithWilds(highRanks) : null, activeMatch = lowMatch || highMatch;
             if (activeMatch) {
               const isAceLowRun = Boolean(lowMatch && activeMatch.fullSeq[0] === 1), pts = activeMatch.fullSeq.reduce(function (sum, r) { return sum + getJkPointValue({ rank: r === 14 ? 1 : r }, isAceLowRun); }, 0);
-              const wilds = designatedJokers.slice(), orderedCards = [], natByRank = {};
+              const wilds = designatedJokers.concat(realJokers), orderedCards = [], natByRank = {};
               baseNaturals.forEach(function (nc) { const mapped = highMatch && Number(nc.rank) === 1 ? 14 : Number(nc.rank); natByRank[mapped] = nc; });
               proxyCards.forEach(function (pc) { const mapped = highMatch && Number(pc.rank) === 1 ? 14 : Number(pc.rank); if (!natByRank[mapped]) natByRank[mapped] = pc; });
               let wIdx = 0; activeMatch.fullSeq.forEach(function (rk) { if (natByRank[rk]) orderedCards.push(natByRank[rk]); else if (wIdx < wilds.length) orderedCards.push(wilds[wIdx++]); }); while (wIdx < wilds.length) orderedCards.push(wilds[wIdx++]);
