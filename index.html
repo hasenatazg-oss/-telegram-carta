@@ -1491,15 +1491,19 @@
       function preserveRealJokerInCards(sourceCards, orderedCandidate) {
         const realJkMap = {};
         (sourceCards || []).forEach(function (c) {
-          if (c && c.id && isRealJoker(c)) realJkMap[c.id] = Object.assign({}, c);
+          if (c && c.id && isRealJoker(c)) {
+            realJkMap[c.id] = Object.assign({}, c);
+          }
         });
         const list = Array.isArray(orderedCandidate) && orderedCandidate.length ? orderedCandidate : (sourceCards || []);
         return list.map(function (item) {
           if (item && item.id && realJkMap[item.id]) {
             const orig = realJkMap[item.id];
-            const proxy = (item.is_jk_proxy || (item.suit && item.suit !== "joker"))
-              ? { suit: item.suit, rank: Number(item.rank) }
-              : (orig.jk_proxy || null);
+            const proxy = (item.jk_proxy && item.jk_proxy.suit && Number(item.jk_proxy.rank) >= 1)
+              ? { suit: item.jk_proxy.suit, rank: Number(item.jk_proxy.rank) }
+              : ((item.suit && item.suit !== "joker" && Number(item.rank) >= 1)
+                  ? { suit: item.suit, rank: Number(item.rank) }
+                  : (orig.jk_proxy || null));
             return Object.assign({}, orig, {
               id: orig.id,
               suit: "joker",
@@ -1745,7 +1749,14 @@
       }
 
       function buildCardInnerHTML(c) {
-        if (isRealJoker(c)) return '<div class="corner-tl"><span class="c-rank">JK</span><span class="c-suit">★</span></div><div class="corner-br"><span class="c-rank">JK</span><span class="c-suit">★</span></div><span class="joker-badge-star">★</span><div class="joker-center-wrap"><span class="real-joker-crown">👑</span><span class="real-joker-word">JK</span></div>';
+        if (isRealJoker(c)) {
+          return (
+            '<div class="corner-tl"><span class="c-rank">JK</span><span class="c-suit">★</span></div>' +
+            '<div class="corner-br"><span class="c-rank">JK</span><span class="c-suit">★</span></div>' +
+            '<span class="joker-badge-star">★</span>' +
+            '<div class="joker-center-wrap"><span class="real-joker-crown">👑</span><span class="real-joker-word">JK</span></div>'
+          );
+        }
         const eff = getEffectiveCardIdentity(c), isDesignated = isDesignatedJokerCard(c), rTxt = cardRankText(c), sTxt = cardSuitText(c), starBadge = isDesignated ? '<span class="joker-badge-star">★</span>' : '';
         const corners = '<div class="corner-tl"><span class="c-rank">' + rTxt + '</span><span class="c-suit">' + sTxt + '</span></div><div class="corner-br"><span class="c-rank">' + rTxt + '</span><span class="c-suit">' + sTxt + '</span></div>';
         if (eff && (eff.rank === 11 || eff.rank === 12 || eff.rank === 13)) return corners + starBadge + '<div class="court-frame">' + buildClassicCourtSVG(eff.rank, eff.suit) + '</div>';
