@@ -928,20 +928,42 @@
   const prevRank = baseRank === 1 ? 13 : baseRank - 1;
   const nextRank = baseRank === 13 ? 1 : baseRank + 1;
   const cutSuit = turnedCard.suit || "clubs";
+  const isTurnedRed = isRedSuit(cutSuit);
+
   const sameColorSuits = SUITS.filter(function (s) {
-    return isRedSuit(s) === isRedSuit(cutSuit);
+    return isRedSuit(s) === isTurnedRed;
+  });
+  const oppositeColorSuits = SUITS.filter(function (s) {
+    return isRedSuit(s) !== isTurnedRed;
   });
 
   let rankList = [baseRank];
-  let allowedSuits = sameColorSuits.slice();
+  let allowedSuits = oppositeColorSuits.slice();
 
   if (direction === "ላይ") {
     rankList = [nextRank];
+    allowedSuits = sameColorSuits.slice();
   } else if (direction === "ታች") {
     rankList = [prevRank];
+    allowedSuits = sameColorSuits.slice();
+  } else if (direction === "ጎን") {
+    rankList = [baseRank];
+    allowedSuits = oppositeColorSuits.slice();
   } else if (direction === "ላይና ታች") {
     rankList = [prevRank, nextRank];
     allowedSuits = [cutSuit];
+  }
+
+  const override = (gameState && gameState.joker_override) || selectedJokerOverride;
+  if (
+    override &&
+    override.suit &&
+    SUITS.indexOf(override.suit) !== -1 &&
+    Number(override.rank) >= 1 &&
+    Number(override.rank) <= 13
+  ) {
+    allowedSuits = [override.suit];
+    rankList = [Number(override.rank)];
   }
 
   return {
@@ -955,6 +977,7 @@
     colorLabel: allowedSuits.map(function (s) { return suitSym[s] || ""; }).join("/")
   };
 }
+
 
 
       function getDesignatedJokerCards() { const cfg = getJokerConfig(), designated = []; cfg.allowedSuits.forEach(function (s) { cfg.rankList.forEach(function (r) { designated.push({ suit: s, rank: r }); }); }); return designated; }
