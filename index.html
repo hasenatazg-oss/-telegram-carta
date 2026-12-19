@@ -1716,25 +1716,62 @@
       function renderMelds() { const box = document.getElementById("meldsContainer"); if (!box) return; const melds = gameState && Array.isArray(gameState.table_melds) ? gameState.table_melds : []; box.innerHTML = ""; melds.forEach(function (m) { const chip = document.createElement("div"); chip.className = "meld-chip"; const rawCards = Array.isArray(m.cards) ? m.cards : [], displayCards = m.type === "run" ? orderRunCardsInSequence(rawCards) : rawCards; displayCards.forEach(function (c) { chip.appendChild(renderMiniCardEl(c, "")); }); box.appendChild(chip); }); }
 
       function computeFixedFanMetrics(totalCards, containerWidth) {
-        const rootStyle = getComputedStyle(document.documentElement), baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 56, availW = Math.max(220, (containerWidth || window.innerWidth) - 18);
-        let overlapPx = -22; if (totalCards > 1) { const step = Math.floor((availW - baseCardW) / (totalCards - 1)); overlapPx = Math.min(34, Math.max(20, step)) - baseCardW; }
-        const smallCountFactor = totalCards <= 3 ? 0.15 : Math.min(1.0, totalCards / 14);
-        return { overlapPx: overlapPx, maxAngleDeg: 10 * smallCountFactor, maxArcLiftPx: 5 * smallCountFactor };
-      }
+  const rootStyle = getComputedStyle(document.documentElement);
+  const baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 56;
+  const availW = Math.max(220, (containerWidth || window.innerWidth) - 20);
 
-      function renderHand() {
-        const row = document.getElementById("handRow"); if (!row) return; row.innerHTML = ""; const total = myHand.length; if (!total) return;
-        const metrics = computeFixedFanMetrics(total, row.clientWidth || window.innerWidth);
-        myHand.forEach(function (c, idx) {
-          const isSel = selectedIds.has(c.id), mid = (total - 1) / 2, norm = mid > 0 ? (idx - mid) / mid : 0, el = document.createElement("div");
-          el.className = getCardVisualClasses(c) + " hand-card" + (isSel ? " selected" : "");
-          if (idx > 0) el.style.marginLeft = metrics.overlapPx + "px";
-          el.innerHTML = buildCardInnerHTML(c); el.style.zIndex = String(isSel ? 50 + idx : idx + 1);
-          el.style.transform = "translateY(" + (-((1 - Math.pow(norm, 2)) * metrics.maxArcLiftPx + (isSel ? 13 : 0))).toFixed(1) + "px) rotate(" + (norm * metrics.maxAngleDeg).toFixed(1) + "deg)";
-          el.onclick = function (ev) { ev.stopPropagation(); if (selectedIds.has(c.id)) selectedIds.delete(c.id); else selectedIds.add(c.id); renderHand(); updateSelectedPointsText(); renderPiles(); };
-          row.appendChild(el);
-        });
-      }
+  let overlapPx = -24;
+  if (totalCards > 1) {
+    const step = Math.floor((availW - baseCardW) / (totalCards - 1));
+    const clampedStep = Math.min(36, Math.max(18, step));
+    overlapPx = clampedStep - baseCardW;
+  }
+
+  const curveFactor = totalCards <= 2 ? 0.25 : Math.min(1.0, (totalCards - 1) / 9);
+  return {
+    overlapPx: overlapPx,
+    maxAngleDeg: 13.5 * curveFactor,
+    maxArcLiftPx: 11 * curveFactor
+  };
+}
+
+function renderHand() {
+  const row = document.getElementById("handRow");
+  if (!row) return;
+  row.innerHTML = "";
+  const total = myHand.length;
+  if (!total) return;
+
+  const metrics = computeFixedFanMetrics(total, row.clientWidth || window.innerWidth);
+  myHand.forEach(function (c, idx) {
+    const isSel = selectedIds.has(c.id);
+    const mid = (total - 1) / 2;
+    const norm = mid > 0 ? (idx - mid) / mid : 0;
+    const arcLift = (1 - Math.pow(norm, 2)) * metrics.maxArcLiftPx;
+    const selectLift = isSel ? 16 : 0;
+    const angleDeg = norm * metrics.maxAngleDeg;
+
+    const el = document.createElement("div");
+    el.className = getCardVisualClasses(c) + " hand-card" + (isSel ? " selected" : "");
+    if (idx > 0) el.style.marginLeft = metrics.overlapPx + "px";
+    el.innerHTML = buildCardInnerHTML(c);
+    el.style.zIndex = String(isSel ? 60 + idx : idx + 1);
+    el.style.transform =
+      "translateY(" + (-(arcLift + selectLift)).toFixed(1) + "px) " +
+      "rotate(" + angleDeg.toFixed(1) + "deg)";
+
+    el.onclick = function (ev) {
+      ev.stopPropagation();
+      if (selectedIds.has(c.id)) selectedIds.delete(c.id);
+      else selectedIds.add(c.id);
+      renderHand();
+      updateSelectedPointsText();
+      renderPiles();
+    };
+    row.appendChild(el);
+  });
+}
+
 
       function renderAll(skipReorder) {
         totalOpenedPoints = safeNum(totalOpenedPoints, 0); openedTrisCount = safeNum(openedTrisCount, 0);
