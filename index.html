@@ -1573,7 +1573,13 @@
       function cardRankText(c) { if (isRealJoker(c)) return "JK"; const eff = getEffectiveCardIdentity(c); return rankSym[eff.rank] || String(eff.rank); }
       function cardSuitText(c) { if (isRealJoker(c)) return "★"; const eff = getEffectiveCardIdentity(c); return suitSym[eff.suit] || ""; }
       function cardLabel(c) { return cardRankText(c) + cardSuitText(c); }
-      function countWildCardsInList(cards) { return Array.isArray(cards) ? cards.filter(isWildInMeldContext).length : 0; }
+      function countWildCardsInList(cards) {
+  return Array.isArray(cards)
+    ? cards.filter(function (c) {
+        return isRealJoker(c) || isDesignatedJokerCard(c);
+      }).length
+    : 0;
+}
 
       function preserveRealJokerInCards(sourceCards, orderedCandidate) {
         const realJkMap = {};
