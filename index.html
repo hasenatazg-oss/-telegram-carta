@@ -933,22 +933,37 @@
       function showToast(msg) { const el = document.getElementById("toastBanner"); if (!el) return; el.textContent = msg; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2800); }
       function setText(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
 
-      // =========================================================================
-      // የ JK ህግ (STRICT SEPARATION OF LOGIC/CARGO vs VISUAL/MESSAGE)
-      // - ኢሜጅ፣ ቀለም፣ ሳይዝ እና ሜሴጅ ሁልጊዜ የራሱ JK ብቻ ነው
-      // - የሚተካው ካርድ (proxy) በውስጥ ስሌት (jk_cargo_proxy) ብቻ ይቆያል
-      // =========================================================================
       function isRealJoker(c) {
-        if (!c) return false;
-        return Boolean(
-          c.is_real_joker ||
-          c.suit === "joker" ||
-          c.rank === 0 ||
-          c.rank === "JK" ||
-          (typeof c.id === "string" && c.id.indexOf("joker") !== -1)
-        );
-      }
+  if (!c) return false;
+  return Boolean(
+    c.is_real_joker === true ||
+    c.suit === "joker" ||
+    c.rank === 0 ||
+    c.rank === "JK" ||
+    c.joker_color === "gold" ||
+    (typeof c.id === "string" && c.id.indexOf("jk_") === 0)
+  );
+}
+function getJkCargoProxy(c) {
+  if (!c || !c.jk_cargo_proxy) return null;
+  const r = Number(c.jk_cargo_proxy.rank);
+  const s = c.jk_cargo_proxy.suit;
+  if (!s || !Number.isFinite(r) || r < 1) return null;
+  return { suit: s, rank: r };
+}
 
+function lockJokerVisualPayload(card, proxyOverride) {
+  const base = card || {};
+  const proxy = proxyOverride || getJkCargoProxy(base);
+  return Object.assign({}, base, {
+    id: base.id || ("jk_" + Math.random().toString(36).slice(2, 8)),
+    suit: "joker",
+    rank: 0,
+    is_real_joker: true,
+    joker_color: "gold",
+    jk_cargo_proxy: proxy
+  });
+}
       function buildStandaloneJokerMessageCard(sourceCard, proxyOverride) {
         const src = sourceCard || {};
         const id = src.id || ("jk_" + Math.random().toString(36).slice(2, 8));
