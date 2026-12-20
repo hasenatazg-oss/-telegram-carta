@@ -234,31 +234,21 @@
     .hint-tag { background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.45); color: #fde047; border-radius: 999px; padding: 2px 8px; font-size: 9px; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
 
     .hand-row {
-      position: relative;
-      width: 100%;
-      height: 112px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 20px 6px 4px;
-      overflow: visible;
+      position: relative; width: 100%; height: 112px;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 20px 6px 4px; overflow: visible;
     }
 
     .hand-row .card.hand-card {
-      width: var(--card-w);
-      height: var(--card-h);
-      transform-origin: 50% 135%;
-      will-change: transform;
+      width: var(--card-w); height: var(--card-h);
+      transform-origin: 50% 135%; will-change: transform;
     }
 
     .hand-row .card.hand-card:hover { z-index: 45 !important; }
 
     .hand-row .card.hand-card.selected {
       border-color: #fde047;
-      box-shadow:
-        0 0 0 2px #f5c542,
-        0 0 18px rgba(245, 197, 66, 0.72),
-        0 16px 24px rgba(0, 0, 0, 0.68);
+      box-shadow: 0 0 0 2px #f5c542, 0 0 18px rgba(245, 197, 66, 0.72), 0 16px 24px rgba(0, 0, 0, 0.68);
     }
 
     .card {
@@ -308,10 +298,6 @@
     .card.mini .court-frame { top: 9px; bottom: 9px; left: 7px; right: 7px; }
 
     .card.hand-card { cursor: pointer; transform-origin: center bottom; }
-    .card.hand-card.selected {
-      border-color: #fde047;
-      box-shadow: 0 0 0 2px #f5c542, 0 0 16px rgba(245, 197, 66, 0.6), 0 14px 22px rgba(0, 0, 0, 0.62);
-    }
 
     .chat-unread-badge { background: #ef4444; color: #fff; border-radius: 999px; padding: 0 4px; font-size: 8.5px; font-weight: 900; }
 
@@ -340,9 +326,7 @@
     .end-card { width: 100%; max-width: 390px; max-height: 88dvh; overflow-y: auto; background: linear-gradient(165deg, #0e3827, #071c13); border: 1.5px solid rgba(245, 197, 66, 0.55); border-radius: 16px; padding: 14px; text-align: center; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65); }
 
     .end-card.won-card {
-      position: relative;
-      overflow: hidden;
-      border-color: #facc15;
+      position: relative; overflow: hidden; border-color: #facc15;
       box-shadow: 0 0 28px rgba(250, 204, 21, 0.35), 0 16px 40px rgba(0, 0, 0, 0.75);
       animation: championPop 0.42s cubic-bezier(0.2, 1.25, 0.4, 1) both;
     }
@@ -354,14 +338,8 @@
       animation: confettiPulse 1.4s ease-in-out infinite alternate;
       pointer-events: none;
     }
-    @keyframes championPop {
-      0% { transform: scale(0.76) translateY(18px); opacity: 0; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    @keyframes confettiPulse {
-      0% { opacity: 0.55; transform: translateY(0) scale(0.98); }
-      100% { opacity: 1; transform: translateY(3px) scale(1.03); }
-    }
+    @keyframes championPop { 0% { transform: scale(0.76) translateY(18px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    @keyframes confettiPulse { 0% { opacity: 0.55; transform: translateY(0) scale(0.98); } 100% { opacity: 1; transform: translateY(3px) scale(1.03); } }
 
     .end-title { font-size: 18px; font-weight: 900; color: #fca5a5; margin-bottom: 4px; }
     .end-title.won { color: var(--gold); text-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
@@ -1215,7 +1193,7 @@
           { room_id: currentRoom.id, player_key: myPlayerKey, display_name: myDisplayName, seat_order: 1, hand: [], is_starter: false, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false },
           { room_id: currentRoom.id, player_key: req.fromKey, display_name: req.fromName, seat_order: 2, hand: [], is_starter: false, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false }
         ];
-        const accPayload = { requestId: req.requestId, fromKey: myPlayerKey, fromName: myDisplayName, toKey: req.fromKey, toName: req.fromName, accepted: true, roomId: currentRoom.id, roomCode: currentRoom.code, room_players: roomPlayers };
+        const accPayload = { requestId: req.requestId, fromKey: myPlayerKey, fromName: myDisplayName, toKey: req.fromKey, toName: req.fromName, accepted: true, roomId: currentRoom.id, roomCode: sharedCode, room_players: roomPlayers };
         emitLocalTabEvent("join_invite_response", accPayload); if (presenceChannel) { await presenceChannel.send({ type: "broadcast", event: "join_invite_response", payload: accPayload }); }
         await window.startOnlineMatch(false);
       };
@@ -1574,12 +1552,8 @@
       function cardSuitText(c) { if (isRealJoker(c)) return "★"; const eff = getEffectiveCardIdentity(c); return suitSym[eff.suit] || ""; }
       function cardLabel(c) { return cardRankText(c) + cardSuitText(c); }
       function countWildCardsInList(cards) {
-  return Array.isArray(cards)
-    ? cards.filter(function (c) {
-        return isRealJoker(c) || isDesignatedJokerCard(c);
-      }).length
-    : 0;
-}
+        return Array.isArray(cards) ? cards.filter(function (c) { return isRealJoker(c) || isDesignatedJokerCard(c); }).length : 0;
+      }
 
       function preserveRealJokerInCards(sourceCards, orderedCandidate) {
         const realJkMap = {};
@@ -1602,33 +1576,41 @@
 
       function evaluateMeldRaw(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
-        const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean)); if (uniqueIds.size !== cards.length) return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
-        const designatedJokers = cards.filter(function (c) {
-  return !isRealJoker(c) && isDesignatedJokerCard(c);
-});
-const realJokers = cards.filter(isRealJoker);
-const wildCount = designatedJokers.length + realJokers.length;
-        if (wildCount > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ1 ጆከር በላይ መጠቀም አይቻልም።" };
+        const uniqueIds = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
+        if (uniqueIds.size !== cards.length) return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
+        const designatedJokers = cards.filter(function (c) { return !isRealJoker(c) && isDesignatedJokerCard(c); });
+        const realJokers = cards.filter(isRealJoker);
+        const wildCount = designatedJokers.length + realJokers.length;
+        if (wildCount > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ3 ጆከር በላይ መጠቀም አይቻልም።" };
         const jkCards = cards.filter(isRealJoker), jkProxies = getJkRepresentedCards();
         if (jkCards.length > 0 && jkProxies.length === 0) return { valid: false, points: 0, error: "JK የሚወክለው የተሰየመ ካርድ የለም።" };
-        const jkCandidateLists = jkCards.length > 0 ? jkProxies.map(function (proxy) { return [proxy]; }) : [[]], baseNaturals = cards.filter(function (c) { return !isRealJoker(c) && !isDesignatedJokerCard(c); });
+        const jkCandidateLists = jkCards.length > 0 ? jkProxies.map(function (proxy) { return [proxy]; }) : [[]];
+        const baseNaturals = cards.filter(function (c) { return !isRealJoker(c) && !isDesignatedJokerCard(c); });
+
         for (let pIdx = 0; pIdx < jkCandidateLists.length; pIdx++) {
-          const proxyCards = jkCandidateLists[pIdx], naturals = baseNaturals.concat(proxyCards); if (!naturals.length) continue;
+          const proxyCards = jkCandidateLists[pIdx], naturals = baseNaturals.concat(proxyCards);
+          if (!naturals.length) continue;
+
           if (cards.length <= 4) {
-            const baseRank = Number(naturals[0].rank), allSameRank = naturals.every(function (c) { return Number(c.rank) === baseRank; }), distinctSuits = new Set(naturals.map(function (c) { return c.suit; }));
+            const baseRank = Number(naturals[0].rank);
+            const allSameRank = naturals.every(function (c) { return Number(c.rank) === baseRank; });
+            const distinctSuits = new Set(naturals.map(function (c) { return c.suit; }));
             if (allSameRank && distinctSuits.size === naturals.length) {
               const candidateWildSuits = SUITS.filter(function (s) { return !distinctSuits.has(s); });
               if (candidateWildSuits.length >= wildCount) {
-  const ordered = preserveRealJokerInCards(cards, cards.slice());
-  return {
-    valid: true,
-    type: "set",
-    label: "SET",
-    points: cards.length * getJkPointValue({ rank: baseRank }, false),
-    orderedCards: ordered,
-    jkProxy: proxyCards[0] || null
-  };
-}
+                const ordered = preserveRealJokerInCards(cards, cards.slice());
+                return {
+                  valid: true,
+                  type: "set",
+                  label: "SET",
+                  points: cards.length * getJkPointValue({ rank: baseRank }, false),
+                  orderedCards: ordered,
+                  jkProxy: proxyCards[0] || null
+                };
+              }
+            }
+          }
+
           const suit = naturals[0].suit;
           if (naturals.every(function (c) { return c.suit === suit; })) {
             const naturalRanks = naturals.map(function (c) { return Number(c.rank); });
@@ -1659,7 +1641,7 @@ const wildCount = designatedJokers.length + realJokers.length;
         return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
       }
 
-      function evaluateMeld(cards) { if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" }; if (countWildCardsInList(cards) > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ1 ጆከር በላይ መጠቀም አይቻልም።" }; return evaluateMeldRaw(cards); }
+      function evaluateMeld(cards) { if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" }; if (countWildCardsInList(cards) > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ3 ጆከር በላይ መጠቀም አይቻልም።" }; return evaluateMeldRaw(cards); }
       function orderRunCardsInSequence(cards) { if (!Array.isArray(cards) || cards.length < 3) return cards.slice(); const ev = evaluateMeld(cards); return (ev.valid && Array.isArray(ev.orderedCards)) ? preserveRealJokerInCards(cards, ev.orderedCards) : cards.slice().sort(function (a, b) { return safeNum(getEffectiveCardIdentity(a).rank, 0) - safeNum(getEffectiveCardIdentity(b).rank, 0); }); }
       function parseMultipleMeldsFromSelection(cards) { if (!Array.isArray(cards) || cards.length < 3) return null; const single = evaluateMeld(cards); if (single.valid) { const pts = safeNum(single.points, 0); return { melds: [{ type: single.type, label: single.label || single.type.toUpperCase(), points: pts, cards: preserveRealJokerInCards(cards, single.orderedCards || cards.slice()), jkProxy: single.jkProxy || null }], totalPoints: pts, meldCount: 1 }; } return null; }
 
@@ -1885,20 +1867,14 @@ const wildCount = designatedJokers.length + realJokers.length;
         const rootStyle = getComputedStyle(document.documentElement);
         const baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 56;
         const availW = Math.max(220, (containerWidth || window.innerWidth) - 20);
-
         let overlapPx = -24;
         if (totalCards > 1) {
           const step = Math.floor((availW - baseCardW) / (totalCards - 1));
           const clampedStep = Math.min(36, Math.max(18, step));
           overlapPx = clampedStep - baseCardW;
         }
-
         const curveFactor = totalCards <= 2 ? 0.25 : Math.min(1.0, (totalCards - 1) / 9);
-        return {
-          overlapPx: overlapPx,
-          maxAngleDeg: 13.5 * curveFactor,
-          maxArcLiftPx: 11 * curveFactor
-        };
+        return { overlapPx: overlapPx, maxAngleDeg: 13.5 * curveFactor, maxArcLiftPx: 11 * curveFactor };
       }
 
       function renderHand() {
@@ -1922,17 +1898,13 @@ const wildCount = designatedJokers.length + realJokers.length;
           if (idx > 0) el.style.marginLeft = metrics.overlapPx + "px";
           el.innerHTML = buildCardInnerHTML(c);
           el.style.zIndex = String(isSel ? 60 + idx : idx + 1);
-          el.style.transform =
-            "translateY(" + (-(arcLift + selectLift)).toFixed(1) + "px) " +
-            "rotate(" + angleDeg.toFixed(1) + "deg)";
+          el.style.transform = "translateY(" + (-(arcLift + selectLift)).toFixed(1) + "px) rotate(" + angleDeg.toFixed(1) + "deg)";
 
           el.onclick = function (ev) {
             ev.stopPropagation();
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else selectedIds.add(c.id);
-            renderHand();
-            updateSelectedPointsText();
-            renderPiles();
+            renderHand(); updateSelectedPointsText(); renderPiles();
           };
           row.appendChild(el);
         });
