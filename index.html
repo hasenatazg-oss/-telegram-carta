@@ -1618,12 +1618,17 @@ const wildCount = designatedJokers.length + realJokers.length;
             const baseRank = Number(naturals[0].rank), allSameRank = naturals.every(function (c) { return Number(c.rank) === baseRank; }), distinctSuits = new Set(naturals.map(function (c) { return c.suit; }));
             if (allSameRank && distinctSuits.size === naturals.length) {
               const candidateWildSuits = SUITS.filter(function (s) { return !distinctSuits.has(s); });
-              if (wildCount === 0 || candidateWildSuits.length >= wildCount) {
-                const ordered = preserveRealJokerInCards(cards, cards.slice());
-                return { valid: true, type: "set", label: "SET", points: cards.length * getJkPointValue({ rank: baseRank }, false), orderedCards: ordered, jkProxy: proxyCards[0] || null };
-              }
-            }
-          }
+              if (candidateWildSuits.length >= wildCount) {
+  const ordered = preserveRealJokerInCards(cards, cards.slice());
+  return {
+    valid: true,
+    type: "set",
+    label: "SET",
+    points: cards.length * getJkPointValue({ rank: baseRank }, false),
+    orderedCards: ordered,
+    jkProxy: proxyCards[0] || null
+  };
+}
           const suit = naturals[0].suit;
           if (naturals.every(function (c) { return c.suit === suit; })) {
             const naturalRanks = naturals.map(function (c) { return Number(c.rank); });
