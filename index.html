@@ -967,19 +967,32 @@
       }
 
       function normalizeMeldsArray(melds) {
-        if (!Array.isArray(melds)) return [];
-        return melds.map(function (m) {
-          if (!m) return m;
-          const rawCards = Array.isArray(m.cards) ? m.cards : [];
-          const cleanCards = rawCards.map(function (c) {
-            if (!c) return c;
-            if (isRealJoker(c)) return buildStandaloneJokerMessageCard(c, c.jk_cargo_proxy || null);
-            return c;
-          });
-          return Object.assign({}, m, { cards: cleanCards });
-        });
+  if (!Array.isArray(melds)) return [];
+
+  return melds.map(function (m) {
+    if (!m) return m;
+
+    const rawCards = Array.isArray(m.cards) ? m.cards : [];
+
+    const cleanCards = rawCards.map(function (c) {
+      if (!c) return c;
+
+      if (isRealJoker(c)) {
+        return buildStandaloneJokerMessageCard(
+          c,
+          c.jk_cargo_proxy || m.jkProxy || null
+        );
       }
 
+      return c;
+    });
+
+    return Object.assign({}, m, {
+      cards: cleanCards,
+      jkProxy: m.jkProxy || null
+    });
+  });
+}
       function normalizeTurnedCard(raw) { if (raw && typeof raw === "object" && raw.suit && SUITS.indexOf(raw.suit) !== -1 && Number(raw.rank) >= 1 && Number(raw.rank) <= 13) return { suit: raw.suit, rank: Number(raw.rank) }; return { suit: "clubs", rank: 1 }; }
       function isRedSuit(suit, cardObj) { if (cardObj && isRealJoker(cardObj)) return false; return suit === "hearts" || suit === "diamonds"; }
 
