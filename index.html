@@ -2085,10 +2085,48 @@ jkProxy: m.jkProxy || null
       window.layOffCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።"); if (!hasOpened41()) return showToast("ገቢ ለማድረግ መጀመሪያ 41 ነጥብ ወይም 3 ትሪስ ማውረድ አለብዎት።");
         const chosen = getSelectedCards(); if (!chosen.length) return showToast("ገቢ ለማድረግ ካርድ ይምረጡ።"); const nextMelds = normalizeMeldsArray(Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : []); if (!nextMelds.length) return showToast("በጠረጴዛው ላይ የተከፈተ ጥምረት የለም።");
-        if (chosen.length === 1 && isRealJoker(chosen[0])) { const jkCard = chosen[0], validTargets = []; nextMelds.forEach(function (m, idx) { const cand = (m.cards || []).concat([jkCard]); if (countWildCardsInList(cand) <= MAX_WILDS_PER_MELD && evaluateMeld(cand).valid) validTargets.push({ mIdx: idx, label: (m.label || m.type || "MELD").toUpperCase() + " #" + (idx + 1) }); }); if (!validTargets.length) return showToast("JK በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።"); if (validTargets.length > 1) { openJkChoiceModal("JK የሚገባበትን ቦታ ይምረጡ:", validTargets, function (opt) { applyLayOffToMeld(jkCard, opt.mIdx, nextMelds); }); return; } await applyLayOffToMeld(jkCard, validTargets[0].mIdx, nextMelds); return; }
-        const card = chosen[0]; for (let mIdx = 0; mIdx < nextMelds.length; mIdx++) { const candidate = nextMelds[mIdx].cards.concat([card]); if (countWildCardsInList(candidate) <= MAX_WILDS_PER_MELD && evaluateMeld(candidate).valid) { await applyLayOffToMeld(card, mIdx, nextMelds); return; } }
-        showToast("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
-      };
+        if (chosen.length === 1 && isRealJoker(chosen[0])) {
+  const jkCard = chosen[0];
+  const reps = getJkRepresentedCards();
+  const options = [];
+
+  reps.forEach(function (proxy) {
+    nextMelds.forEach(function (m, idx) {
+      const trialJoker = buildStandaloneJokerMessageCard(jkCard, proxy);
+      const candidate = (m.cards || []).concat([trialJoker]);
+
+      if (
+        countWildCardsInList(candidate) <= MAX_WILDS_PER_MELD &&
+        evaluateMeld(candidate).valid
+      ) {
+        options.push({
+          mIdx: idx,
+          proxy: proxy,
+          label:
+            (m.label || m.type || "MELD").toUpperCase() +
+            " #" + (idx + 1) +
+            " — JK " +
+            (rankSym[proxy.rank] || proxy.rank) +
+            (suitSym[proxy.suit] || "")
+        });
+      }
+    });
+  });
+
+  if (!options.length) {
+    return showToast("JK በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
+  }
+
+  openJkChoiceModal(
+    "JK የሚገባበትን ጥምረትና ወኪል ይምረጡ:",
+    options,
+    function (opt) {
+      applyLayOffToMeld(jkCard, opt.mIdx, nextMelds, opt.proxy);
+    }
+  );
+
+  return;
+}
 
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።"); if (!hasOpened41()) return showToast("🚫 ጆከር መቀየር (★ ቀይር) የሚቻለው 41 ከከፈቱ በኋላ ብቻ ነው!");
