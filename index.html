@@ -1643,7 +1643,7 @@ function evaluateMeldRaw(cards) {
     if (sameRank && uniqueSuits.size === naturalCards.length) {
       const missingSuits = SUITS.filter(s => !uniqueSuits.has(s));
 
-      if (missingSuits.length === wildCount) {
+      if (missingSuits.length >= wildCount) {
         const assignments = [];
         let foundSet = null;
 
