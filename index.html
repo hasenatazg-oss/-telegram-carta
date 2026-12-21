@@ -1579,6 +1579,7 @@
 
       
 
+
 function evaluateMeldRaw(cards) {
   if (!Array.isArray(cards) || cards.length < 3) {
     return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
@@ -1598,6 +1599,7 @@ function evaluateMeldRaw(cards) {
   );
 
   const wildCount = wildCards.length;
+  const designated = getDesignatedJokerCards();
 
   if (realJokers.length > 1) {
     return { valid: false, points: 0, error: "በአንድ Set ወይም Run አንድ Real Joker ብቻ ይፈቀዳል።" };
@@ -1609,6 +1611,12 @@ function evaluateMeldRaw(cards) {
 
   if (naturalCards.length < 2) {
     return { valid: false, points: 0, error: "ቢያንስ 2 ተራ ካርዶች ያስፈልጋሉ።" };
+  }
+
+  function isAllowedRealProxy(suit, rank) {
+    return designated.some(d =>
+      d.suit === suit && Number(d.rank) === Number(rank)
+    );
   }
 
   // SET CHECK
@@ -1628,22 +1636,41 @@ function evaluateMeldRaw(cards) {
           rank: rank
         }));
 
-        const ordered = cards.slice();
+        const realAssignment = assignments.find(x => isRealJoker(x.card));
 
-        return {
-          valid: true,
-          type: "set",
-          label: "SET",
-          points: cards.length * getJkPointValue({ rank: rank }, false),
-          orderedCards: preserveRealJokerInCards(cards, ordered),
-          jkProxy: assignments.find(x => isRealJoker(x.card))
-            ? {
-                suit: assignments.find(x => isRealJoker(x.card)).suit,
-                rank: rank
-              }
-            : null,
-          jkProxies: assignments
-        };
+        if (
+          realAssignment &&
+          !isAllowedRealProxy(realAssignment.suit, realAssignment.rank)
+        ) {
+          // Try only the exact designated Joker identities.
+          const allowed = designated.find(d =>
+            Number(d.rank) === rank &&
+            missingSuits.includes(d.suit)
+          );
+
+          if (!allowed) {
+            // This SET cannot use the Real Joker.
+          } else {
+            realAssignment.suit = allowed.suit;
+          }
+        }
+
+        const validReal = !realAssignment ||
+          isAllowedRealProxy(realAssignment.suit, realAssignment.rank);
+
+        if (validReal) {
+          return {
+            valid: true,
+            type: "set",
+            label: "SET",
+            points: cards.length * getJkPointValue({ rank: rank }, false),
+            orderedCards: preserveRealJokerInCards(cards, cards.slice()),
+            jkProxy: realAssignment
+              ? { suit: realAssignment.suit, rank: rank }
+              : null,
+            jkProxies: assignments
+          };
+        }
       }
     }
   }
@@ -1669,7 +1696,6 @@ function evaluateMeldRaw(cards) {
       const end = start + cards.length - 1;
 
       if (end > 14) continue;
-
       if (mapped.some(x => x.rank < start || x.rank > end)) continue;
 
       const missing = [];
@@ -1680,16 +1706,23 @@ function evaluateMeldRaw(cards) {
 
       if (missing.length !== wildCount) continue;
 
-      const byRank = {};
-      mapped.forEach(x => {
-        byRank[x.rank] = x.card;
-      });
-
       const assignments = wildCards.map((c, i) => ({
         card: c,
         suit: suit,
         rank: missing[i] === 14 ? 1 : missing[i]
       }));
+
+      const realAssignment = assignments.find(x => isRealJoker(x.card));
+
+      if (
+        realAssignment &&
+        !isAllowedRealProxy(realAssignment.suit, realAssignment.rank)
+      ) continue;
+
+      const byRank = {};
+      mapped.forEach(x => {
+        byRank[x.rank] = x.card;
+      });
 
       missing.forEach((r, i) => {
         byRank[r] = wildCards[i];
@@ -1717,8 +1750,6 @@ function evaluateMeldRaw(cards) {
         );
       }
 
-      const realAssignment = assignments.find(x => isRealJoker(x.card));
-
       return {
         valid: true,
         type: "run",
@@ -1739,6 +1770,7 @@ function evaluateMeldRaw(cards) {
     error: "ትክክለኛ Set ወይም Run አይደለም።"
   };
 }
+
 
 
       function orderRunCardsInSequence(cards) { if (!Array.isArray(cards) || cards.length < 3) return cards.slice(); const ev = evaluateMeld(cards); return (ev.valid && Array.isArray(ev.orderedCards)) ? preserveRealJokerInCards(cards, ev.orderedCards) : cards.slice().sort(function (a, b) { return safeNum(getEffectiveCardIdentity(a).rank, 0) - safeNum(getEffectiveCardIdentity(b).rank, 0); }); }
