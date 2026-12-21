@@ -1619,6 +1619,7 @@ function evaluateMeldRaw(cards) {
     );
   }
 
+  
   // SET CHECK
   if (cards.length <= 4) {
     const rank = Number(naturalCards[0].rank);
@@ -1630,50 +1631,91 @@ function evaluateMeldRaw(cards) {
       const missingSuits = SUITS.filter(s => !uniqueSuits.has(s));
 
       if (missingSuits.length === wildCount) {
-        const assignments = wildCards.map((c, i) => ({
-          card: c,
-          suit: missingSuits[i],
-          rank: rank
-        }));
+        const assignments = [];
+        let foundSet = null;
 
-        const realAssignment = assignments.find(x => isRealJoker(x.card));
+        function tryAssignments(index, usedSuits) {
+          if (foundSet) return;
 
-        if (
-          realAssignment &&
-          !isAllowedRealProxy(realAssignment.suit, realAssignment.rank)
-        ) {
-          // Try only the exact designated Joker identities.
-          const allowed = designated.find(d =>
-            Number(d.rank) === rank &&
-            missingSuits.includes(d.suit)
-          );
+          if (index >= wildCards.length) {
+            const realAssignment = assignments.find(x =>
+              isRealJoker(x.card)
+            );
 
-          if (!allowed) {
-            // This SET cannot use the Real Joker.
-          } else {
-            realAssignment.suit = allowed.suit;
+            if (realAssignment) {
+              if (!isAllowedRealProxy(
+                realAssignment.suit,
+                realAssignment.rank
+              )) return;
+
+              const requestedProxy = getJkCargoProxy(realAssignment.card);
+
+              if (
+                requestedProxy &&
+                (
+                  requestedProxy.suit !== realAssignment.suit ||
+                  Number(requestedProxy.rank) !== Number(realAssignment.rank)
+                )
+              ) return;
+            }
+
+            foundSet = assignments.map(x => ({
+              card: x.card,
+              suit: x.suit,
+              rank: x.rank
+            }));
+            return;
+          }
+
+          const currentCard = wildCards[index];
+
+          for (const suit of missingSuits) {
+            if (usedSuits.has(suit)) continue;
+
+            assignments.push({
+              card: currentCard,
+              suit: suit,
+              rank: rank
+            });
+
+            usedSuits.add(suit);
+            tryAssignments(index + 1, usedSuits);
+            usedSuits.delete(suit);
+            assignments.pop();
+
+            if (foundSet) return;
           }
         }
 
-        const validReal = !realAssignment ||
-          isAllowedRealProxy(realAssignment.suit, realAssignment.rank);
+        tryAssignments(0, new Set());
 
-        if (validReal) {
+        if (foundSet) {
+          const realAssignment = foundSet.find(x =>
+            isRealJoker(x.card)
+          );
+
           return {
             valid: true,
             type: "set",
             label: "SET",
-            points: cards.length * getJkPointValue({ rank: rank }, false),
+            points: cards.length * getJkPointValue(
+              { rank: rank },
+              false
+            ),
             orderedCards: preserveRealJokerInCards(cards, cards.slice()),
             jkProxy: realAssignment
-              ? { suit: realAssignment.suit, rank: rank }
+              ? {
+                  suit: realAssignment.suit,
+                  rank: realAssignment.rank
+                }
               : null,
-            jkProxies: assignments
+            jkProxies: foundSet
           };
         }
       }
     }
   }
+
 
   // RUN CHECK
   for (const highAce of [false, true]) {
