@@ -1178,10 +1178,23 @@
         if (p.joker_picker_key) jokerPickerKeyForRound = p.joker_picker_key;
         applyIncomingGameState({ discard_pile: (p.discard_pile || (gameState ? gameState.discard_pile : [])).map(normalizeCardForDisplay), draw_pile: Array.isArray(p.draw_pile) ? p.draw_pile.map(normalizeCardForDisplay) : (gameState ? gameState.draw_pile : []), table_melds: normalizeMeldsArray(Array.isArray(p.table_melds) ? p.table_melds : (gameState ? gameState.table_melds : [])), current_turn_key: p.current_turn_key || (gameState ? gameState.current_turn_key : null), has_drawn_this_turn: Boolean(p.has_drawn_this_turn), is_opening_phase: false, turned_card: p.turned_card || (gameState ? gameState.turned_card : null), joker_direction: p.joker_direction || (gameState ? gameState.joker_direction : null), joker_override: p.joker_override || (gameState ? gameState.joker_override : null), joker_picker_key: p.joker_picker_key || (gameState ? gameState.joker_picker_key : null), joker_locked: Boolean(p.joker_locked), round_number: typeof p.round_number === "number" ? p.round_number : matchRoundCounter, winner_name: p.winner_name || (gameState ? gameState.winner_name : null), turn_started_at: p.turn_started_at || new Date().toISOString() });
         if (currentRoom) currentRoom.status = "playing"; outgoingJoinTarget = null; lobbyCountdownActive = false;
-        if (p.go_to_table && currentScreen !== "tableScreen") window.showScreen("tableScreen", { bypassPrivateGuard: true });
-        else if (p.go_to_joker_lobby && currentScreen !== "jokerPreTableScreen" && currentScreen !== "tableScreen") window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
-        else renderAll();
+        if (p.go_to_table && currentScreen !== "tableScreen") {
+        const overlay = document.getElementById("endOverlay");
+        if (overlay) overlay.classList.remove("active");
+        window.showScreen("tableScreen", { bypassPrivateGuard: true });
+        } else if (p.go_to_joker_lobby) {
+          const overlay = document.getElementById("endOverlay");
+          if (overlay) overlay.classList.remove("active");
+          if (currentScreen !== "jokerPreTableScreen") {
+            window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
+          } else {
+            renderJokerPreTable();
+          }
+        } else {
+          renderAll();
+        }
       }
+
 
       window.requestJoinOnlineUser = async function (targetKey) {
         const target = onlineUsersMap[targetKey]; if (!target || targetKey === myPlayerKey) return;
