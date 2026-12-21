@@ -2038,12 +2038,47 @@ jkProxy: m.jkProxy || null
       };
 
       async function applyLayOffToMeld(card, mIdx, nextMelds) {
-        const candidate = nextMelds[mIdx].cards.concat([card]), ev = evaluateMeld(candidate); if (!ev.valid) return showToast("ገቢ ማድረግ አልተቻለም።");
-        const finalCards = preserveRealJokerInCards(candidate, ev.orderedCards || candidate);
-        nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], { cards: finalCards });
-        laidOffCardIdsThisTurn.add(card.id); permanentLaidOffIds.add(card.id);
-        const nextHand = myHand.filter(function (c) { return c.id !== card.id; }); selectedIds.delete(card.id); playSoundCue("open41"); showToast("✅ ገቢ ሆኗል!"); await persistHandAndState(nextHand, null, { table_melds: normalizeMeldsArray(nextMelds) });
-      }
+  const currentMeld = nextMelds[mIdx];
+  const candidate = currentMeld.cards.concat([card]);
+
+  const ev = evaluateMeld(candidate);
+  if (!ev.valid) return showToast("ገቢ ማድረግ አልተቻለም።");
+
+  const finalCards = preserveRealJokerInCards(
+    candidate,
+    ev.orderedCards || candidate
+  ).map(function (c) {
+    if (isRealJoker(c)) {
+      return buildStandaloneJokerMessageCard(
+        c,
+        c.jk_cargo_proxy || currentMeld.jkProxy || ev.jkProxy || null
+      );
+    }
+    return c;
+  });
+
+  nextMelds[mIdx] = Object.assign({}, currentMeld, {
+    cards: finalCards,
+    jkProxy: ev.jkProxy || currentMeld.jkProxy || null
+  });
+
+  laidOffCardIdsThisTurn.add(card.id);
+  permanentLaidOffIds.add(card.id);
+
+  const nextHand = myHand.filter(function (c) {
+    return c.id !== card.id;
+  });
+
+  selectedIds.delete(card.id);
+  playSoundCue("open41");
+  showToast("✅ ገቢ ሆኗል!");
+
+  await persistHandAndState(
+    nextHand,
+    null,
+    { table_melds: normalizeMeldsArray(nextMelds) }
+  );
+}
 
       window.layOffCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።"); if (!hasOpened41()) return showToast("ገቢ ለማድረግ መጀመሪያ 41 ነጥብ ወይም 3 ትሪስ ማውረድ አለብዎት።");
