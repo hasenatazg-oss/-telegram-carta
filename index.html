@@ -1929,8 +1929,8 @@ function evaluateMeldRaw(cards) {
 
 
 
-      function orderRunCardsInSequence(cards) { if (!Array.isArray(cards) || cards.length < 3) return cards.slice(); const ev = evaluateMeld(cards); return (ev.valid && Array.isArray(ev.orderedCards)) ? preserveRealJokerInCards(cards, ev.orderedCards) : cards.slice().sort(function (a, b) { return safeNum(getEffectiveCardIdentity(a).rank, 0) - safeNum(getEffectiveCardIdentity(b).rank, 0); }); }
-      function parseMultipleMeldsFromSelection(cards) { if (!Array.isArray(cards) || cards.length < 3) return null; const single = evaluateMeld(cards); if (single.valid) { const pts = safeNum(single.points, 0); return { melds: [{ type: single.type, label: single.label || single.type.toUpperCase(), points: pts, cards: preserveRealJokerInCards(cards, single.orderedCards || cards.slice()), jkProxy: single.jkProxy || null }], totalPoints: pts, meldCount: 1 }; } return null; }
+      function orderRunCardsInSequence(cards) { if (!Array.isArray(cards) || cards.length < 3) return cards.slice(); const ev = evaluateMeldRaw(cards); return (ev.valid && Array.isArray(ev.orderedCards)) ? preserveRealJokerInCards(cards, ev.orderedCards) : cards.slice().sort(function (a, b) { return safeNum(getEffectiveCardIdentity(a).rank, 0) - safeNum(getEffectiveCardIdentity(b).rank, 0); }); }
+      function parseMultipleMeldsFromSelection(cards) { if (!Array.isArray(cards) || cards.length < 3) return null; const single = evaluateMeldRaw(cards); if (single.valid) { const pts = safeNum(single.points, 0); return { melds: [{ type: single.type, label: single.label || single.type.toUpperCase(), points: pts, cards: preserveRealJokerInCards(cards, single.orderedCards || cards.slice()), jkProxy: single.jkProxy || null }], totalPoints: pts, meldCount: 1 }; } return null; }
 
       function detectRunsAndSets(cards) {
         const usedIds = new Set(), groups = [];
