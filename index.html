@@ -1990,8 +1990,16 @@ function evaluateMeldRaw(cards) {
             ownerName: myDisplayName,
             type: m.type,
             label: m.label || m.type.toUpperCase(),
-            cards: preserveRealJokerInCards(myHand, m.cards),
-            jkProxy: m.jkProxy || null
+            cards: preserveRealJokerInCards(myHand, m.cards).map(function (c) {
+  if (isRealJoker(c)) {
+    return buildStandaloneJokerMessageCard(
+      c,
+      c.jk_cargo_proxy || m.jkProxy || null
+    );
+  }
+  return c;
+}),
+jkProxy: m.jkProxy || null
           };
         });
         const nextMelds = normalizeMeldsArray((Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : []).concat(addedMelds));
