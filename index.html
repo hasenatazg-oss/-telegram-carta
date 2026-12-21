@@ -1945,13 +1945,61 @@
       };
 
       window.swapJokerWithHandCard = async function () {
-        if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።"); if (!hasOpened41()) return showToast("🚫 ጆከር መቀየር (★ ቀይር) የሚቻለው 41 ከከፈቱ በኋላ ብቻ ነው!");
-        const chosen = getSelectedCards(); if (chosen.length !== 1) return showToast("ለመቀየር 1 ካርድ ይምረጡ።"); const replacementCard = chosen[0]; if (isCardLaidOffBlocked(replacementCard, myHand.length)) return showToast("🚫 ገቢ የሆነን ካርድ መጣልም ሆነ መቀየር አይቻልም!");
-        const melds = normalizeMeldsArray(Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : []); let swappedJokerCard = null, swappedDone = false;
-        for (let mIdx = 0; mIdx < melds.length && !swappedDone; mIdx++) { const mCards = Array.isArray(melds[mIdx].cards) ? melds[mIdx].cards.slice() : []; for (let jIdx = 0; jIdx < mCards.length; jIdx++) { const targetCard = mCards[jIdx]; if (isRealJoker(targetCard)) continue; if (isWildInMeldContext(targetCard)) { const trialCards = mCards.slice(); trialCards[jIdx] = replacementCard; const ev = evaluateMeldRaw(trialCards); if (ev.valid) { swappedJokerCard = targetCard; melds[mIdx] = Object.assign({}, melds[mIdx], { cards: preserveRealJokerInCards(trialCards, ev.orderedCards || trialCards) }); swappedDone = true; break; } } } }
-        if (!swappedDone || !swappedJokerCard) return showToast("🚫 JK በ ★ ቀይር አይቀየርም ወይም የሚቀየር ጆከር አልተገኘም።");
-        const nextHand = myHand.filter(function (c) { return c.id !== replacementCard.id; }).concat([swappedJokerCard]); selectedIds.delete(replacementCard.id); playSoundCue("swap"); showToast("★ ጆከሩን በ" + cardLabel(replacementCard) + " ቀይረው ለራስዎ አደረጉት!"); await persistHandAndState(nextHand, null, { table_melds: melds });
-      };
+  if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+  if (!hasOpened41()) return showToast("🚫 ጆከር መቀየር (★ ቀይር) የሚቻለው 41 ከከፈቱ በኋላ ብቻ ነው!");
+
+  const chosen = getSelectedCards();
+  if (chosen.length !== 1) return showToast("ለመቀየር 1 ካርድ ይምረጡ።");
+
+  const replacementCard = chosen[0];
+  if (isRealJoker(replacementCard)) return showToast("🚫 JKን በ ★ ቀይር መጠቀም አይቻልም።");
+  if (isCardLaidOffBlocked(replacementCard, myHand.length)) return showToast("🚫 ገቢ የሆነን ካርድ መቀየር አይቻልም!");
+
+  const melds = normalizeMeldsArray(Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : []);
+  let swappedJokerCard = null;
+  let swappedDone = false;
+
+  for (let mIdx = 0; mIdx < melds.length && !swappedDone; mIdx++) {
+    const meld = melds[mIdx];
+    const mCards = Array.isArray(meld.cards) ? meld.cards.slice() : [];
+
+    for (let jIdx = 0; jIdx < mCards.length; jIdx++) {
+      const targetCard = mCards[jIdx];
+      if (isRealJoker(targetCard)) continue;
+      if (!isDesignatedJokerCard(targetCard)) continue;
+
+      const trialCards = mCards.slice();
+      trialCards[jIdx] = replacementCard;
+
+      const ev = evaluateMeldRaw(trialCards);
+      if (ev.valid) {
+        swappedJokerCard = normalizeCardForDisplay(targetCard);
+        melds[mIdx] = Object.assign({}, meld, {
+          type: ev.type,
+          label: ev.label,
+          cards: preserveRealJokerInCards(trialCards, ev.orderedCards || trialCards),
+          jkProxy: ev.jkProxy || null
+        });
+        swappedDone = true;
+        break;
+      }
+    }
+  }
+
+  if (!swappedDone || !swappedJokerCard) {
+    return showToast("🚫 " + cardLabel(replacementCard) + " በጠረጴዛው ላይ ያለውን የተሰየመ ጆከር አይተካም።");
+  }
+
+  const nextHand = myHand
+    .filter(function (c) { return c.id !== replacementCard.id; })
+    .concat([swappedJokerCard]);
+
+  selectedIds.delete(replacementCard.id);
+  playSoundCue("swap");
+  showToast("★ " + cardLabel(swappedJokerCard) + "ን በ" + cardLabel(replacementCard) + " ቀይረው ወሰዱ!");
+  await persistHandAndState(nextHand, null, { table_melds: melds });
+};
+
 
       window.discardCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።"); if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
