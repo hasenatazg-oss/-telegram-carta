@@ -1366,8 +1366,98 @@
         if (statusBanner) statusBanner.style.display = "none"; if (defaultActions) defaultActions.style.display = "flex"; if (incomingActions) incomingActions.style.display = "none";
       }
 
-      window.requestRematch = function () { if (!hasBotInMatch()) broadcastRematchEvent("request", { requesterKey: myPlayerKey, requesterName: myDisplayName }); window.returnToLobby(); };
-      window.respondToRematch = async function (accepted) { if (!accepted) { rematchState.declinedByName = myDisplayName; broadcastRematchEvent("decline", { declinedByName: myDisplayName }); renderEndGameOverlay(); setTimeout(function () { window.returnToLobby(); }, 600); return; } window.returnToLobby(); };
+      function startNewJokerLobbyRound(fromAccept) {
+  if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
+  const overlay = document.getElementById("endOverlay");
+  if (overlay) overlay.classList.remove("active");
+
+  rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
+  recordedWinnerForMatch = null;
+  laidOffCardIdsThisTurn.clear();
+  permanentLaidOffIds.clear();
+  drawnFromDiscardIds.clear();
+  selectedIds.clear();
+  hasOpened = false;
+  openedTrisCount = 0;
+  totalOpenedPoints = 0;
+  pickedDiscardThisTurn = false;
+  selectedJokerOverride = null;
+  jokerLockedForRound = false;
+
+  matchRoundCounter = Math.max(1, safeNum(matchRoundCounter, 0)) + 1;
+  const players = getOrderedPlayers();
+  const pickerKey = pickRandomChancePlayerKey(players);
+  jokerPickerKeyForRound = pickerKey;
+
+  if (gameState) {
+    gameState = Object.assign({}, gameState, {
+      winner_name: null,
+      table_melds: [],
+      discard_pile: [],
+      has_drawn_this_turn: false,
+      is_opening_phase: true,
+      joker_override: null,
+      joker_locked: false,
+      joker_picker_key: pickerKey,
+      round_number: matchRoundCounter
+    });
+  }
+
+  if (fromAccept && currentRoom && hasAnyOpponentInRoom()) {
+    broadcastTableUpdate({
+      room_id: currentRoom.id,
+      room_code: currentRoom.code,
+      winner_name: null,
+      table_melds: [],
+      discard_pile: [],
+      has_drawn_this_turn: false,
+      is_opening_phase: true,
+      joker_direction: drawnJokerMode || "ጎን",
+      joker_override: null,
+      joker_picker_key: pickerKey,
+      joker_locked: false,
+      round_number: matchRoundCounter,
+      go_to_joker_lobby: true,
+      room_players: roomPlayers
+    });
+  }
+
+  window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
+}
+
+window.requestRematch = function () {
+  if (hasBotInMatch()) {
+    startNewJokerLobbyRound(false);
+    return;
+  }
+  rematchState = {
+    requesterKey: myPlayerKey,
+    requesterName: myDisplayName,
+    declinedByName: null,
+    acceptedKeys: [myPlayerKey]
+  };
+  broadcastRematchEvent("request", {
+    requesterKey: myPlayerKey,
+    requesterName: myDisplayName
+  });
+  renderEndGameOverlay();
+  showToast("🔁 እንደገና የመጫወት ጥያቄ ተልኳል...");
+};
+
+window.respondToRematch = async function (accepted) {
+  if (!accepted) {
+    rematchState.declinedByName = myDisplayName;
+    broadcastRematchEvent("decline", { declinedByName: myDisplayName });
+    renderEndGameOverlay();
+    setTimeout(function () { window.returnToLobby(); }, 600);
+    return;
+  }
+  broadcastRematchEvent("accept", {
+    acceptedByKey: myPlayerKey,
+    acceptedByName: myDisplayName
+  });
+  startNewJokerLobbyRound(true);
+};
 
       window.returnToLobby = async function () {
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
