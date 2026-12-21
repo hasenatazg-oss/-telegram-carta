@@ -2051,7 +2051,7 @@ jkProxy: m.jkProxy || null
           if (options.length > 1) { openJkChoiceModal("JK በ RUN እና SET መካከል — ይምረጡ:", options, function (opt) { applyOpenMelds(opt.parsed); }); return; }
           if (options.length === 1) { await applyOpenMelds(options[0].parsed); return; }
         }
-        const parsed = parseMultipleMeldsFromSelection(chosen); if (!parsed || !parsed.melds.length) return showToast(evaluateMeld(chosen).error || "ትክክለኛ Set ወይም Run አይደለም።"); await applyOpenMelds(parsed);
+        const parsed = parseMultipleMeldsFromSelection(chosen); if (!parsed || !parsed.melds.length) return showToast(evaluateMeldRaw(chosen).error || "ትክክለኛ Set ወይም Run አይደለም።"); await applyOpenMelds(parsed);
       };
 
       async function applyLayOffToMeld(card, mIdx, nextMelds, proxyOverride) {
@@ -2065,7 +2065,7 @@ jkProxy: m.jkProxy || null
     : card;
 
   const candidate = currentMeld.cards.concat([meldCard]);
-  const ev = evaluateMeld(candidate);
+  const ev = evaluateMeldRaw(candidate);
 
   if (!ev.valid) {
     return showToast("ገቢ ማድረግ አልተቻለም።");
