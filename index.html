@@ -801,7 +801,7 @@
         if (!card || isRealJoker(card)) return false;
         const tableMelds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds : [];
         if (!tableMelds.length || laidOffCardIdsThisTurn.has(card.id) || permanentLaidOffIds.has(card.id) || drawnFromDiscardIds.has(card.id)) return false;
-        return tableMelds.some(function (m) { const base = Array.isArray(m && m.cards) ? m.cards : []; const cand = base.concat([card]); return countWildCardsInList(cand) <= MAX_WILDS_PER_MELD && evaluateMeld(cand).valid; });
+        return tableMelds.some(function (m) { const base = Array.isArray(m && m.cards) ? m.cards : []; const cand = base.concat([card]); return countWildCardsInList(cand) <= MAX_WILDS_PER_MELD && evaluateMeldRaw(cand).valid; });
       }
 
       function isCardLaidOffBlocked(card, handLen) {
