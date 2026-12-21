@@ -1037,18 +1037,31 @@
       function isJokerCard(c) { return Boolean(c && isDesignatedJokerCard(c)); }
       function isWildInMeldContext(c) { return Boolean(c && !isRealJoker(c) && isDesignatedJokerCard(c)); }
 
-      function getEffectiveCardIdentity(c) {
-        if (!c) return { suit: "clubs", rank: 1 };
-        if (isRealJoker(c)) {
-          const proxy = getJkCargoProxy(c);
-          if (proxy) return { suit: proxy.suit, rank: Number(proxy.rank) };
-          const reps = getJkRepresentedCards();
-          if (reps.length > 0) return { suit: reps[0].suit, rank: Number(reps[0].rank) };
-          const cfg = getJokerConfig();
-          return { suit: cfg.turnedCard.suit || "clubs", rank: Number(cfg.turnedCard.rank) || 1 };
-        }
-        return { suit: c.suit, rank: Number(c.rank) };
-      }
+      
+function getEffectiveCardIdentity(c) {
+  if (!c) return { suit: "clubs", rank: 1 };
+
+  if (isRealJoker(c)) {
+    const proxy = getJkCargoProxy(c);
+
+    if (proxy) {
+      return {
+        suit: proxy.suit,
+        rank: Number(proxy.rank)
+      };
+    }
+
+    // Real Joker ወኪል ካልተመደበለት
+    // ሌላ ካርድን በራሱ አይወክልም።
+    return { suit: "joker", rank: 0 };
+  }
+
+  return {
+    suit: c.suit,
+    rank: Number(c.rank)
+  };
+}
+
       function getJkPointValue(representedCard, isAceLowRun) { if (!representedCard) return 0; const r = Number(representedCard.rank); if (r === 1) return isAceLowRun ? 1 : 11; if (r >= 11) return 10; return r; }
 
       function renderJokerPreTable() {
