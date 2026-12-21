@@ -1024,11 +1024,14 @@
 
       function getDesignatedJokerCards() { const cfg = getJokerConfig(), designated = []; cfg.allowedSuits.forEach(function (s) { cfg.rankList.forEach(function (r) { designated.push({ suit: s, rank: r }); }); }); return designated; }
       function getJkRepresentedCards() {
-        const cfg = getJokerConfig(), designated = getDesignatedJokerCards(), result = [], seen = new Set();
-        if (cfg.direction === "ላይና ታች") { const suit = cfg.turnedCard.suit || "diamonds"; cfg.rankList.forEach(function (r) { const key = suit + "_" + Number(r); if (!seen.has(key)) { seen.add(key); result.push({ suit: suit, rank: Number(r), is_jk_cargo_proxy: true }); } }); return result; }
-        designated.forEach(function (d) { const color = isRedSuit(d.suit) ? "red" : "black"; SUITS.filter(function (s) { return (isRedSuit(s) ? "red" : "black") === color; }).forEach(function (s) { const key = s + "_" + Number(d.rank); if (!seen.has(key)) { seen.add(key); result.push({ suit: s, rank: Number(d.rank), is_jk_cargo_proxy: true }); } }); });
-        return result;
-      }
+  return getDesignatedJokerCards().map(function (card) {
+    return {
+      suit: card.suit,
+      rank: Number(card.rank),
+      is_jk_cargo_proxy: true
+    };
+  });
+}
 
       function isDesignatedJokerCard(c) { if (!c || isRealJoker(c)) return false; return getDesignatedJokerCards().some(function (d) { return d.suit === c.suit && Number(d.rank) === Number(c.rank); }); }
       function isJokerCard(c) { return Boolean(c && isDesignatedJokerCard(c)); }
