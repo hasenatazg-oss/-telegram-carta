@@ -1717,6 +1717,7 @@ function evaluateMeldRaw(cards) {
   }
 
 
+  
   // RUN CHECK
   for (const highAce of [false, true]) {
     const mapped = naturalCards.map(c => ({
@@ -1748,26 +1749,88 @@ function evaluateMeldRaw(cards) {
 
       if (missing.length !== wildCount) continue;
 
-      const assignments = wildCards.map((c, i) => ({
-        card: c,
-        suit: suit,
-        rank: missing[i] === 14 ? 1 : missing[i]
-      }));
+      const assignments = [];
+      let foundRun = null;
 
-      const realAssignment = assignments.find(x => isRealJoker(x.card));
+      function tryRunAssignments(index, usedRanks) {
+        if (foundRun) return;
 
-      if (
-        realAssignment &&
-        !isAllowedRealProxy(realAssignment.suit, realAssignment.rank)
-      ) continue;
+        if (index >= wildCards.length) {
+          const realAssignment = assignments.find(x =>
+            isRealJoker(x.card)
+          );
+
+          if (realAssignment) {
+            if (
+              !isAllowedRealProxy(
+                realAssignment.suit,
+                realAssignment.rank
+              )
+            ) return;
+
+            const requestedProxy = getJkCargoProxy(
+              realAssignment.card
+            );
+
+            if (
+              requestedProxy &&
+              (
+                requestedProxy.suit !== realAssignment.suit ||
+                Number(requestedProxy.rank) !==
+                  Number(realAssignment.rank)
+              )
+            ) return;
+          }
+
+          foundRun = assignments.map(x => ({
+            card: x.card,
+            suit: x.suit,
+            rank: x.rank
+          }));
+
+          return;
+        }
+
+        const currentCard = wildCards[index];
+
+        for (const missingRank of missing) {
+          if (usedRanks.has(missingRank)) continue;
+
+          const actualRank = missingRank === 14
+            ? 1
+            : missingRank;
+
+          assignments.push({
+            card: currentCard,
+            suit: suit,
+            rank: actualRank
+          });
+
+          usedRanks.add(missingRank);
+          tryRunAssignments(index + 1, usedRanks);
+          usedRanks.delete(missingRank);
+          assignments.pop();
+
+          if (foundRun) return;
+        }
+      }
+
+      tryRunAssignments(0, new Set());
+
+      if (!foundRun) continue;
 
       const byRank = {};
+
       mapped.forEach(x => {
         byRank[x.rank] = x.card;
       });
 
-      missing.forEach((r, i) => {
-        byRank[r] = wildCards[i];
+      foundRun.forEach(x => {
+        const mappedRank = highAce && Number(x.rank) === 1
+          ? 14
+          : Number(x.rank);
+
+        byRank[mappedRank] = x.card;
       });
 
       const ordered = [];
@@ -1781,6 +1844,10 @@ function evaluateMeldRaw(cards) {
       }
 
       if (ordered.length !== cards.length) continue;
+
+      const realAssignment = foundRun.find(x =>
+        isRealJoker(x.card)
+      );
 
       const aceLow = !highAce && start === 1;
       let points = 0;
@@ -1799,9 +1866,12 @@ function evaluateMeldRaw(cards) {
         points: safeNum(points, 0),
         orderedCards: preserveRealJokerInCards(cards, ordered),
         jkProxy: realAssignment
-          ? { suit: realAssignment.suit, rank: realAssignment.rank }
+          ? {
+              suit: realAssignment.suit,
+              rank: realAssignment.rank
+            }
           : null,
-        jkProxies: assignments
+        jkProxies: foundRun
       };
     }
   }
@@ -1812,6 +1882,7 @@ function evaluateMeldRaw(cards) {
     error: "ትክክለኛ Set ወይም Run አይደለም።"
   };
 }
+
 
 
 
