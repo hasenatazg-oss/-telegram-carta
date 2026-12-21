@@ -774,8 +774,16 @@
       }
       window.closeJkChoiceModal = function () { pendingJkChoiceCallback = null; const modal = document.getElementById("jkChoiceModal"); if (modal) modal.classList.remove("active"); };
 
-      function canCardLegallyLayOffAnyMeld(card) {
-  if (!card || isRealJoker(card)) return false;
+      function syncLaidOffIdsFromHand(cards) {
+  (Array.isArray(cards) ? cards : []).forEach(function (c) {
+    if (!c || !c.id) return;
+    if (c.laid_off_this_turn || c.was_laid_off || c.is_laid_off) {
+      laidOffCardIdsThisTurn.add(c.id);
+      permanentLaidOffIds.add(c.id);
+    }
+  });
+}
+
 
   const tableMelds = Array.isArray(gameState && gameState.table_melds)
     ? gameState.table_melds
