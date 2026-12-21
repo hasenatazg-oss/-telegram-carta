@@ -2114,7 +2114,7 @@ jkProxy: m.jkProxy || null
 
       if (
         countWildCardsInList(candidate) <= MAX_WILDS_PER_MELD &&
-        evaluateMeld(candidate).valid
+        evaluateMeldRaw(candidate).valid
       ) {
         options.push({
           mIdx: idx,
