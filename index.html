@@ -1576,16 +1576,40 @@ window.respondToRematch = async function (accepted) {
       }
 
       function subscribeToRoom(roomId) {
-        if (!sb || !roomId) return;
-        try {
-          if (roomChannel) sb.removeChannel(roomChannel);
-          roomChannel = sb.channel("room-" + roomId, { config: { broadcast: { self: false } } })
-            .on("broadcast", { event: "chat_message" }, function (msg) { appendIncomingChatMessage(msg && msg.payload ? msg.payload : null, false); })
-            .on("broadcast", { event: "rematch_action" }, function (msg) { const p = msg && msg.payload ? msg.payload : {}; if (p.action === "request") { rematchState = { requesterKey: p.fromKey, requesterName: p.requesterName || p.fromName || "ተጫዋች", declinedByName: null, acceptedKeys: [p.fromKey] }; renderEndGameOverlay(); } else if (p.action === "decline") { rematchState.declinedByName = p.declinedByName || p.fromName || "ተጫዋች"; renderEndGameOverlay(); setTimeout(function () { window.returnToLobby(); }, 600); } })
-            .on("broadcast", { event: "table_move" }, function (msg) { applyTableMovePayload(msg && msg.payload ? msg.payload : {}); })
-            .subscribe();
-        } catch (e) {}
-      }
+  if (!sb || !roomId) return;
+  try {
+    if (roomChannel) sb.removeChannel(roomChannel);
+    roomChannel = sb.channel("room-" + roomId, { config: { broadcast: { self: false } } })
+      .on("broadcast", { event: "chat_message" }, function (msg) {
+        appendIncomingChatMessage(msg && msg.payload ? msg.payload : null, false);
+      })
+      .on("broadcast", { event: "rematch_action" }, function (msg) {
+        const p = msg && msg.payload ? msg.payload : {};
+        if (p.action === "request") {
+          rematchState = {
+            requesterKey: p.fromKey,
+            requesterName: p.requesterName || p.fromName || "ተጫዋች",
+            declinedByName: null,
+            acceptedKeys: [p.fromKey]
+          };
+          renderEndGameOverlay();
+        } else if (p.action === "accept") {
+          if (rematchState.requesterKey === myPlayerKey || p.acceptedByKey !== myPlayerKey) {
+            startNewJokerLobbyRound(false);
+          }
+        } else if (p.action === "decline") {
+          rematchState.declinedByName = p.declinedByName || p.fromName || "ተጫዋች";
+          renderEndGameOverlay();
+          setTimeout(function () { window.returnToLobby(); }, 600);
+        }
+      })
+      .on("broadcast", { event: "table_move" }, function (msg) {
+        applyTableMovePayload(msg && msg.payload ? msg.payload : {});
+      })
+      .subscribe();
+  } catch (e) {}
+}
+
 
       window.syncAllFromServer = async function () { await announceOnlinePresence(currentRoom ? currentRoom.code : null); await readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); refreshBadge(); autoArrangeHand(true); renderAll(); };
       async function announceRoomToLobby(roomObj) { if (!presenceChannel || !roomObj || roomObj.is_private) return; try { await presenceChannel.send({ type: "broadcast", event: "public_room_announced", payload: { id: roomObj.id, code: roomObj.code, max_players: roomObj.max_players, joined_count: roomObj.joined_count, status: roomObj.status || "waiting", created_at: roomObj.created_at || new Date().toISOString() } }); } catch (e) {} }
