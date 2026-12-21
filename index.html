@@ -2037,29 +2037,31 @@ jkProxy: m.jkProxy || null
         const parsed = parseMultipleMeldsFromSelection(chosen); if (!parsed || !parsed.melds.length) return showToast(evaluateMeld(chosen).error || "ትክክለኛ Set ወይም Run አይደለም።"); await applyOpenMelds(parsed);
       };
 
-      async function applyLayOffToMeld(card, mIdx, nextMelds) {
+      async function applyLayOffToMeld(card, mIdx, nextMelds, proxyOverride) {
   const currentMeld = nextMelds[mIdx];
-  const candidate = currentMeld.cards.concat([card]);
 
+  const meldCard = isRealJoker(card)
+    ? buildStandaloneJokerMessageCard(
+        card,
+        proxyOverride || card.jk_cargo_proxy || null
+      )
+    : card;
+
+  const candidate = currentMeld.cards.concat([meldCard]);
   const ev = evaluateMeld(candidate);
-  if (!ev.valid) return showToast("ገቢ ማድረግ አልተቻለም።");
+
+  if (!ev.valid) {
+    return showToast("ገቢ ማድረግ አልተቻለም።");
+  }
 
   const finalCards = preserveRealJokerInCards(
     candidate,
     ev.orderedCards || candidate
-  ).map(function (c) {
-    if (isRealJoker(c)) {
-      return buildStandaloneJokerMessageCard(
-        c,
-        c.jk_cargo_proxy || currentMeld.jkProxy || ev.jkProxy || null
-      );
-    }
-    return c;
-  });
+  );
 
   nextMelds[mIdx] = Object.assign({}, currentMeld, {
     cards: finalCards,
-    jkProxy: ev.jkProxy || currentMeld.jkProxy || null
+    jkProxy: proxyOverride || ev.jkProxy || currentMeld.jkProxy || null
   });
 
   laidOffCardIdsThisTurn.add(card.id);
