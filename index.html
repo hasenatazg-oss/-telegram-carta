@@ -2491,6 +2491,33 @@ function getJokerReplacementForSet(cards, jokerRank = 6, allowedSuits = ["spades
       : "JK ምንም suit መተካት አይችልም"
   };
 }
+function assignJokersInSet(cards, rank = 4, allowedSuits = ["spades", "hearts", "diamonds", "clubs"]) {
+  const sym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
+  const list = Array.isArray(cards) ? cards : [];
+
+  const used = new Set(
+    list
+      .filter(c => c && !c.isJoker && Number(c.rank) === Number(rank))
+      .map(c => c.suit)
+  );
+
+  const assignments = [];
+  for (const card of list) {
+    if (!card || !card.isJoker) continue;
+    const pick = (allowedSuits || []).find(s => !used.has(s)) || null;
+    if (pick) {
+      used.add(pick);
+      assignments.push({ card, suit: pick, label: `${rank}${sym[pick]}` });
+    } else {
+      assignments.push({ card, suit: null, label: "JK" });
+    }
+  }
+
+  return {
+    assignments,
+    summary: assignments.map(a => a.label).join(" + ")
+  };
+}
 
 
   </script>
