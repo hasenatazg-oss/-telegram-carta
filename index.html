@@ -2602,6 +2602,38 @@ function resolveRunWithWildcards(cards, designatedJoker = { rank: 2, suits: ["di
     preview: assignments.map(a => a.label).join(" , ")
   };
 }
+function resolveSetWithMultipleJokers(cards, rank = 5, allowedSuits = ["spades", "clubs"]) {
+  const sym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
+  const list = Array.isArray(cards) ? cards : [];
+
+  const nonJokers = list.filter(c => c && !c.isJoker);
+  const jokers = list.filter(c => c && c.isJoker);
+
+  const usedSuits = new Set(nonJokers.map(c => c.suit));
+  const assigned = [];
+
+  for (const jk of jokers) {
+    const pick = (allowedSuits || []).find(s => !usedSuits.has(s)) || null;
+    if (pick) {
+      usedSuits.add(pick);
+      assigned.push({ card: jk, suit: pick, label: `JK=${rank}${sym[pick]}` });
+    } else {
+      assigned.push({ card: jk, suit: null, label: "JK (no suit)" });
+    }
+  }
+
+  const allAssigned = assigned.every(a => a.suit !== null);
+  const totalCount = nonJokers.length + assigned.filter(a => a.suit !== null).length;
+
+  return {
+    valid: allAssigned && totalCount >= 3,
+    assigned,
+    preview: [
+      ...nonJokers.map(c => `${c.rank}${sym[c.suit] || ""}`),
+      ...assigned.map(a => a.label)
+    ].join(" + ")
+  };
+}
 
 
   </script>
