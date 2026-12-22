@@ -1741,7 +1741,7 @@
             .subscribe();
         } catch (e) {}
       }
-      Window.syncAllFromServer = async function () { await announceOnlinePresence(currentRoom ? currentRoom.code : null); await readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); refreshBadge(); autoArrangeHand(true); renderAll(); };
+      window.syncAllFromServer = async function () { await announceOnlinePresence(currentRoom ? currentRoom.code : null); await readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); refreshBadge(); autoArrangeHand(true); renderAll(); };
       async function announceRoomToLobby(roomObj) { if (!presenceChannel || !roomObj || roomObj.is_private) return; try { await presenceChannel.send({ type: "broadcast", event: "public_room_announced", payload: { id: roomObj.id, code: roomObj.code, max_players: roomObj.max_players, joined_count: roomObj.joined_count, status: roomObj.status || "waiting", created_at: roomObj.created_at || new Date().toISOString() } }); } catch (e) {} }
 
       window.createGameRoom = async function (isPrivate) {
