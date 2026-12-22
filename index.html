@@ -350,6 +350,63 @@
     .winner-meld-row .card.mini:first-child { margin-left: 0; }
     .rematch-status-banner { margin: 8px 0; padding: 7px 9px; border-radius: 9px; background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.4); color: #fde68a; font-size: 11px; font-weight: 800; }
     .end-actions { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+    .lobby-stats-strip {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  text-align: center !important;
+  padding: 10px !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(245, 197, 66, 0.22) !important;
+  margin: 8px 0 !important;
+}
+
+.lobby-stats-strip > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+}
+
+.lobby-stats-strip strong {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #facc15 !important;
+  line-height: 1.1 !important;
+}
+
+.lobby-stats-strip span {
+  font-size: 11px !important;
+  color: #cbe7d8 !important;
+  line-height: 1.2 !important;
+}
+
+.lobby-tabs {
+  display: flex !important;
+  gap: 6px !important;
+  margin-bottom: 8px !important;
+}
+
+.lobby-tab {
+  flex: 1 !important;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #d1fae5 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+.lobby-tab.active {
+  background: rgba(16, 185, 129, 0.24) !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
+}
+
   </style>
 </head>
 <body>
