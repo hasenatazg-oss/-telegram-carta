@@ -365,19 +365,18 @@
       </div>
     </div>
 
-    <div class="invite-modal-backdrop" id="incomingInviteModal">
-      <div class="invite-modal-card">
-        <div style="font-size:15px;font-weight:900;color:var(--gold);margin-bottom:6px;">📩 የመግባት ጥያቄ</div>
-        <div id="incomingInviteFromText" style="font-size:12px;font-weight:800;color:#ecfdf5;margin-bottom:6px;">ተጫዋች Join ብሎ ጠይቆዎታል</div>
-        <div id="incomingInviteTimer" style="font-size:13px;font-weight:900;color:#fde68a;margin-bottom:12px;">⏱ 60s</div>
-        <div style="display:flex;gap:8px;justify-content:center;">
-          <button type="button" class="btn-primary" style="flex:1;" onclick="respondToJoinInvite(true)">✅ Accept</button>
-          <button type="button" class="btn-secondary" style="flex:1;background:#991b1b;border-color:#fca5a5;" onclick="respondToJoinInvite(false)">❌ አልቀበልም</button>
+        <section id="homeScreen" class="screen active">
+      <header class="top-bar">
+        <div class="brand-title"><span>🃏</span><span>ካርታ ኮንከር</span></div>
+        <div class="top-actions">
+          <div class="user-pill" id="tgUserBadge"><span class="dot offline"></span><span>Player • Online (1)</span></div>
+          <button type="button" class="mini-btn" id="soundToggleHome" onclick="toggleSoundCue()">🔊</button>
+          <button type="button" class="mini-btn" onclick="goFullscreen()">⛶</button>
+          <button type="button" class="mini-btn" onclick="syncAllFromServer()">↻</button>
         </div>
-      </div>
-    </div>
+      </header>
 
-    <section <div class="lobby-wrap">
+      <div class="lobby-wrap">
         <div class="lobby-card">
           <div class="count-grid">
             <button type="button" class="count-btn active" data-count="2" onclick="selectPlayerCount(2)">2P</button>
@@ -446,6 +445,8 @@
           </div>
         </div>
       </div>
+    </section>
+
 
     </section>
 
