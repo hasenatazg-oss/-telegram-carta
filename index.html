@@ -2292,6 +2292,101 @@ window.respondToRematch = async function (accepted) {
 
       renderSoundToggleUI(); startOnlinePresenceChannel(); subscribeToLobby(); announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); renderRooms(); renderAll();
     })();
+    /* Clean Lobby Layout */
+.lobby-wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lobby-card {
+  background: rgba(15, 31, 24, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 16px;
+  padding: 12px;
+  backdrop-filter: blur(8px);
+}
+
+.lobby-hero-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border: none;
+}
+
+.lobby-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lobby-code-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lobby-code-row input {
+  flex: 1;
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.lobby-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.lobby-stats-strip strong {
+  display: block;
+  font-size: 15px;
+  color: #facc15;
+}
+
+.lobby-stats-strip span {
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+.lobby-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.lobby-tab {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #d1fae5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lobby-tab.active {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #34d399;
+  color: #fff;
+}
+
   </script>
 </body>
 </html>
