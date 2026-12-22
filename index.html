@@ -2687,6 +2687,60 @@ function buildSelectionPreviewText(selectedCards, jokerRank = 4, allowedSuits = 
 
   return "";
 }
+function updateSelectedPointsText() {
+  const chosen = typeof getSelectedCards === "function" ? getSelectedCards() : [];
+  const safePts = typeof safeNum === "function" ? safeNum(totalOpenedPoints, 0) : (Number(totalOpenedPoints) || 0);
+  const safeTris = typeof safeNum === "function" ? safeNum(openedTrisCount, 0) : (Number(openedTrisCount) || 0);
+
+  if (!chosen.length) {
+    setText("selectedSummary", "ተመርጠዋል: 0");
+    return;
+  }
+
+  // 1) አንድ JK ብቻ ሲመረጥ
+  if (chosen.length === 1 && typeof isRealJoker === "function" && isRealJoker(chosen[0])) {
+    const reps = typeof getJkRepresentedCards === "function" ? getJkRepresentedCards() : [];
+    const repText = reps.map(function (d) {
+      return (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "");
+    }).join("/");
+    setText("selectedSummary", "JK → " + (repText || "-"));
+    return;
+  }
+
+  // 2) የ Set/Joker preview ቅድሚያ (RUN በስህተት እንዳይታይ)
+  const activeJokerRank = Number(window.currentJokerRank || window.jokerRank || 4);
+  const activeJokerSuits = Array.isArray(window.currentJokerSuits) && window.currentJokerSuits.length
+    ? window.currentJokerSuits
+    : ["spades", "clubs", "diamonds", "hearts"];
+
+  const customPreview = typeof buildSelectionPreviewText === "function"
+    ? buildSelectionPreviewText(chosen, activeJokerRank, activeJokerSuits)
+    : "";
+
+  if (customPreview) {
+    setText("selectedSummary", customPreview);
+    return;
+  }
+
+  // 3) ነባር multi-meld parser (RUN / SET)
+  const multi = typeof parseMultipleMeldsFromSelection === "function"
+    ? parseMultipleMeldsFromSelection(chosen)
+    : null;
+
+  if (multi && Array.isArray(multi.melds) && multi.melds.length > 0) {
+    const mPts = typeof safeNum === "function" ? safeNum(multi.totalPoints, 0) : (Number(multi.totalPoints) || 0);
+    const mCount = typeof safeNum === "function" ? safeNum(multi.meldCount, 1) : (Number(multi.meldCount) || 1);
+    const label = multi.melds[0].label || String(multi.melds[0].type || "").toUpperCase();
+
+    setText(
+      "selectedSummary",
+      label + " +" + mPts + " (" + (safeTris + mCount) + "/3 ትሪስ • " + (safePts + mPts) + "/41)"
+    );
+    return;
+  }
+
+  setText("selectedSummary", "ተመርጠዋል: " + chosen.length);
+}
 
 
   </script>
