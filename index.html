@@ -479,44 +479,6 @@
       letter-spacing: 0.4px;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
     }
-    /* ከመስመር 481 በኋላ ጨምር */
-.felt-arena {
-  overflow: visible; /* የበራሪ ካርዶች እንዳይቆረጡ */
-}
-
-.deal-flight-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 75;
-}
-
-.deal-flying-card {
-  position: fixed;
-  width: var(--card-w, 56px);
-  height: var(--card-h, 80px);
-  border-radius: 7px;
-  border: 1.5px solid rgba(255, 240, 179, 0.9);
-  background: repeating-linear-gradient(
-    45deg,
-    #2563eb,
-    #2563eb 4px,
-    #1e3a8a 4px,
-    #1e3a8a 8px
-  );
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
-  transform: translate(-50%, -50%) scale(0.92);
-  transition:
-    left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease;
-}
-
-.trump-slot {
-  z-index: 40;
-}
-
   </style>
 </head>
 <body>
