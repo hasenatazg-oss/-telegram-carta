@@ -2518,6 +2518,90 @@ function assignJokersInSet(cards, rank = 4, allowedSuits = ["spades", "hearts", 
     summary: assignments.map(a => a.label).join(" + ")
   };
 }
+function resolveRunWithWildcards(cards, designatedJoker = { rank: 2, suits: ["diamonds", "hearts"] }) {
+  const sym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" };
+  const list = Array.isArray(cards) ? cards : [];
+
+  const isDesignatedWild = (c) =>
+    c && !c.isJoker &&
+    Number(c.rank) === Number(designatedJoker.rank) &&
+    (designatedJoker.suits || []).includes(c.suit);
+
+  const fixed = list.filter(c => c && !c.isJoker && !isDesignatedWild(c));
+  const wilds = list.filter(c => c && (c.isJoker || isDesignatedWild(c)));
+
+  if (!fixed.length) return { valid: false, assignments: [] };
+
+  const suit = fixed[0].suit;
+  if (!fixed.every(c => c.suit === suit)) return { valid: false, assignments: [] };
+
+  const usedRanks = new Set(fixed.map(c => Number(c.rank)));
+  const assignments = [];
+
+  // 1) መጀመሪያ JK ካለ የተሰየመውን ጆከር ካርድ ይወክላል
+  for (const c of wilds) {
+    if (c.isJoker) {
+      const repSuit = (designatedJoker.suits || []).includes(suit)
+        ? suit
+        : (designatedJoker.suits || [])[0];
+      assignments.push({
+        card: c,
+        role: "jk_as_designated",
+        rank: designatedJoker.rank,
+        suit: repSuit,
+        label: `JK=${designatedJoker.rank}${sym[repSuit]}`
+      });
+    }
+  }
+
+  // 2) ከዚያ የ designated wildcard ካርዶች (እንደ 2♦) የቀረውን run ክፍተት ይሞላሉ
+  const fixedRanks = fixed.map(c => Number(c.rank)).sort((a, b) => a - b);
+  let low = fixedRanks[0];
+  let high = fixedRanks[fixedRanks.length - 1];
+
+  for (const c of wilds) {
+    if (!c.isJoker) {
+      let targetRank = null;
+      if (!usedRanks.has(high + 1) && high + 1 <= 13) {
+        targetRank = ++high;
+      } else if (!usedRanks.has(low - 1) && low - 1 >= 1) {
+        targetRank = --low;
+      } else {
+        // ክፍተት ካለ መሃል ላይ ፈልግ
+        for (let r = low + 1; r < high; r++) {
+          if (!usedRanks.has(r)) {
+            targetRank = r;
+            break;
+          }
+        }
+      }
+      if (targetRank !== null) {
+        usedRanks.add(targetRank);
+        assignments.push({
+          card: c,
+          role: "wildcard_fill",
+          rank: targetRank,
+          suit,
+          label: `${c.rank}${sym[c.suit]}→${targetRank}${sym[suit]}`
+        });
+      }
+    }
+  }
+
+  const allRanks = [
+    ...fixedRanks,
+    ...assignments.filter(a => a.role === "wildcard_fill").map(a => a.rank)
+  ].sort((a, b) => a - b);
+
+  const valid = allRanks.every((r, i) => i === 0 || r === allRanks[i - 1] + 1);
+
+  return {
+    valid,
+    suit,
+    assignments,
+    preview: assignments.map(a => a.label).join(" , ")
+  };
+}
 
 
   </script>
