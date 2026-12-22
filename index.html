@@ -377,23 +377,8 @@
       </div>
     </div>
 
-    <section id="homeScreen" class="screen active">
-      <header class="top-bar">
-        <div class="brand-title"><span>🃏</span><span>ካርታ ኮንከር</span></div>
-        <div class="top-actions">
-          <div class="user-pill" id="tgUserBadge"><span class="dot offline"></span><span>Player • Online (1)</span></div>
-          <button type="button" class="mini-btn" id="soundToggleHome" onclick="toggleSoundCue()">🔊</button>
-          <button type="button" class="mini-btn" onclick="goFullscreen()">⛶</button>
-          <button type="button" class="mini-btn" onclick="syncAllFromServer()">↻</button>
-        </div>
-      </header>
-
-      <div class="lobby-scroll">
-        <div class="panel">
-          <div class="panel-title">
-            <span>♠ ♥ የተጫዋቾች ብዛት &amp; ደረጃ</span>
-            <span id="selectedCountLabel" style="font-size:10px;color:var(--text-muted);">2P (54)</span>
-          </div>
+    <section <div class="lobby-wrap">
+        <div class="lobby-card">
           <div class="count-grid">
             <button type="button" class="count-btn active" data-count="2" onclick="selectPlayerCount(2)">2P</button>
             <button type="button" class="count-btn" data-count="3" onclick="selectPlayerCount(3)">3P</button>
@@ -401,15 +386,18 @@
             <button type="button" class="count-btn" data-count="5" onclick="selectPlayerCount(5)">5P</button>
           </div>
           <div class="bot-diff-row">
-            <button type="button" class="bot-diff-btn" data-bot-diff="easy" onclick="selectBotDifficulty('easy')">🟢 ቀላል (Easy)</button>
+            <button type="button" class="bot-diff-btn" data-bot-diff="easy" onclick="selectBotDifficulty('easy')">🟢 ቀላል</button>
             <button type="button" class="bot-diff-btn active" data-bot-diff="medium" onclick="selectBotDifficulty('medium')">🟡 መካከለኛ</button>
-            <button type="button" class="bot-diff-btn" data-bot-diff="hard" onclick="selectBotDifficulty('hard')">🔴 ከባድ (Hard)</button>
+            <button type="button" class="bot-diff-btn" data-bot-diff="hard" onclick="selectBotDifficulty('hard')">🔴 ከባድ</button>
           </div>
-          <button type="button" class="btn-bot" onclick="startSoloVsComputer()">🤖 ከኮምፒተር ጋር ተጫወት (Solo vs Bot)</button>
-          <div class="btn-row">
+
+          <button type="button" class="lobby-hero-btn" style="margin-top:8px;" onclick="startSoloVsComputer()">🤖 ከኮምፒተር ጋር ተጫወት</button>
+
+          <div class="lobby-actions-row">
             <button type="button" class="btn-primary" onclick="createGameRoom(false)">ክፍል ክፈት</button>
             <button type="button" class="btn-gold" onclick="createGameRoom(true)">Private ኮድ</button>
           </div>
+
           <div id="privateInviteBox" style="display:none;margin-top:6px;padding:7px 8px;border-radius:9px;background:rgba(245,197,66,0.12);border:1px solid rgba(245,197,66,0.35);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
               <span id="privateCodeDisplay" style="font-size:12px;font-weight:900;color:var(--gold);">ኮድ: ------</span>
@@ -421,53 +409,44 @@
             </div>
             <div id="privateInviteHint" style="font-size:9.5px;color:var(--text-muted);margin-top:4px;"></div>
           </div>
-          <div class="join-row">
+
+          <div class="lobby-code-row">
             <input id="roomCodeInput" class="code-input" type="text" maxlength="8" placeholder="ኮድ አስገባ" />
             <button type="button" class="btn-secondary" onclick="joinByCode()">ግባ</button>
           </div>
           <div class="status-note" id="roomStatusText"></div>
-
-          <div class="stats-strip">
-            <div class="stat-box"><div class="stat-num" id="statWinsVal">0</div><div class="stat-lbl">ድል (Wins)</div></div>
-            <div class="stat-box"><div class="stat-num" id="statLossesVal">0</div><div class="stat-lbl">ሽንፈት (Losses)</div></div>
-            <div class="stat-box"><div class="stat-num" id="statWinRateVal">0%</div><div class="stat-lbl">የማሸነፍ መጠን</div></div>
-          </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-title">
-            <span id="onlineUsersCountLabel">🟢 ኦንላይን ያሉ (1)</span>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span id="onlinePresenceHint" style="font-size:9.5px;color:#86efac;">በራሱ እየታደሰ ነው</span>
-              <button type="button" class="mini-btn" onclick="refreshOnlineUsersNow()">↻ አድስ</button>
-            </div>
-          </div>
-          <div class="online-users-list" id="onlineUsersList">
-            <div class="empty-box" style="padding:6px;">ሌላ ተጫዋች ኦንላይን ሲገባ እዚህ ይታያል — ወይም «🤖 ከኮምፒተር ጋር ተጫወት» ይጫኑ።</div>
-          </div>
+        <div class="lobby-stats-strip">
+          <div><strong id="statWinsVal">0</strong><span>ድል</span></div>
+          <div><strong id="statLossesVal">0</strong><span>ሽንፈት</span></div>
+          <div><strong id="statWinRateVal">0%</strong><span>ማሸነፍ</span></div>
         </div>
 
-        <div class="panel">
-          <div class="panel-title">
-            <span id="waitingRoomsTitle">♦ የሚጠብቁ ቦታዎች (0 • 0P)</span>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span id="totalWaitingPlayersText" style="font-size:9.5px;color:var(--gold);">⏳ የሚጠብቁ ተጫዋቾች: 0</span>
-              <button type="button" class="mini-btn" onclick="cleanupStaleWaitingRooms()">🧹 አጽዳ</button>
-            </div>
+        <div class="lobby-card">
+          <div class="lobby-tabs">
+            <button type="button" class="lobby-tab active" id="tabOnlineBtn" onclick="switchLobbyTab('online', this)">🟢 ኦንላይን</button>
+            <button type="button" class="lobby-tab" id="tabWaitingBtn" onclick="switchLobbyTab('waiting', this)">⏳ የሚጠብቁ</button>
+            <button type="button" class="lobby-tab" onclick="toggleLobbyRules()">♠ ሕጎች</button>
           </div>
-          <div class="room-list" id="availableRoomsList">
-            <div class="empty-box">♠ ♥ ኦንላይን ካለ ሰው «Join» ይጠይቁ ወይም «🤖 Bot» ይጫኑ</div>
-          </div>
-        </div>
 
-        <div class="panel rules-box">
-          <div class="panel-title"><span>♣ የCONQUER 41 ህጎች</span></div>
-          <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)።</p>
-          <p><b>2. የጆከር ሎቢ በዕጣ：</b> በእያንዳንዱ ዙር በዕጣ የተመረጠው ተጫዋች ይሰይማል፤ ከዚያ ሁለቱም በአንድ ጊዜ ወደ ጠረጴዛ ይገባሉ።</p>
-          <p><b>3. JK ህግ：</b> JK በSet/Run ውስጥ እስከ 3 wild ገደብ ድረስ የሚያስፈልገውን ካርድ (እንደ Q♣/Q♠/Q♦ ወዘተ) ወክሎ መግባት ይችላል።</p>
-          <p><b>4. ሰከንድ：</b> ጨዋታው የሚያልቀው <b>ሰከንዱ (90s) ሲያልቅ ብቻ</b> ነው።</p>
+          <div id="onlinePlayersBox">
+            <div class="online-users-list" id="onlineUsersList"></div>
+          </div>
+
+          <div id="waitingSeatsBox" style="display:none;">
+            <div class="room-list" id="availableRoomsList"></div>
+          </div>
+
+          <div id="lobbyRulesBox" class="rules-box" style="display:none;margin-top:6px;">
+            <p><b>1. ካርድና JK：</b> 2P = 54 ካርድ (1 ዴክ + 2 JK)፣ 3–5P = 108 ካርድ (2 ዴክ + 4 JK)።</p>
+            <p><b>2. የጆከር ሎቢ：</b> በዕጣ የተመረጠው ይሰይማል፤ ሁለቱም ወደ ጠረጴዛ ይገባሉ።</p>
+            <p><b>3. JK ህግ：</b> በSet/Run ውስጥ እስከ 3 wild ገደብ የሚያስፈልገውን ካርድ ይወክላል።</p>
+            <p><b>4. ሰከንድ：</b> 90s ሲያልቅ ጨዋታው ያበቃል።</p>
+          </div>
         </div>
       </div>
+
     </section>
 
     <section id="waitScreen" class="screen">
