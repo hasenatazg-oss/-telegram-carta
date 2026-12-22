@@ -2033,13 +2033,7 @@ window.respondToRematch = async function (accepted) {
       };
 
 
-          if (options.length > 1) { openJkChoiceModal("JK የሚወክለውን ጥምረት ይምረጡ:", options, function (opt) { applyOpenMelds(opt.parsed); }); return; }
-          if (options.length === 1) { await applyOpenMelds(options[0].parsed); return; }
-        }
-        const parsed = parseMultipleMeldsFromSelection(chosen); if (!parsed || !parsed.melds.length) return showToast(evaluateMeldRaw(chosen).error || "ትክክለኛ Set ወይም Run አይደለም።"); await applyOpenMelds(parsed);
-      };
-
-      async function applyLayOffToMeld(card, mIdx, nextMelds, proxyOverride) {
+        async function applyLayOffToMeld(card, mIdx, nextMelds, proxyOverride) {
         const currentMeld = nextMelds[mIdx];
         const meldCard = isRealJoker(card) ? buildStandaloneJokerMessageCard(card, proxyOverride || card.jk_cargo_proxy || null) : card;
         const candidate = currentMeld.cards.concat([meldCard]);
