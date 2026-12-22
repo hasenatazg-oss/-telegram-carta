@@ -2472,6 +2472,25 @@ function chooseSmartBotDiscard(hand, difficulty, seenDiscards) {
 
   return sameRank >= 2 || nearSuit >= 2;
 }
+function getJokerReplacementForSet(cards, jokerRank = 6, allowedSuits = ["spades", "clubs"]) {
+  const sym = { spades: "♠", hearts: "♥", clubs: "♣", diamonds: "♦" };
+  const usedSuits = new Set(
+    (cards || [])
+      .filter(c => c && !c.isJoker && Number(c.rank) === Number(jokerRank))
+      .map(c => c.suit)
+  );
+
+  const validOptions = (allowedSuits || [])
+    .filter(suit => !usedSuits.has(suit))
+    .map(suit => ({ suit, label: `${jokerRank}${sym[suit]}` }));
+
+  return {
+    options: validOptions,
+    hintText: validOptions.length
+      ? `JK = ${validOptions.map(o => o.label).join(" ወይም ")}`
+      : "JK ምንም suit መተካት አይችልም"
+  };
+}
 
 
   </script>
