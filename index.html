@@ -2342,6 +2342,76 @@ window.respondToRematch = async function (accepted) {
     if (!rulesBox) return;
     rulesBox.style.display = rulesBox.style.display === "none" ? "block" : "none";
   };
+    // 1. ፈጣን Broadcast መላኪያ (ከነባሩ channel/sb ጋር የሚሰራ helper)
+function sendLobbySignal(eventName, payload) {
+  const signal = Object.assign({ ts: Date.now() }, payload || {});
+  try {
+    if (window.lobbyChannel && typeof window.lobbyChannel.send === "function") {
+      window.lobbyChannel.send({
+        type: "broadcast",
+        event: eventName,
+        payload: signal
+      });
+    }
+  } catch (e) {}
+
+  try {
+    if (typeof localBus !== "undefined" && localBus && typeof localBus.postMessage === "function") {
+      localBus.postMessage({ type: eventName, payload: signal });
+    }
+  } catch (e) {}
+}
+
+// 2. Duplicate/Stale ማጣሪያ (አንድ requestId ሁለት ጊዜ እንዳይሰራ)
+const seenJoinSignals = new Set();
+function isDuplicateSignal(id) {
+  if (!id) return false;
+  if (seenJoinSignals.has(id)) return true;
+  seenJoinSignals.add(id);
+  if (seenJoinSignals.size > 300) {
+    const first = seenJoinSignals.values().next().value;
+    seenJoinSignals.delete(first);
+  }
+  return false;
+}
+
+// 3. Join Request ሲላክ (ፈጣን Broadcast + DB insert ካለዎት አብሮ)
+window.sendFastJoinRequest = async function (targetUserId, roomCode) {
+  const requestId = "jr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  const payload = {
+    requestId,
+    fromUserId: window.myUserId || null,
+    fromName: window.myDisplayName || "Player",
+    toUserId: targetUserId,
+    roomCode: roomCode || null
+  };
+
+  sendLobbySignal("join_request", payload);
+
+  // የ DB table ካለዎት እንደ backup/history ብቻ ይቆይ
+  if (typeof sb !== "undefined" && sb && window.JOIN_REQUESTS_TABLE) {
+    sb.from(window.JOIN_REQUESTS_TABLE).insert(payload).then(function () {}).catch(function () {});
+  }
+};
+
+// 4. Host ሲቀበል ወይም ሲመልስ (Optimistic lock + ፈጣን ምላሽ)
+window.respondFastJoinRequest = function (req, accepted) {
+  if (!req || !req.requestId) return;
+  if (isDuplicateSignal("resp_" + req.requestId)) return;
+
+  sendLobbySignal("join_response", {
+    requestId: req.requestId,
+    toUserId: req.fromUserId,
+    byUserId: window.myUserId || null,
+    accepted: !!accepted,
+    roomCode: req.roomCode || null
+  });
+
+    if (accepted && typeof window.openRoomForAcceptedPlayer === "function") {
+    window.openRoomForAcceptedPlayer(req);
+   }
+ };
+
   </script>
 </body>
 </html>
