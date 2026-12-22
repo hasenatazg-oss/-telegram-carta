@@ -2634,6 +2634,45 @@ function resolveSetWithMultipleJokers(cards, rank = 5, allowedSuits = ["spades",
     ].join(" + ")
   };
 }
+let isDealingCards = false;
+let dealAnimTimer = null;
+
+function playCardDealSequence(opts = {}) {
+  const seatCount = Math.max(2, Number(opts.seatCount || 2));
+  const cardsPerPlayer = Math.max(1, Number(opts.cardsPerPlayer || 13));
+  const pauseMs = Number(opts.pauseMs || 700);
+  const stepMs = Number(opts.stepMs || 140);
+
+  if (dealAnimTimer) {
+    clearTimeout(dealAnimTimer);
+    dealAnimTimer = null;
+  }
+
+  isDealingCards = true;
+  if (typeof opts.onStart === "function") opts.onStart();
+
+  const totalSteps = seatCount * cardsPerPlayer;
+  let step = 0;
+
+  // 1) መጀመሪያ pause / shuffle
+  dealAnimTimer = setTimeout(function dealNext() {
+    if (step >= totalSteps) {
+      isDealingCards = false;
+      if (typeof opts.onComplete === "function") opts.onComplete();
+      return;
+    }
+
+    const targetSeat = step % seatCount;
+    const cardIndex = Math.floor(step / seatCount);
+    step += 1;
+
+    if (typeof opts.onDealCard === "function") {
+      opts.onDealCard({ targetSeat, cardIndex, step, totalSteps });
+    }
+
+    dealAnimTimer = setTimeout(dealNext, stepMs);
+  }, pauseMs);
+}
 
 
   </script>
