@@ -2363,7 +2363,22 @@ window.respondToRematch = async function (accepted) {
   border-color: #34d399;
   color: #fff;
 }
+  window.switchLobbyTab = function (tab, el) {
+    document.querySelectorAll(".lobby-tab").forEach(function (b) { b.classList.remove("active"); });
+    if (el) el.classList.add("active");
+    const onlineBox = document.getElementById("onlinePlayersBox");
+    const waitingBox = document.getElementById("waitingSeatsBox");
+    const rulesBox = document.getElementById("lobbyRulesBox");
+    if (onlineBox) onlineBox.style.display = tab === "online" ? "block" : "none";
+    if (waitingBox) waitingBox.style.display = tab === "waiting" ? "block" : "none";
+    if (rulesBox) rulesBox.style.display = "none";
+  };
 
+  window.toggleLobbyRules = function () {
+    const rulesBox = document.getElementById("lobbyRulesBox");
+    if (!rulesBox) return;
+    rulesBox.style.display = rulesBox.style.display === "none" ? "block" : "none";
+  };
   </script>
 </body>
 </html>
