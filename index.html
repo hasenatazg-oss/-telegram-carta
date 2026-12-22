@@ -1984,9 +1984,32 @@ window.respondToRematch = async function (accepted) {
             }
           }
 
-          // 2) Try Run possibilities with JK proxies
-          const reps = getJkRepresentedCards();
-          reps.forEach(function (proxy) {
+           // 2) Try Run possibilities with JK proxies (including missing consecutive ranks like 4♣)
+          const candidateProxies = [];
+          const seenKey = new Set();
+          function addProxy(suit, rank) {
+            const key = suit + "_" + rank;
+            if (seenKey.has(key)) return;
+            seenKey.add(key);
+            candidateProxies.push({ suit: suit, rank: Number(rank) });
+          }
+
+          getJkRepresentedCards().forEach(function (p) { addProxy(p.suit, p.rank); });
+
+          if (nonJk.length >= 2) {
+            const sameSuit = nonJk.every(function (c) { return c.suit === nonJk[0].suit; });
+            if (sameSuit) {
+              const suit = nonJk[0].suit;
+              const ranks = nonJk.map(function (c) { return Number(c.rank); });
+              const minR = Math.min.apply(null, ranks);
+              const maxR = Math.max.apply(null, ranks);
+              for (let r = Math.max(1, minR - realJokers.length); r <= Math.min(13, maxR + realJokers.length); r++) {
+                if (ranks.indexOf(r) === -1) addProxy(suit, r);
+              }
+            }
+          }
+
+          candidateProxies.forEach(function (proxy) {
             const trial = nonJk.concat(realJokers.map(function (jk) { return buildStandaloneJokerMessageCard(jk, proxy); }));
             const ev = evaluateMeldRaw(trial);
             if (ev.valid) {
@@ -2000,6 +2023,15 @@ window.respondToRematch = async function (accepted) {
               });
             }
           });
+
+          if (options.length > 1) { openJkChoiceModal("JK የሚወክለውን ጥምረት ይምረጡ:", options, function (opt) { applyOpenMelds(opt.parsed); }); return; }
+          if (options.length === 1) { await applyOpenMelds(options[0].parsed); return; }
+        }
+        const parsed = parseMultipleMeldsFromSelection(chosen);
+        if (!parsed || !parsed.melds.length) return showToast(evaluateMeldRaw(chosen).error || "ትክክለኛ Set ወይም Run አይደለም።");
+        await applyOpenMelds(parsed);
+      };
+
 
           if (options.length > 1) { openJkChoiceModal("JK የሚወክለውን ጥምረት ይምረጡ:", options, function (opt) { applyOpenMelds(opt.parsed); }); return; }
           if (options.length === 1) { await applyOpenMelds(options[0].parsed); return; }
