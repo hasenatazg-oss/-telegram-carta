@@ -1872,7 +1872,7 @@
       async function applyOpenMelds(parsed) {
         const usedIds = new Set(); parsed.melds.forEach(function (m) { (m.cards || []).forEach(function (c) { usedIds.add(c.id); }); });
         const nextTotalPts = safeNum(totalOpenedPoints, 0) + safeNum(parsed.totalPoints, 0), nextTotalTris = safeNum(openedTrisCount, 0) + safeNum(parsed.meldCount, 1);
-        const nowOpened = hasOpened41() || nextTotalPts >= REQUIRED_POINTS || nextTotalTris >= REQUIRED_TRIS;
+        const nowOpened = hasOpened41() || nextTotalPts >= REQUIRED_POINTS && nextTotalTris >= REQUIRED_TRIS;
         if (nowOpened) { hasOpened = true; pickedDiscardThisTurn = false; } totalOpenedPoints = nextTotalPts; openedTrisCount = nextTotalTris;
         const nextHand = myHand.filter(function (c) { return !usedIds.has(c.id); });
         const addedMelds = parsed.melds.map(function (m) {
