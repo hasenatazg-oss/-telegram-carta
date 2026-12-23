@@ -1789,7 +1789,10 @@
                 for (let i = 0; i < missingSuits.length; i++) {
                   const suit = missingSuits[i];
                   if (usedSuits.has(suit)) continue;
-                  if (requestedProxy && (requestedProxy.suit !== suit || Number(requestedProxy.rank) !== rank)) continue;
+                  if (requestedProxy && (
+                   requestedProxy.suit !== suit ||
+                   Number(requestedProxy.rank) !== rank
+                   )) continue;
                   assignments.push({ card: currentCard, suit: suit, rank: rank });
                   usedSuits.add(suit);
                   tryAssignments(index + 1, usedSuits);
