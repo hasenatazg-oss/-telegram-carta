@@ -1988,18 +1988,42 @@
       };
 
       async function applyLayOffToMeld(card, mIdx, nextMelds, proxyOverride) {
-        const currentMeld = nextMelds[mIdx];
-        const meldCard = isRealJoker(card) ? buildStandaloneJokerMessageCard(card, proxyOverride || card.jk_cargo_proxy || null) : card;
-        const candidate = currentMeld.cards.concat([meldCard]);
-        const ev = evaluateMeldRaw(candidate);
-        if (!ev.valid) return showToast("ገቢ ማድረግ አልተቻለም።");
-        const finalCards = preserveRealJokerInCards(candidate, ev.orderedCards || candidate);
-        nextMelds[mIdx] = Object.assign({}, currentMeld, { cards: finalCards, jkProxy: proxyOverride || ev.jkProxy || currentMeld.jkProxy || null });
-        laidOffCardIdsThisTurn.add(card.id); permanentLaidOffIds.add(card.id);
-        const nextHand = myHand.filter(function (c) { return c.id !== card.id; });
-        selectedIds.delete(card.id); playSoundCue("open41"); showToast("✅ ገቢ ሆኗል!");
-        await persistHandAndState(nextHand, null, { table_melds: normalizeMeldsArray(nextMelds) });
-      }
+  if (myHand.length <= 1) {
+    return showToast("🚫 የመጨረሻውን ካርድ ገቢ ማድረግ አይቻልም። መጣል አለብህ!");
+  }
+
+  const currentMeld = nextMelds[mIdx];
+  const meldCard = isRealJoker(card)
+    ? buildStandaloneJokerMessageCard(card, proxyOverride || card.jk_cargo_proxy || null)
+    : card;
+
+  const candidate = currentMeld.cards.concat([meldCard]);
+  const ev = evaluateMeldRaw(candidate);
+
+  if (!ev.valid) return showToast("ገቢ ማድረግ አልተቻለም።");
+
+  const finalCards = preserveRealJokerInCards(candidate, ev.orderedCards || candidate);
+
+  nextMelds[mIdx] = Object.assign({}, currentMeld, {
+    cards: finalCards,
+    jkProxy: proxyOverride || ev.jkProxy || currentMeld.jkProxy || null
+  });
+
+  laidOffCardIdsThisTurn.add(card.id);
+  permanentLaidOffIds.add(card.id);
+
+  const nextHand = myHand.filter(function (c) {
+    return c.id !== card.id;
+  });
+
+  selectedIds.delete(card.id);
+  playSoundCue("open41");
+  showToast("✅ ገቢ ሆኗል!");
+
+  await persistHandAndState(nextHand, null, {
+    table_melds: normalizeMeldsArray(nextMelds)
+  });
+}
 
       window.layOffCard = async function () {
         if (isDealingNow()) return showToast("⏳ ካርድ እየታደለ ነው...");
