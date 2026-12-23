@@ -1314,12 +1314,57 @@
       }
 
       async function handleTurnTimeoutLoss() {
-        if (!gameState || gameState.winner_name) return;
-        const curKey = gameState.current_turn_key, timedOutPlayer = roomPlayers.find(function (p) { return p.player_key === curKey; });
-        const loserName = timedOutPlayer ? timedOutPlayer.display_name : "ተጫዋች", others = roomPlayers.filter(function (p) { return p.player_key !== curKey; });
-        gameState = Object.assign({}, gameState, { winner_name: others.length > 0 ? others[0].display_name : myDisplayName, updated_at: new Date().toISOString() });
-        showToast("⏱ ሰከንዱ አልቋል — የ" + loserName + " ተራ ተጠናቆ ጨዋታው አበቃ!"); renderAll();
-      }
+  if (!gameState || gameState.winner_name) return;
+
+  const curKey = gameState.current_turn_key;
+  const timedOutPlayer = roomPlayers.find(
+    p => p.player_key === curKey
+  );
+
+  if (!timedOutPlayer) return;
+
+  const loserName = timedOutPlayer.display_name;
+  const remaining = roomPlayers.filter(
+    p => p.player_key !== curKey && !p.eliminated
+  );
+
+  // 2 ተጫዋች፦ ሌላው ያሸንፋል
+  if (roomPlayers.length <= 2 || remaining.length === 1) {
+    gameState = Object.assign({}, gameState, {
+      winner_name: remaining.length
+        ? remaining[0].display_name
+        : myDisplayName,
+      updated_at: new Date().toISOString()
+    });
+
+    showToast("⏱ " + loserName + " ጊዜውን ጨርሷል። ጨዋታው አበቃ!");
+    renderAll();
+    return;
+  }
+
+  // 3–5 ተጫዋች፦ ከጨዋታው ይወገዳል
+  const updatedPlayers = roomPlayers.map(p =>
+    p.player_key === curKey
+      ? Object.assign({}, p, { eliminated: true })
+      : p
+  );
+
+  roomPlayers = updatedPlayers;
+
+  const nextPlayer = remaining.find(
+    p => p.player_key !== curKey
+  );
+
+  gameState = Object.assign({}, gameState, {
+    current_turn_key: nextPlayer.player_key,
+    has_drawn_this_turn: false,
+    updated_at: new Date().toISOString(),
+    turn_started_at: new Date().toISOString()
+  });
+
+  showToast("⏱ " + loserName + " ከጨዋታው ተወግዷል።");
+  renderAll();
+}
 
       function scoreCardForDiscard(card, diff, handLen) {
         if (!card) return 0; if (isCardLaidOffBlocked(card, handLen)) return -999999; if (isJokerCard(card)) return diff === "hard" ? -150 : -90;
