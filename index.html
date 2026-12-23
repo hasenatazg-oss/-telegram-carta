@@ -1837,7 +1837,7 @@
                 const missingRank = missing[i];
                 if (usedRanks.has(missingRank)) continue;
                 const actualRank = missingRank === 14 ? 1 : missingRank;
-                if (requestedProxy && (requestedProxy.suit !== suit || Number(requestedProxy.rank) !== actualRank)) continue;
+                if( requestedProxy &&(requestedProxy.suit !== suit ||Number(requestedProxy.rank) !== actualRank)) continue;
                 assignments.push({ card: currentCard, suit: suit, rank: actualRank });
                 usedRanks.add(missingRank);
                 tryRunAssignments(index + 1, usedRanks);
