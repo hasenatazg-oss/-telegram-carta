@@ -1831,7 +1831,8 @@
               if (foundRun) return;
               if (index >= wildCards.length) { foundRun = assignments.map(function (x) { return { card: x.card, suit: x.suit, rank: x.rank }; }); return; }
               const currentCard = wildCards[index];
-              const requestedProxy = isRealJoker(currentCard) ? getJkCargoProxy(currentCard) : null;
+              const requestedProxy = isRealJoker(currentCard)
+              ? getJkCargoProxy(currentCard) : { suit: currentCard.suit, rank: Number(currentCard.rank) };
               for (let i = 0; i < missing.length; i++) {
                 const missingRank = missing[i];
                 if (usedRanks.has(missingRank)) continue;
