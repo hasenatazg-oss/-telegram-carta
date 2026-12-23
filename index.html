@@ -1757,6 +1757,7 @@
         const wildCards = cards.filter(function (c) { return isRealJoker(c) || isDesignatedJokerCard(c); });
         const naturalCards = cards.filter(function (c) { return !isRealJoker(c) && !isDesignatedJokerCard(c); });
         const wildCount = wildCards.length;
+        const realJokerCount = cards.filter(isRealJoker).length;
         const realJokerWithoutProxy = cards.some(function (c) {return isRealJoker(c) && !getJkCargoProxy(c);});
         if (realJokerWithoutProxy) {return {valid: false,points: 0,error: "Real Joker የሚወክለው ካርድ መመደብ አለበት።"
          };
