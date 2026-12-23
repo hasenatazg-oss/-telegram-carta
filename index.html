@@ -1757,6 +1757,15 @@
         const wildCards = cards.filter(function (c) { return isRealJoker(c) || isDesignatedJokerCard(c); });
         const naturalCards = cards.filter(function (c) { return !isRealJoker(c) && !isDesignatedJokerCard(c); });
         const wildCount = wildCards.length;
+        const realJokerCount = cards.filter(isRealJoker).length;
+
+       if (realJokerCount > 1) {
+        return {
+        valid: false,
+        points: 0,
+        error: "በአንድ Meld አንድ Real Joker ብቻ መጠቀም ይቻላል።"
+        };
+      }
 
         if (wildCount > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ Meld ከ" + MAX_WILDS_PER_MELD + " ጆከር በላይ መጠቀም አይቻልም።" };
         if (naturalCards.length < 2) return { valid: false, points: 0, error: "ቢያንስ 2 ተራ ካርዶች ያስፈልጋሉ።" };
