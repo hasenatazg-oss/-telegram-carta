@@ -1954,9 +1954,6 @@
         if (isDealingNow()) return showToast("⏳ ካርድ እየታደለ ነው...");
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።"); if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
         const chosen = getSelectedCards(), hasJk = chosen.some(isRealJoker);
-        if (chosen.filter(isRealJoker).length > 1) { 
-        return showToast("🚫 በአንድ Meld አንድ Real Joker ብቻ መጠቀም ይቻላል።");                  
-      }
         if (hasJk) {
           const realJokers = chosen.filter(isRealJoker), nonJk = chosen.filter(function (c) { return !isRealJoker(c); }), options = [];
           if (chosen.length <= 4 && nonJk.length >= 2) {
