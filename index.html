@@ -1357,36 +1357,111 @@
       }
 
       function scheduleBotTurnIfNeeded() {
-        if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
-        if (isDealingNow()) return;
-        if (currentScreen !== "tableScreen" || !gameState || gameState.winner_name || !gameState.current_turn_key) return;
-        const curPlayer = getCurrentTurnPlayer(); if (!curPlayer || !isBotPlayer(curPlayer)) return;
-        const level = curPlayer.bot_difficulty || botDifficulty || "medium", delayMs = level === "easy" ? 1100 : (level === "hard" ? 650 : 900);
-        botTurnTimer = setTimeout(async function () {
-          if (isDealingNow() || !gameState || gameState.winner_name || currentScreen !== "tableScreen") return;
-          const botIdx = roomPlayers.findIndex(function (p) { return p.player_key === curPlayer.player_key; }); if (botIdx === -1) return;
-          const bot = roomPlayers[botIdx]; let hand = capHandUnique(Array.isArray(bot.hand) ? bot.hand.slice() : []);
-          const pile = Array.isArray(gameState.draw_pile) ? gameState.draw_pile.slice() : [], disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
-          let melds = normalizeMeldsArray(Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : []), botOpened = Boolean(bot.has_opened), botPoints = safeNum(bot.opened_points, 0), botTris = safeNum(bot.opened_tris, 0);
-          if (hand.length < MAX_HAND_CARDS && pile.length > 0) hand = capHandUnique(hand.concat([pile.pop()]));
-          const detected = detectRunsAndSets(hand); hand = capHandUnique(detected.arrangedHand);
-          const totalCandidatePts = botPoints + detected.groups.reduce(function (s, g) { return s + safeNum(g.points, 0); }, 0), totalCandidateTris = botTris + detected.groups.length;
-          if (!botOpened && detected.groups.length >= REQUIRED_TRIS && totalCandidatePts >= REQUIRED_POINTS && totalCandidateTris >= REQUIRED_TRIS) {
-            const meldCardIds = new Set(); detected.groups.forEach(function (g) { g.cards.forEach(function (c) { meldCardIds.add(c.id); }); melds.push({ id: Math.random().toString(36).slice(2, 8), ownerKey: bot.player_key, ownerName: bot.display_name, type: g.type.toLowerCase(), label: g.label || g.type, cards: preserveRealJokerInCards(hand, g.cards) }); });
-            hand = hand.filter(function (c) { return !meldCardIds.has(c.id); }); botOpened = true; botPoints = totalCandidatePts; botTris = totalCandidateTris;
-          }
-          let won = false;
-          if (hand.length > 0) {
-            const discardCandidates = hand.filter(function (c) { return c && !isCardLaidOffBlocked(c, hand.length); }), pool = discardCandidates.length ? discardCandidates : hand;
-            let bestIdx = 0, bestScore = -Infinity;
-            for (let i = 0; i < pool.length; i++) { const sc = scoreCardForDiscard(pool[i], level, hand.length); if (sc > bestScore) { bestScore = sc; bestIdx = i; } }
-            const chosenCard = pool[bestIdx]; hand = hand.filter(function (c) { return c.id !== chosenCard.id; });
-            disc.push(Object.assign({}, normalizeCardForDisplay(chosenCard), { laid_off_this_turn: false, is_laid_off: false })); if (hand.length === 0) won = true;
-          } else won = true;
-          roomPlayers[botIdx] = Object.assign({}, bot, { hand: hand, has_opened: botOpened, opened_points: botPoints, opened_tris: botTris });
-          gameState = Object.assign({}, gameState, { draw_pile: pile, discard_pile: disc, table_melds: normalizeMeldsArray(melds), current_turn_key: won ? bot.player_key : getNextTurnPlayerKey(bot.player_key), is_opening_phase: false, has_drawn_this_turn: false, turn_started_at: new Date().toISOString(), winner_key: won ? bot.player_key : null, winner_name: won ? bot.display_name : null, updated_at: new Date().toISOString() });
-          renderAll();
-        }, delayMs);
+  if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
+  if (isDealingNow()) return;
+  if (currentScreen !== "tableScreen" || !gameState || gameState.winner_name || !gameState.current_turn_key) return;
+
+  const curPlayer = getCurrentTurnPlayer();
+  if (!curPlayer || !isBotPlayer(curPlayer)) return;
+
+  const level = curPlayer.bot_difficulty || botDifficulty || "medium";
+  const delayMs = level === "easy" ? 1100 : (level === "hard" ? 650 : 900);
+
+  botTurnTimer = setTimeout(async function () {
+    botTurnTimer = null;
+    try {
+      if (isDealingNow() || !gameState || gameState.winner_name || currentScreen !== "tableScreen") return;
+      const latestCur = getCurrentTurnPlayer();
+      if (!latestCur || latestCur.player_key !== curPlayer.player_key || !isBotPlayer(latestCur)) return;
+
+      const botIdx = roomPlayers.findIndex(function (p) { return p.player_key === curPlayer.player_key; });
+      if (botIdx === -1) return;
+
+      const bot = roomPlayers[botIdx];
+      let hand = capHandUnique(Array.isArray(bot.hand) ? bot.hand.slice() : []);
+      const pile = Array.isArray(gameState.draw_pile) ? gameState.draw_pile.slice() : [];
+      const disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
+      let melds = normalizeMeldsArray(Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : []);
+      let botOpened = Boolean(bot.has_opened);
+      let botPoints = safeNum(bot.opened_points, 0);
+      let botTris = safeNum(bot.opened_tris, 0);
+
+      if (hand.length < MAX_HAND_CARDS && pile.length > 0) {
+        const drawn = pile.pop();
+        if (drawn) hand = capHandUnique(hand.concat([drawn]));
+      }
+
+      const detected = detectRunsAndSets(hand);
+      hand = capHandUnique(detected.arrangedHand);
+
+      const totalCandidatePts = botPoints + detected.groups.reduce(function (s, g) { return s + safeNum(g.points, 0); }, 0);
+      const totalCandidateTris = botTris + detected.groups.length;
+
+      if (!botOpened && detected.groups.length >= REQUIRED_TRIS && totalCandidatePts >= REQUIRED_POINTS && totalCandidateTris >= REQUIRED_TRIS) {
+        const meldCardIds = new Set();
+        detected.groups.forEach(function (g) {
+          (g.cards || []).forEach(function (c) { if (c && c.id != null) meldCardIds.add(c.id); });
+          melds.push({
+            id: Math.random().toString(36).slice(2, 8),
+            ownerKey: bot.player_key,
+            ownerName: bot.display_name,
+            type: String(g.type || "").toLowerCase(),
+            label: g.label || g.type,
+            cards: preserveRealJokerInCards(hand, g.cards || [])
+          });
+        });
+        hand = hand.filter(function (c) { return c && !meldCardIds.has(c.id); });
+        botOpened = true;
+        botPoints = totalCandidatePts;
+        botTris = totalCandidateTris;
+      }
+
+      let won = false;
+      if (hand.length > 0) {
+        const discardCandidates = hand.filter(function (c) { return c && !isCardLaidOffBlocked(c, hand.length); });
+        const pool = discardCandidates.length ? discardCandidates : hand;
+        let bestIdx = 0, bestScore = -Infinity;
+        for (let i = 0; i < pool.length; i++) {
+          const sc = scoreCardForDiscard(pool[i], level, hand.length);
+          if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+        }
+        const chosenCard = pool[bestIdx];
+        if (chosenCard) {
+          hand = hand.filter(function (c) { return c.id !== chosenCard.id; });
+          disc.push(Object.assign({}, normalizeCardForDisplay(chosenCard), { laid_off_this_turn: false, is_laid_off: false }));
+        }
+        if (hand.length === 0) won = true;
+      } else {
+        won = true;
+      }
+
+      roomPlayers[botIdx] = Object.assign({}, bot, {
+        hand: hand,
+        has_opened: botOpened,
+        opened_points: botPoints,
+        opened_tris: botTris
+      });
+
+      const nextTurnKey = won ? bot.player_key : getNextTurnPlayerKey(bot.player_key);
+      gameState = Object.assign({}, gameState, {
+        draw_pile: pile,
+        discard_pile: disc,
+        table_melds: normalizeMeldsArray(melds),
+        current_turn_key: nextTurnKey,
+        is_opening_phase: false,
+        has_drawn_this_turn: false,
+        turn_started_at: new Date().toISOString(),
+        winner_key: won ? bot.player_key : null,
+        winner_name: won ? bot.display_name : null,
+        updated_at: new Date().toISOString()
+      });
+
+      renderAll();
+      if (!won) scheduleBotTurnIfNeeded();
+     } catch (err) {
+      console.error("Bot turn error:", err);
+      }
+      }, delayMs);
       }
       window.__c41ScheduleBotTurn = scheduleBotTurnIfNeeded;
 
