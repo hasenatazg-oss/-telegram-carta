@@ -1342,7 +1342,7 @@
           if (hand.length < MAX_HAND_CARDS && pile.length > 0) hand = capHandUnique(hand.concat([pile.pop()]));
           const detected = detectRunsAndSets(hand); hand = capHandUnique(detected.arrangedHand);
           const totalCandidatePts = botPoints + detected.groups.reduce(function (s, g) { return s + safeNum(g.points, 0); }, 0), totalCandidateTris = botTris + detected.groups.length;
-          if (!botOpened && detected.groups.length > 0 && (totalCandidatePts >= REQUIRED_POINTS || totalCandidateTris >= REQUIRED_TRIS)) {
+          if (!botOpened && detected.groups.length >= REQUIRED_TRIS && totalCandidatePts >= REQUIRED_POINTS && totalCandidateTris >= REQUIRED_TRIS)) {
             const meldCardIds = new Set(); detected.groups.forEach(function (g) { g.cards.forEach(function (c) { meldCardIds.add(c.id); }); melds.push({ id: Math.random().toString(36).slice(2, 8), ownerKey: bot.player_key, ownerName: bot.display_name, type: g.type.toLowerCase(), label: g.label || g.type, cards: preserveRealJokerInCards(hand, g.cards) }); });
             hand = hand.filter(function (c) { return !meldCardIds.has(c.id); }); botOpened = true; botPoints = totalCandidatePts; botTris = totalCandidateTris;
           }
