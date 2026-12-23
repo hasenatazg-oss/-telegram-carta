@@ -1931,7 +1931,6 @@
           return item;
         });
       }
-
             function evaluateMeldRaw(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
         const ids = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
@@ -2019,65 +2018,6 @@
         return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
       }
 
-
-        for (let h = 0; h < 2; h++) {
-          const highAce = h === 1;
-          const mapped = naturalCards.map(function (c) { return { card: c, suit: c.suit, rank: highAce && Number(c.rank) === 1 ? 14 : Number(c.rank) }; });
-          const suit = mapped[0].suit;
-          if (!mapped.every(function (x) { return x.suit === suit; })) continue;
-          const ranks = mapped.map(function (x) { return x.rank; });
-          if (new Set(ranks).size !== ranks.length) continue;
-
-          for (let start = 1; start <= 14 - cards.length + 1; start++) {
-            const end = start + cards.length - 1;
-            if (end > 14 || mapped.some(function (x) { return x.rank < start || x.rank > end; })) continue;
-            const missing = [];
-            for (let r = start; r <= end; r++) { if (ranks.indexOf(r) === -1) missing.push(r); }
-            if (missing.length !== wildCount) continue;
-
-            const assignments = [];
-            let foundRun = null;
-            function tryRunAssignments(index, usedRanks) {
-              if (foundRun) return;
-              if (index >= wildCards.length) { foundRun = assignments.map(function (x) { return { card: x.card, suit: x.suit, rank: x.rank }; }); return; }
-              const currentCard = wildCards[index];
-              const requestedProxy = isRealJoker(currentCard) ? getJkCargoProxy(currentCard) : { suit: currentCard.suit, rank: Number(currentCard.rank) };
-              for (let i = 0; i < missing.length; i++) {
-                const missingRank = missing[i];
-                if (usedRanks.has(missingRank)) continue;
-                const actualRank = missingRank === 14 ? 1 : missingRank;
-                if (requestedProxy && (requestedProxy.suit !== suit || Number(requestedProxy.rank) !== actualRank)) continue;
-                assignments.push({ card: currentCard, suit: suit, rank: actualRank });
-                usedRanks.add(missingRank);
-                tryRunAssignments(index + 1, usedRanks);
-                usedRanks.delete(missingRank);
-                assignments.pop();
-                if (foundRun) return;
-              }
-            }
-            tryRunAssignments(0, new Set());
-            if (!foundRun) continue;
-
-            const byRank = {};
-            mapped.forEach(function (x) { byRank[x.rank] = x.card; });
-            foundRun.forEach(function (x) {
-              const mappedRank = highAce && Number(x.rank) === 1 ? 14 : Number(x.rank);
-              byRank[mappedRank] = x.card;
-            });
-            const ordered = [];
-            for (let r = start; r <= end; r++) { if (!byRank[r]) { ordered.length = 0; break; } ordered.push(byRank[r]); }
-            if (ordered.length !== cards.length) continue;
-
-            const realAssignment = foundRun.find(function (x) { return isRealJoker(x.card); });
-            const aceLow = !highAce && start === 1;
-            let points = 0;
-            for (let r = start; r <= end; r++) points += getJkPointValue({ rank: r === 14 ? 1 : r }, aceLow);
-
-            return { valid: true, type: "run", label: "RUN", points: safeNum(points, 0), orderedCards: preserveRealJokerInCards(cards, ordered), jkProxy: realAssignment ? { suit: realAssignment.suit, rank: realAssignment.rank } : null, jkProxies: foundRun };
-          }
-        }
-        return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
-      }
 
       function orderRunCardsInSequence(cards) { if (!Array.isArray(cards) || cards.length < 3) return cards.slice(); const ev = evaluateMeldRaw(cards); return (ev.valid && Array.isArray(ev.orderedCards)) ? preserveRealJokerInCards(cards, ev.orderedCards) : cards.slice().sort(function (a, b) { return safeNum(getEffectiveCardIdentity(a).rank, 0) - safeNum(getEffectiveCardIdentity(b).rank, 0); }); }
       function parseMultipleMeldsFromSelection(cards) { if (!Array.isArray(cards) || cards.length < 3) return null; const single = evaluateMeldRaw(cards); if (single.valid) { const pts = safeNum(single.points, 0); return { melds: [{ type: single.type, label: single.label || single.type.toUpperCase(), points: pts, cards: preserveRealJokerInCards(cards, single.orderedCards || cards.slice()), jkProxy: single.jkProxy || null }], totalPoints: pts, meldCount: 1 }; } return null; }
