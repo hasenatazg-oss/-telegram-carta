@@ -2015,7 +2015,9 @@
   const meldCard = isRealJoker(card)
     ? buildStandaloneJokerMessageCard(card, proxyOverride || card.jk_cargo_proxy || null)
     : card;
-
+  if (isRealJoker(meldCard) && !getJkCargoProxy(meldCard)) {
+  return showToast("🚫 Real Joker የሚወክለውን ካርድ መመደብ አለበት!");
+  } 
   const candidate = currentMeld.cards.concat([meldCard]);
   const ev = evaluateMeldRaw(candidate);
 
