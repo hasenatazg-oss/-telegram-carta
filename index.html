@@ -1783,7 +1783,9 @@
                 if (foundSet) return;
                 if (index >= wildCards.length) { foundSet = assignments.map(function (x) { return { card: x.card, suit: x.suit, rank: x.rank }; }); return; }
                 const currentCard = wildCards[index];
-                const requestedProxy = isRealJoker(currentCard) ? getJkCargoProxy(currentCard) : null;
+                const requestedProxy = isRealJoker(currentCard)
+                ? getJkCargoProxy(currentCard)
+               : { suit: currentCard.suit, rank: Number(currentCard.rank) };
                 for (let i = 0; i < missingSuits.length; i++) {
                   const suit = missingSuits[i];
                   if (usedSuits.has(suit)) continue;
