@@ -2306,6 +2306,26 @@
         selectedIds.clear(); pickedDiscardThisTurn = false; playSoundCue("discard"); const won = nextHand.length === 0;
         await persistHandAndState(nextHand, null, { discard_pile: nextDiscard, current_turn_key: won ? gameState.current_turn_key : getNextTurnPlayerKey(myPlayerKey), is_opening_phase: false, has_drawn_this_turn: false, turn_started_at: new Date().toISOString(), winner_key: won ? myPlayerKey : null, winner_name: won ? myDisplayName : null, game_over: won });
       };
+            if (won) {
+        __c41WinTriggered = true;
+        gameState = Object.assign({}, gameState || {}, {
+          winner_key: myPlayerKey,
+          winner_name: myDisplayName,
+          game_over: true,
+          updated_at: new Date().toISOString()
+        });
+        broadcastTableUpdate({
+          room_id: currentRoom ? currentRoom.id : null,
+          room_code: currentRoom ? currentRoom.code : null,
+          winner_key: myPlayerKey,
+          winner_name: myDisplayName,
+          game_over: true,
+          table_melds: normalizeMeldsArray((gameState && gameState.table_melds) || []),
+          room_players: roomPlayers
+        });
+        renderEndGameOverlay();
+      }
+
 
       function renderOpponentTopArc() {
         const arcRow = document.getElementById("opponentArcRow"), topLabel = document.getElementById("opponentTopLabel"); if (!arcRow || !topLabel) return;
