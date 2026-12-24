@@ -2042,6 +2042,27 @@
       function autoArrangeHand(silent) { const result = detectRunsAndSets(myHand); myHand = capHandUnique(result.arrangedHand); renderDetectedGroups(result.groups); if (!silent) { renderHand(); updateSelectedPointsText(); } }
       function renderDetectedGroups(groups) { const bar = document.getElementById("detectedGroupsBar"); if (!bar) return; bar.innerHTML = ""; groups.forEach(function (g) { const tag = document.createElement("span"); tag.className = "hint-tag"; tag.textContent = (g.label || g.type) + " " + g.cards.map(cardLabel).join(" ") + " (" + safeNum(g.points, 0) + ")"; tag.onclick = function () { selectedIds.clear(); g.cards.forEach(function (c) { selectedIds.add(c.id); }); renderHand(); updateSelectedPointsText(); }; bar.appendChild(tag); }); }
       function getSelectedCards() { return myHand.filter(function (c) { return selectedIds.has(c.id); }); }
+      function checkAndTriggerLocalWinIfEmptyHand() {
+        if (!gameState || gameState.winner_name) return false;
+        if (Array.isArray(myHand) && myHand.length === 0 && hasOpened41()) {
+          gameState = Object.assign({}, gameState, {
+            winner_key: myPlayerKey,
+            winner_name: myDisplayName,
+            updated_at: new Date().toISOString()
+          });
+          broadcastTableUpdate({
+            room_id: currentRoom ? currentRoom.id : null,
+            room_code: currentRoom ? currentRoom.code : null,
+            winner_key: myPlayerKey,
+            winner_name: myDisplayName,
+            table_melds: normalizeMeldsArray(gameState.table_melds),
+            room_players: roomPlayers
+          });
+          renderEndGameOverlay();
+          return true;
+        }
+        return false;
+        } 
 
       async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields, skipReorder) {
         const capped = capHandUnique(nextHand);
