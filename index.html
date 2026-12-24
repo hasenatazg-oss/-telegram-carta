@@ -1963,9 +1963,14 @@ overlay.classList.add("active");
         const ids = new Set(cards.map(function (c) { return c && c.id; }).filter(Boolean));
         if (ids.size !== cards.length) return { valid: false, points: 0, error: "አንድ ካርድ በተደጋጋሚ መግባት አይችልም።" };
 
-        const wildCards = cards.filter(function (c) { return isRealJoker(c) || isDesignatedJokerCard(c); });
-        const naturalCards = cards.filter(function (c) { return !isRealJoker(c) && !isDesignatedJokerCard(c); });
-        const wildCount = wildCards.length;
+        const wildCards = cards.filter(function (c) {
+  return isDesignatedJokerCard(c);
+});
+const naturalCards = cards.filter(function (c) {
+  return !isDesignatedJokerCard(c);
+});
+const wildCount = wildCards.length;
+
 
         if (wildCount > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ Meld ከ" + MAX_WILDS_PER_MELD + " ጆከር በላይ መጠቀም አይቻልም።" };
         if (naturalCards.length < 1) return { valid: false, points: 0, error: "ቢያንስ 1 ተራ ካርድ ያስፈልጋል።" };
