@@ -2508,9 +2508,14 @@ const wildCount = wildCards.length;
           table_melds: normalizeMeldsArray((gameState && gameState.table_melds) || []),
           room_players: roomPlayers
         });
-        renderEndGameOverlay();
-      }
-
+            renderEndGameOverlay();
+    const ov = document.getElementById("endOverlay");
+    if (ov) {
+      ov.classList.add("active");
+      ov.style.setProperty("display", "flex", "important");
+      ov.style.setProperty("z-index", "9999", "important");
+    }
+  }
 
       function renderOpponentTopArc() {
         const arcRow = document.getElementById("opponentArcRow"), topLabel = document.getElementById("opponentTopLabel"); if (!arcRow || !topLabel) return;
