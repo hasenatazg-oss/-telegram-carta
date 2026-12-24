@@ -1094,9 +1094,19 @@
       }
 
       function isDesignatedJokerCard(c) {
-        if (!c || isRealJoker(c)) return false;
-        return getDesignatedJokerCards().some(function (d) { return d.suit === c.suit && Number(d.rank) === Number(c.rank); });
-      }
+  if (!c) return false;
+  if (isRealJoker(c)) {
+    const proxy = getJkCargoProxy(c);
+    if (!proxy) return true; // በእጅ ሳይወረድ የተሰየመውን ጆከር ለመወከል
+    return getDesignatedJokerCards().some(function (d) {
+      return d.suit === proxy.suit && Number(d.rank) === Number(proxy.rank);
+    });
+  }
+  return getDesignatedJokerCards().some(function (d) {
+    return d.suit === c.suit && Number(d.rank) === Number(c.rank);
+  });
+}
+
 
       function isJokerCard(c) { return Boolean(c && isDesignatedJokerCard(c)); }
 
