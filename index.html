@@ -1554,10 +1554,24 @@
       window.__c41ScheduleBotTurn = scheduleBotTurnIfNeeded;
 
       function renderEndGameOverlay() {
-        const overlay = document.getElementById("endOverlay"); if (!overlay) return;
-        const finished = Boolean(gameState && (gameState.winner_name || gameState.winner_key || gameState.game_over || (Array.isArray(myHand) && myHand.length === 0)));
-        if (!finished) { overlay.classList.remove("active"); return; }
-        overlay.classList.add("active");
+        const overlay = document.getElementById("endOverlay");
+if (!overlay) return;
+const isEmptyHandFinish = currentScreen === "tableScreen" && Array.isArray(myHand) && myHand.length === 0 && !(gameState && gameState.is_opening_phase);
+const finished = Boolean(
+  (gameState && (gameState.winner_name || gameState.winner_key || gameState.game_over)) ||
+  isEmptyHandFinish
+);
+if (!finished) {
+  overlay.classList.remove("active");
+  return;
+}
+if (isEmptyHandFinish && gameState && !gameState.winner_name) {
+  gameState.winner_key = myPlayerKey;
+  gameState.winner_name = myDisplayName;
+  gameState.game_over = true;
+}
+overlay.classList.add("active");
+
         const didIWin = (gameState && gameState.winner_key && gameState.winner_key === myPlayerKey) || (!gameState?.winner_key && gameState?.winner_name === myDisplayName) || (Array.isArray(myHand) && myHand.length === 0);
         const matchTag = safeNum(gameState && gameState.round_number, 1) + "_" + ((gameState && (gameState.winner_key || gameState.winner_name)) || myPlayerKey);
         if (recordedWinnerForMatch !== matchTag) { recordedWinnerForMatch = matchTag; if (didIWin) { matchStats.wins += 1; playSoundCue("win"); } else { matchStats.losses += 1; playSoundCue("lose"); } saveAndRenderStats(); }
