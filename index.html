@@ -29,8 +29,7 @@
       margin: 0;
       min-height: 100vh;
       color: var(--white);
-      background:
-        radial-gradient(ellipse at top, #1a4932 0%, var(--bg) 58%);
+      background: radial-gradient(ellipse at top, #1a4932 0%, var(--bg) 58%);
       font-family: Arial, "Noto Sans Ethiopic", sans-serif;
     }
 
@@ -57,18 +56,8 @@
       margin-bottom: 14px;
     }
 
-    .brand {
-      color: var(--gold2);
-      font-weight: 900;
-      letter-spacing: 1px;
-      font-size: 19px;
-    }
-
-    .sub-brand {
-      color: var(--muted);
-      font-size: 11px;
-      margin-top: 3px;
-    }
+    .brand { color: var(--gold2); font-weight: 900; letter-spacing: 1px; font-size: 19px; }
+    .sub-brand { color: var(--muted); font-size: 11px; margin-top: 3px; }
 
     .sound-btn, .small-btn {
       color: var(--gold2);
@@ -90,12 +79,7 @@
       box-shadow: 0 8px 25px rgba(0,0,0,.2);
     }
 
-    h2 {
-      margin: 0 0 13px;
-      color: var(--gold2);
-      font-size: 18px;
-    }
-
+    h2 { margin: 0 0 13px; color: var(--gold2); font-size: 18px; }
     .muted { color: var(--muted); font-size: 13px; }
     .center { text-align: center; }
 
@@ -131,13 +115,7 @@
       background: #74302e;
     }
 
-    .player-count {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin: 10px 0;
-    }
-
+    .player-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0; }
     .player-count button {
       padding: 10px 4px;
       color: var(--white);
@@ -145,12 +123,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-
-    .player-count button.selected {
-      color: #1b2416;
-      background: var(--gold);
-      font-weight: 900;
-    }
+    .player-count button.selected { color: #1b2416; background: var(--gold); font-weight: 900; }
 
     input, select {
       width: 100%;
@@ -162,7 +135,6 @@
       border-radius: 10px;
       outline: none;
     }
-
     input::placeholder { color: #91a397; }
 
     .status-line {
@@ -175,12 +147,7 @@
       font-size: 13px;
     }
 
-    .room-list, .online-list {
-      display: grid;
-      gap: 7px;
-      margin-top: 10px;
-    }
-
+    .room-list, .online-list { display: grid; gap: 7px; margin-top: 10px; }
     .room-item, .online-item {
       padding: 10px;
       border-radius: 10px;
@@ -189,13 +156,7 @@
       font-size: 13px;
     }
 
-    .game-info {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-
+    .game-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
     .info-cell {
       text-align: center;
       padding: 9px 4px;
@@ -203,17 +164,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-
-    .info-cell strong {
-      display: block;
-      color: var(--gold2);
-      font-size: 17px;
-    }
-
-    .info-cell span {
-      color: var(--muted);
-      font-size: 10px;
-    }
+    .info-cell strong { display: block; color: var(--gold2); font-size: 17px; }
+    .info-cell span { color: var(--muted); font-size: 10px; }
 
     .table-area {
       min-height: 175px;
@@ -224,13 +176,7 @@
       margin-bottom: 12px;
     }
 
-    .players-area {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0,1fr));
-      gap: 7px;
-      margin-bottom: 12px;
-    }
-
+    .players-area { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; margin-bottom: 12px; }
     .player-seat {
       padding: 9px;
       border-radius: 10px;
@@ -238,19 +184,9 @@
       border: 1px solid rgba(255,255,255,.12);
       font-size: 12px;
     }
+    .player-seat.current { border: 1px solid var(--gold); box-shadow: 0 0 10px rgba(229,189,88,.2); }
 
-    .player-seat.current {
-      border: 1px solid var(--gold);
-      box-shadow: 0 0 10px rgba(229,189,88,.2);
-    }
-
-    .piles {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 25px;
-      min-height: 100px;
-    }
+    .piles { display: flex; justify-content: center; align-items: center; gap: 25px; min-height: 100px; }
 
     .playing-card {
       width: 58px;
@@ -267,53 +203,21 @@
       font-weight: 900;
       user-select: none;
     }
-
     .playing-card.red { color: #d62828; }
     .playing-card.back {
       color: var(--gold2);
       background: repeating-linear-gradient(45deg,#17442d,#17442d 5px,#0d2b1d 5px,#0d2b1d 10px);
       border: 2px solid var(--gold);
     }
+    .playing-card.selected { transform: translateY(-10px); outline: 2px solid var(--gold); }
+    .playing-card .card-bottom { align-self: flex-end; transform: rotate(180deg); }
 
-    .playing-card.selected {
-      transform: translateY(-10px);
-      outline: 2px solid var(--gold);
-    }
-
-    .playing-card .card-bottom {
-      align-self: flex-end;
-      transform: rotate(180deg);
-    }
-
-    .hand-title {
-      color: var(--gold2);
-      font-weight: 800;
-      margin: 10px 0;
-    }
-
-    .hand {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0,1fr));
-      gap: 5px;
-      padding: 8px 2px;
-    }
-
-    .hand .playing-card {
-      width: 100%;
-      height: 76px;
-      min-width: 0;
-      font-size: 12px;
-      padding: 4px;
-    }
-
+    .hand-title { color: var(--gold2); font-weight: 800; margin: 10px 0; }
+    .hand { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 5px; padding: 8px 2px; }
+    .hand .playing-card { width: 100%; height: 76px; min-width: 0; font-size: 12px; padding: 4px; }
     .hand .playing-card .card-bottom { display: none; }
 
-    .game-actions {
-      display: grid;
-      grid-template-columns: repeat(2,1fr);
-      gap: 7px;
-    }
-
+    .game-actions { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; }
     .game-actions button {
       padding: 11px 5px;
       border-radius: 10px;
@@ -322,17 +226,9 @@
       background: #214633;
       font-weight: 700;
     }
+    .game-actions button.primary { color: #1b2416; background: var(--gold); }
 
-    .game-actions button.primary {
-      color: #1b2416;
-      background: var(--gold);
-    }
-
-    .timer {
-      color: var(--gold2);
-      font-size: 22px;
-      font-weight: 900;
-    }
+    .timer { color: var(--gold2); font-size: 22px; font-weight: 900; }
 
     .toast {
       display: none;
@@ -362,7 +258,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .modal.show { display: flex; }
 
     .modal-content {
@@ -372,6 +267,8 @@
       border: 1px solid var(--gold);
       border-radius: 16px;
       background: #102b20;
+      max-height: 85vh;
+      overflow-y: auto;
     }
 
     .hidden { display: none !important; }
@@ -384,19 +281,16 @@
     }
   </style>
 </head>
-
 <body>
 <div class="app-shell">
-
   <header class="topbar">
     <div>
       <div class="brand">👑 CONQUER 41</div>
       <div class="sub-brand">GOLD PREMIUM EDITION</div>
     </div>
-    <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊</button>
+    <button type="button" class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊</button>
   </header>
 
-  <!-- HOME -->
   <section class="screen active" id="homeScreen">
     <div class="panel center">
       <div style="font-size:42px">👑</div>
@@ -408,13 +302,13 @@
       <h2>🎮 ፈጣን ጨዋታ</h2>
       <div class="muted">የተጫዋቾችን ብዛት ይምረጡ</div>
       <div class="player-count" id="playerCountButtons">
-        <button class="selected" data-count="2" onclick="selectPlayerCount(2)">2P</button>
-        <button data-count="3" onclick="selectPlayerCount(3)">3P</button>
-        <button data-count="4" onclick="selectPlayerCount(4)">4P</button>
-        <button data-count="5" onclick="selectPlayerCount(5)">5P</button>
+        <button type="button" class="selected" data-count="2" onclick="selectPlayerCount(2)">2P</button>
+        <button type="button" data-count="3" onclick="selectPlayerCount(3)">3P</button>
+        <button type="button" data-count="4" onclick="selectPlayerCount(4)">4P</button>
+        <button type="button" data-count="5" onclick="selectPlayerCount(5)">5P</button>
       </div>
-      <button class="main-btn" onclick="quickMatch()">⚡ QUICK MATCH</button>
-      <button class="secondary-btn" onclick="startSoloVsComputer()">🤖 SOLO VS BOT</button>
+      <button type="button" class="main-btn" onclick="quickMatch()">⚡ QUICK MATCH</button>
+      <button type="button" class="secondary-btn" onclick="startSoloVsComputer()">🤖 SOLO VS BOT</button>
       <label class="muted" for="botDifficulty">የBot ችሎታ</label>
       <select id="botDifficulty">
         <option value="easy">Easy</option>
@@ -425,15 +319,15 @@
 
     <div class="panel">
       <h2>🔐 የግል ክፍል</h2>
-      <button class="main-btn" onclick="createRoom(true)">CREATE PRIVATE ROOM</button>
+      <button type="button" class="main-btn" onclick="createRoom(true)">CREATE PRIVATE ROOM</button>
       <input id="roomCodeInput" placeholder="የክፍሉን ኮድ ያስገቡ">
-      <button class="secondary-btn" onclick="joinRoomByCode()">JOIN ROOM</button>
+      <button type="button" class="secondary-btn" onclick="joinRoomByCode()">JOIN ROOM</button>
     </div>
 
     <div class="panel">
       <h2>🌍 የህዝብ ክፍሎች</h2>
-      <button class="secondary-btn" onclick="createRoom(false)">CREATE PUBLIC ROOM</button>
-      <button class="secondary-btn" onclick="refreshRooms()">🔄 REFRESH</button>
+      <button type="button" class="secondary-btn" onclick="createRoom(false)">CREATE PUBLIC ROOM</button>
+      <button type="button" class="secondary-btn" onclick="refreshRooms()">🔄 REFRESH</button>
       <div id="roomList" class="room-list">
         <div class="muted center">ክፍሎች እየተፈለጉ ነው...</div>
       </div>
@@ -447,26 +341,24 @@
     </div>
   </section>
 
-  <!-- LOBBY -->
   <section class="screen" id="lobbyScreen">
     <div class="panel center">
       <h2>🏠 GAME LOBBY</h2>
       <div class="status-line" id="lobbyStatus">Waiting for Players...</div>
       <div class="muted">ROOM CODE</div>
       <div id="lobbyRoomCode" style="font-size:25px;color:var(--gold2);font-weight:900">------</div>
-      <button class="secondary-btn" onclick="copyRoomCode()">📋 COPY ROOM CODE</button>
+      <button type="button" class="secondary-btn" onclick="copyRoomCode()">📋 COPY ROOM CODE</button>
     </div>
 
     <div class="panel">
       <h2>👥 PLAYERS</h2>
       <div id="lobbyPlayers" class="online-list"></div>
-      <button class="main-btn hidden" id="startGameBtn" onclick="startOnlineMatch()">▶ START GAME</button>
-      <button class="secondary-btn" onclick="refreshLobby()">🔄 REFRESH</button>
-      <button class="danger-btn" onclick="leaveRoom()">LEAVE ROOM</button>
+      <button type="button" class="main-btn hidden" id="startGameBtn" onclick="startOnlineMatch()">▶ START GAME</button>
+      <button type="button" class="secondary-btn" onclick="refreshLobby()">🔄 REFRESH</button>
+      <button type="button" class="danger-btn" onclick="leaveRoom()">LEAVE ROOM</button>
     </div>
   </section>
 
-  <!-- GAME -->
   <section class="screen" id="gameScreen">
     <div class="game-info">
       <div class="info-cell"><strong id="roundNumber">1</strong><span>ROUND</span></div>
@@ -482,33 +374,37 @@
         <div class="center muted">GAME TABLE</div>
         <div class="piles">
           <div class="center">
+            <div id="deckPile"></div>
+            <div class="muted">DECK</div>
+          </div>
+          <div class="center">
             <div id="discardPile"></div>
             <div class="muted">DISCARD</div>
           </div>
         </div>
+        <div id="tableMelds" class="room-list" style="margin-top:10px;"></div>
       </div>
 
       <div class="hand-title">🃏 YOUR HAND</div>
       <div id="playerHand" class="hand"></div>
 
       <div class="game-actions">
-        <button class="primary" onclick="drawFromDeck()">DRAW CARD</button>
-        <button onclick="takeDiscard()">TAKE DISCARD</button>
-        <button onclick="openMeld41()">OPEN 41</button>
-        <button onclick="layOffSelected()">LAY OFF</button>
-        <button onclick="swapJoker()">SWAP JK</button>
-        <button onclick="discardSelected()">DISCARD</button>
+        <button type="button" class="primary" onclick="drawFromDeck()">DRAW CARD</button>
+        <button type="button" onclick="takeDiscard()">TAKE DISCARD</button>
+        <button type="button" onclick="openMeld41()">OPEN 41</button>
+        <button type="button" onclick="layOffSelected()">LAY OFF</button>
+        <button type="button" onclick="swapJoker()">SWAP JK</button>
+        <button type="button" onclick="discardSelected()">DISCARD</button>
       </div>
     </div>
 
     <div class="panel">
       <div class="muted">የተመረጡ ካርዶች</div>
       <div id="selectedCardsText" class="status-line">ምንም ካርድ አልተመረጠም</div>
-      <button class="secondary-btn" onclick="clearSelection()">CLEAR SELECTION</button>
-      <button class="danger-btn" onclick="leaveGame()">EXIT GAME</button>
+      <button type="button" class="secondary-btn" onclick="clearSelection()">CLEAR SELECTION</button>
+      <button type="button" class="danger-btn" onclick="leaveGame()">EXIT GAME</button>
     </div>
   </section>
-
 </div>
 
 <div class="toast" id="toast"></div>
@@ -517,7 +413,7 @@
   <div class="modal-content">
     <h2>🃏 JK ምርጫ</h2>
     <div id="jokerChoices"></div>
-    <button class="danger-btn" onclick="closeJokerModal()">CANCEL</button>
+    <button type="button" class="danger-btn" onclick="closeJokerModal()">CANCEL</button>
   </div>
 </div>
 
@@ -525,11 +421,10 @@
   <div class="modal-content center">
     <h2 id="resultTitle">GAME OVER</h2>
     <div id="resultMessage" class="status-line"></div>
-    <button class="main-btn" onclick="requestRematch()">🔁 PLAY AGAIN</button>
-    <button class="secondary-btn" onclick="returnToLobby()">RETURN TO LOBBY</button>
+    <button type="button" class="main-btn" onclick="requestRematch()">🔁 PLAY AGAIN</button>
+    <button type="button" class="secondary-btn" onclick="returnToLobby()">RETURN TO LOBBY</button>
   </div>
 </div>
-
 <script>
 (function () {
   "use strict";
@@ -537,24 +432,16 @@
   const SUPABASE_URL = "https://bzhbgkidqgudxapeovbx.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_774XnUYFjMtthMHwoL8MyA_1FNKk8Uy";
 
-  const tg = window.Telegram && window.Telegram.WebApp
-    ? window.Telegram.WebApp : null;
-
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
-    try {
-      tg.ready();
-      tg.expand();
-    } catch (e) {}
+    try { tg.ready(); tg.expand(); } catch (e) {}
   }
 
-  const sb = window.supabase
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
+  const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
   const REQUIRED_POINTS = 41;
   const REQUIRED_TRIS = 3;
   const DISCARD_TIMEOUT_SEC = 90;
-  const MAX_HAND_CARDS = 14;
   const MAX_WILDS_PER_MELD = 1;
 
   let selectedPlayerCount = 2;
@@ -562,12 +449,11 @@
   let gameState = null;
   let roomPlayers = [];
   let currentRoom = null;
-  let currentPlayer = null;
   let roomChannel = null;
   let lobbyChannel = null;
+  let publicLobbyChannel = null;
   let turnInterval = null;
   let soundEnabled = true;
-  let isSoloGame = false;
   let pendingJokerCards = null;
 
   const SUITS = [
@@ -578,20 +464,20 @@
   ];
 
   const RANKS = [
-    { rank: 1, label: "A", points: 1 },
-    { rank: 2, label: "2", points: 2 },
-    { rank: 3, label: "3", points: 3 },
-    { rank: 4, label: "4", points: 4 },
-    { rank: 5, label: "5", points: 5 },
-    { rank: 6, label: "6", points: 6 },
-    { rank: 7, label: "7", points: 7 },
-    { rank: 8, label: "8", points: 8 },
-    { rank: 9, label: "9", points: 9 },
-    { rank: 10, label: "10", points: 10 },
-    { rank: 11, label: "J", points: 10 },
-    { rank: 12, label: "Q", points: 10 },
+    { rank: 1, label: "A", points: 1 }, { rank: 2, label: "2", points: 2 },
+    { rank: 3, label: "3", points: 3 }, { rank: 4, label: "4", points: 4 },
+    { rank: 5, label: "5", points: 5 }, { rank: 6, label: "6", points: 6 },
+    { rank: 7, label: "7", points: 7 }, { rank: 8, label: "8", points: 8 },
+    { rank: 9, label: "9", points: 9 }, { rank: 10, label: "10", points: 10 },
+    { rank: 11, label: "J", points: 10 }, { rank: 12, label: "Q", points: 10 },
     { rank: 13, label: "K", points: 10 }
   ];
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
 
   function showToast(message) {
     const el = document.getElementById("toast");
@@ -599,19 +485,19 @@
     el.textContent = message;
     el.style.display = "block";
     clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(() => {
-      el.style.display = "none";
-    }, 2600);
+    showToast.timer = setTimeout(() => { el.style.display = "none"; }, 2600);
   }
 
   function showScreen(id) {
-    document.querySelectorAll(".screen").forEach(screen => {
-      screen.classList.toggle("active", screen.id === id);
-    });
+    document.querySelectorAll(".screen").forEach(screen => screen.classList.toggle("active", screen.id === id));
   }
 
   function toggleSound() {
     soundEnabled = !soundEnabled;
+    renderSoundToggleUI();
+  }
+
+  function renderSoundToggleUI() {
     const btn = document.getElementById("soundToggle");
     if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
   }
@@ -625,26 +511,24 @@
 
   function getTelegramPlayer() {
     const user = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-    if (user) {
-      return {
-        player_key: String(user.id),
-        display_name: user.first_name || user.username || "ተጫዋች",
-        telegram_id: user.id
-      };
+    if (user && user.id) {
+      return { player_key: String(user.id), display_name: user.first_name || user.username || "ተጫዋች", telegram_id: user.id };
     }
-    return {
-      player_key: "guest-" + Math.random().toString(36).slice(2, 10),
-      display_name: "Guest Player",
-      telegram_id: null
-    };
+    let key = "";
+    try { key = localStorage.getItem("c41_guest_key") || ""; } catch (e) {}
+    if (!key) {
+      key = "guest-" + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem("c41_guest_key", key); } catch (e) {}
+    }
+    return { player_key: key, display_name: "Guest Player", telegram_id: null };
   }
 
-  currentPlayer = getTelegramPlayer();
-  document.getElementById("welcomeName").textContent = currentPlayer.display_name;
+  const currentPlayer = getTelegramPlayer();
+  const welcomeEl = document.getElementById("welcomeName");
+  if (welcomeEl) welcomeEl.textContent = currentPlayer.display_name;
 
   function cardPoints(card) {
-    if (!card) return 0;
-    if (card.is_real_joker || card.is_designated_joker) return 0;
+    if (!card || card.is_real_joker || isDesignatedJokerCard(card)) return 0;
     if (card.rank === 1) return 1;
     if (card.rank >= 11) return 10;
     return Number(card.rank) || 0;
@@ -655,8 +539,7 @@
     const rankInfo = RANKS.find(r => r.rank === rank);
     return {
       id: suit + "-" + rank + "-" + deckNo + "-" + Math.random().toString(36).slice(2, 7),
-      suit: suit,
-      rank: rank,
+      suit, rank,
       label: rankInfo ? rankInfo.label : String(rank),
       symbol: suitInfo ? suitInfo.symbol : "",
       color: suitInfo ? suitInfo.color : "black",
@@ -668,122 +551,38 @@
   function buildDeck(playerCount) {
     const deckCount = Number(playerCount) === 2 ? 1 : 2;
     const deck = [];
-
     for (let d = 0; d < deckCount; d++) {
-      SUITS.forEach(suit => {
-        RANKS.forEach(rank => {
-          deck.push(createCard(suit.key, rank.rank, d));
-        });
-      });
-
+      SUITS.forEach(suit => RANKS.forEach(rank => deck.push(createCard(suit.key, rank.rank, d))));
       for (let j = 0; j < 2; j++) {
         deck.push({
           id: "real-joker-" + d + "-" + j + "-" + Math.random().toString(36).slice(2, 7),
-          suit: "joker",
-          rank: 0,
-          label: "JK",
-          symbol: "★",
-          color: "gold",
-          points: 0,
-          is_real_joker: true,
-          joker_color: "gold",
-          jk_cargo_proxy: null,
-          deck: d
+          suit: "joker", rank: 0, label: "JK", symbol: "★", color: "gold", points: 0,
+          is_real_joker: true, joker_color: "gold", jk_cargo_proxy: null, deck: d
         });
       }
     }
-
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
-
     return deck;
   }
 
-  function renderCard(card, index, selectable) {
-    const isRed = card.color === "red";
-    const classes = [
-      "playing-card",
-      isRed ? "red" : "",
-      selectedCards.some(c => c.id === card.id) ? "selected" : ""
-    ].filter(Boolean).join(" ");
-
-    const label = card.label || (card.is_real_joker ? "JK" : "?");
-    const symbol = card.symbol || (card.is_real_joker ? "★" : "");
-
-    return `
-      <div class="${classes}"
-        ${selectable ? `onclick="toggleCardSelection(${index})"` : ""}>
-        <span>${label}${symbol}</span>
-        <span class="card-bottom">${label}${symbol}</span>
-      </div>
-    `;
-    }
-    function toggleCardSelection(index) {
-    if (!gameState || !Array.isArray(gameState.hand)) return;
-
-    const card = gameState.hand[index];
-    if (!card) return;
-
-    const exists = selectedCards.some(c => c.id === card.id);
-
-    if (exists) {
-      selectedCards = selectedCards.filter(c => c.id !== card.id);
-    } else {
-      selectedCards.push(card);
-    }
-
-    renderGame();
-  }
-
-  function clearSelection() {
-    selectedCards = [];
-    renderGame();
-  }
-
-  function getSelectedCards() {
-    return selectedCards.slice();
-  }
-
   function isDesignatedJokerCard(card) {
-    if (!card || !gameState || !gameState.jokerConfig) return false;
-    if (card.is_real_joker) return false;
-
-    const config = gameState.jokerConfig;
-    const turned = config.turned_card || { suit: "clubs", rank: 1 };
-    const mode = config.mode || "ጎን";
-
-    const rank = Number(turned.rank);
-    const suit = turned.suit;
-
+    if (!card || card.is_real_joker || !gameState || !gameState.jokerConfig) return false;
+    const turned = gameState.jokerConfig.turned_card || { suit: "clubs", rank: 1 };
+    const mode = gameState.jokerConfig.mode || "ጎን";
+    const rank = Number(turned.rank), suit = turned.suit;
     if (!rank || !suit) return false;
-
     const nextRank = rank === 13 ? 1 : rank + 1;
     const prevRank = rank === 1 ? 13 : rank - 1;
-
     const sameColor = (a, b) => {
-      const sa = SUITS.find(s => s.key === a);
-      const sb = SUITS.find(s => s.key === b);
+      const sa = SUITS.find(s => s.key === a), sb = SUITS.find(s => s.key === b);
       return !!sa && !!sb && sa.color === sb.color;
     };
-
-    if (mode === "ላይ") {
-      return card.rank === nextRank && card.suit === suit;
-    }
-
-    if (mode === "ታች") {
-      return card.rank === prevRank && card.suit === suit;
-    }
-
-    if (mode === "ላይና ታች") {
-      return (
-        (card.rank === nextRank || card.rank === prevRank) &&
-        card.suit === suit
-      );
-    }
-
-    // ጎን: የተመሳሳይ ቀለም ተመሳሳይ ደረጃ
+    if (mode === "ላይ") return card.rank === nextRank && card.suit === suit;
+    if (mode === "ታች") return card.rank === prevRank && card.suit === suit;
+    if (mode === "ላይና ታች") return (card.rank === nextRank || card.rank === prevRank) && card.suit === suit;
     return card.rank === rank && sameColor(card.suit, suit);
   }
 
@@ -791,375 +590,131 @@
     return !!(card && (card.is_real_joker || isDesignatedJokerCard(card)));
   }
 
-  function getJkRepresentedCards(card) {
-    if (!card || !card.is_real_joker) return [];
-
-    const proxy = card.jk_cargo_proxy;
-    if (proxy && proxy.suit && proxy.rank) {
-      return [{
-        suit: proxy.suit,
-        rank: Number(proxy.rank),
-        label: RANKS.find(r => r.rank === Number(proxy.rank))?.label || String(proxy.rank),
-        symbol: SUITS.find(s => s.key === proxy.suit)?.symbol || "",
-        color: SUITS.find(s => s.key === proxy.suit)?.color || "black"
-      }];
-    }
-
-    return [];
-  }
-
   function getEffectiveCard(card) {
     if (!card) return null;
-
-    if (card.is_real_joker) {
-      const represented = getJkRepresentedCards(card);
-      return represented.length ? represented[0] : null;
+    if (card.is_real_joker && card.jk_cargo_proxy) {
+      const p = card.jk_cargo_proxy;
+      const s = SUITS.find(x => x.key === p.suit);
+      const r = RANKS.find(x => x.rank === Number(p.rank));
+      return { suit: p.suit, rank: Number(p.rank), label: r ? r.label : String(p.rank), symbol: s ? s.symbol : "", color: s ? s.color : "black" };
     }
-
-    return {
-      suit: card.suit,
-      rank: Number(card.rank),
-      label: card.label,
-      symbol: card.symbol,
-      color: card.color
-    };
+    return { suit: card.suit, rank: Number(card.rank), label: card.label, symbol: card.symbol, color: card.color };
   }
 
-  function evaluateMeldRaw(cards) {
-    if (!Array.isArray(cards) || cards.length < 3) {
-      return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
-    }
-
+  function evaluateMeld(cards) {
+    if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0 };
     const ids = new Set(cards.map(c => c && c.id).filter(Boolean));
-    if (ids.size !== cards.length) {
-      return { valid: false, points: 0, error: "አንድ ካርድ ሁለት ጊዜ ተመርጧል።" };
-    }
+    if (ids.size !== cards.length) return { valid: false, points: 0 };
 
     const realJokers = cards.filter(c => c && c.is_real_joker);
     const designatedJokers = cards.filter(c => isDesignatedJokerCard(c));
-
-    if (realJokers.length > 1) {
-      return { valid: false, points: 0, error: "በአንድ ሜልድ አንድ እውነተኛ JK ብቻ ይፈቀዳል።" };
-    }
-
-    if (realJokers.length + designatedJokers.length > MAX_WILDS_PER_MELD) {
-      return { valid: false, points: 0, error: "በአንድ ሜልድ ከ1 በላይ Joker አይፈቀድም።" };
+    if (realJokers.length > 1 || realJokers.length + designatedJokers.length > MAX_WILDS_PER_MELD) {
+      return { valid: false, points: 0 };
     }
 
     const wilds = realJokers.concat(designatedJokers);
     const naturalCards = cards.filter(c => !isJokerCard(c));
+    if (naturalCards.length < 2) return { valid: false, points: 0 };
 
-    if (naturalCards.length < 2) {
-      return { valid: false, points: 0, error: "ሜልዱ ቢያንስ 2 መደበኛ ካርዶች ሊኖሩት ይገባል።" };
-    }
+    const points = cards.reduce((sum, c) => sum + cardPoints(c), 0);
 
-    const points = cards.reduce((sum, c) => {
-      if (c.is_real_joker) return sum;
-      if (isDesignatedJokerCard(c)) return sum;
-      return sum + cardPoints(c);
-    }, 0);
-
-    // SET: ተመሳሳይ rank ያላቸው ካርዶች
     const setRanks = naturalCards.map(c => Number(c.rank));
-    const isSet = setRanks.every(rank => rank === setRanks[0]);
-
-    if (isSet) {
-      const usedSuits = new Set(naturalCards.map(c => c.suit));
-      if (usedSuits.size === naturalCards.length) {
-        return {
-          valid: true,
-          type: "set",
-          label: "SET",
-          points: points,
-          orderedCards: cards.slice(),
-          jkProxy: realJokers[0]?.jk_cargo_proxy || null
-        };
-      }
+    if (setRanks.every(r => r === setRanks[0]) && new Set(naturalCards.map(c => c.suit)).size === naturalCards.length) {
+      return { valid: true, type: "set", label: "SET", points, orderedCards: cards.slice(), jkProxy: realJokers[0]?.jk_cargo_proxy || null };
     }
 
-    // RUN: ተመሳሳይ suit በተከታታይ rank
     const effective = naturalCards.map(getEffectiveCard);
     const suit = effective[0].suit;
-
     if (effective.every(c => c && c.suit === suit)) {
       const ranks = effective.map(c => Number(c.rank)).sort((a, b) => a - b);
-
-      let runValid = true;
-      for (let i = 1; i < ranks.length; i++) {
-        if (ranks[i] === ranks[i - 1]) runValid = false;
-      }
-
-      if (runValid) {
-        const min = ranks[0];
-        const max = ranks[ranks.length - 1];
-        const missing = max - min + 1 - ranks.length;
-
-        if (missing <= wilds.length && max - min < 13) {
-          return {
-            valid: true,
-            type: "run",
-            label: "RUN",
-            points: points,
-            orderedCards: cards.slice(),
-            jkProxy: realJokers[0]?.jk_cargo_proxy || null
-          };
-        }
+      for (let i = 1; i < ranks.length; i++) if (ranks[i] === ranks[i - 1]) return { valid: false, points: 0 };
+      const missing = ranks[ranks.length - 1] - ranks[0] + 1 - ranks.length;
+      if (missing <= wilds.length && ranks[ranks.length - 1] - ranks[0] < 13) {
+        return { valid: true, type: "run", label: "RUN", points, orderedCards: cards.slice(), jkProxy: realJokers[0]?.jk_cargo_proxy || null };
       }
     }
 
-    return {
-      valid: false,
-      points: 0,
-      error: "የተመረጡት ካርዶች ትክክለኛ SET ወይም RUN አይደሉም።"
-    };
-  }
-
-  function evaluateMeld(cards) {
-    return evaluateMeldRaw(cards);
+    return { valid: false, points: 0 };
   }
 
   function parseMultipleMeldsFromSelection(cards) {
-    if (!Array.isArray(cards) || cards.length < 3 || cards.length > 14) {
-      return null;
-    }
-
-    const n = cards.length;
-    const fullMask = (1 << n) - 1;
-    const candidates = [];
-
-    // ሁሉንም የሚቻሉ የሜልድ ቡድኖች መፈተሽ
+    if (!Array.isArray(cards) || cards.length < 3 || cards.length > 14) return null;
+    const n = cards.length, fullMask = (1 << n) - 1, candidates = [];
     for (let mask = 1; mask <= fullMask; mask++) {
       const group = [];
-
-      for (let i = 0; i < n; i++) {
-        if (mask & (1 << i)) group.push(cards[i]);
-      }
-
+      for (let i = 0; i < n; i++) if (mask & (1 << i)) group.push(cards[i]);
       if (group.length < 3) continue;
-
-      const result = evaluateMeld(group);
-      if (!result.valid) continue;
-
-      candidates.push({
-        mask,
-        type: result.type,
-        label: result.label,
-        points: result.points,
-        cards: result.orderedCards || group,
-        jkProxy: result.jkProxy || null
-      });
+      const res = evaluateMeld(group);
+      if (res.valid) candidates.push({ mask, type: res.type, label: res.label, points: res.points, cards: res.orderedCards || group, jkProxy: res.jkProxy || null });
     }
-
     const memo = new Map();
-
     function solve(mask) {
       if (!mask) return { melds: [], totalPoints: 0, meldCount: 0 };
       if (memo.has(mask)) return memo.get(mask);
-
       let first = 0;
       while (!(mask & (1 << first))) first++;
-
       let best = solve(mask & ~(1 << first));
-
-      for (const candidate of candidates) {
-        if (!(candidate.mask & (1 << first))) continue;
-        if ((candidate.mask & mask) !== candidate.mask) continue;
-
-        const rest = solve(mask & ~candidate.mask);
-
-        const option = {
-          melds: [candidate, ...rest.melds],
-          totalPoints: candidate.points + rest.totalPoints,
-          meldCount: 1 + rest.meldCount
-        };
-
-        if (
-          option.totalPoints > best.totalPoints ||
-          (option.totalPoints === best.totalPoints &&
-           option.meldCount > best.meldCount)
-        ) {
-          best = option;
-        }
+      for (const cand of candidates) {
+        if (!(cand.mask & (1 << first)) || (cand.mask & mask) !== cand.mask) continue;
+        const rest = solve(mask & ~cand.mask);
+        const opt = { melds: [cand, ...rest.melds], totalPoints: cand.points + rest.totalPoints, meldCount: 1 + rest.meldCount };
+        if (opt.totalPoints > best.totalPoints || (opt.totalPoints === best.totalPoints && opt.meldCount > best.meldCount)) best = opt;
       }
-
       memo.set(mask, best);
       return best;
     }
-
     const result = solve(fullMask);
     return result.meldCount ? result : null;
   }
 
   function canOpenWith(parsed) {
-    return !!(
-      parsed &&
-      parsed.meldCount >= REQUIRED_TRIS &&
-      parsed.totalPoints >= REQUIRED_POINTS
-    );
+    return !!(parsed && parsed.meldCount >= REQUIRED_TRIS && parsed.totalPoints >= REQUIRED_POINTS);
   }
 
-  function applyOpenMelds(parsed) {
-    if (!gameState || !parsed || !canOpenWith(parsed)) return false;
+  function isMyTurn() {
+    return !!(gameState && gameState.currentTurnKey === currentPlayer.player_key);
+  }
 
-    const usedIds = new Set();
-    parsed.melds.forEach(meld => {
-      meld.cards.forEach(card => usedIds.add(card.id));
-    });
+  function getCurrentPlayer() {
+    return gameState?.players?.find(p => p.player_key === currentPlayer.player_key) || null;
+  }
 
-    gameState.hand = gameState.hand.filter(card => !usedIds.has(card.id));
-    gameState.opened = true;
-    gameState.openMelds = gameState.openMelds || [];
-    gameState.openMelds.push(...parsed.melds);
+  function syncMyHand() {
+    const me = getCurrentPlayer();
+    if (me && gameState) gameState.hand = me.hand;
+  }
 
-    selectedCards = [];
-    showToast("✅ 41 ተከፍቷል!");
+  function toggleCardSelection(index) {
+    if (!gameState || !Array.isArray(gameState.hand)) return;
+    const card = gameState.hand[index];
+    if (!card) return;
+    selectedCards = selectedCards.some(c => c.id === card.id)
+      ? selectedCards.filter(c => c.id !== card.id)
+      : selectedCards.concat([card]);
     renderGame();
-    return true;
   }
 
-  function openMeld41() {
-    if (!isMyTurn()) {
-      showToast("አሁን ተራዎ አይደለም።");
-      return;
-    }
-
-    if (gameState.opened) {
-      showToast("አስቀድመው ከፍተዋል።");
-      return;
-    }
-
-    const cards = getSelectedCards();
-    const parsed = parseMultipleMeldsFromSelection(cards);
-
-    if (!parsed || !canOpenWith(parsed)) {
-      showToast("41 ለመክፈት 3 ሜልዶችና ቢያንስ 41 ነጥብ ያስፈልጋሉ።");
-      return;
-    }
-
-    const realJoker = cards.find(c => c.is_real_joker);
-    if (realJoker && !realJoker.jk_cargo_proxy) {
-      pendingJokerCards = cards;
-      showJokerModal(realJoker);
-      return;
-    }
-
-    applyOpenMelds(parsed);
-  }
-
-  function showJokerModal(joker) {
-    const modal = document.getElementById("jokerModal");
-    const choices = document.getElementById("jokerChoices");
-    if (!modal || !choices) return;
-
-    const options = [];
-    SUITS.forEach(suit => {
-      RANKS.forEach(rank => {
-        options.push({ suit: suit.key, rank: rank.rank });
-      });
-    });
-
-    choices.innerHTML = options.map(option => {
-      const suit = SUITS.find(s => s.key === option.suit);
-      const rank = RANKS.find(r => r.rank === option.rank);
-
-      return `
-        <button class="secondary-btn"
-          onclick="chooseJokerProxy('${option.suit}',${option.rank})">
-          ${rank.label}${suit.symbol}
-        </button>
-      `;
-    }).join("");
-
-    modal.classList.add("show");
-  }
-
-  function chooseJokerProxy(suit, rank) {
-    if (!pendingJokerCards || !gameState) return;
-
-    const joker = pendingJokerCards.find(c => c.is_real_joker);
-    if (!joker) return;
-
-    joker.jk_cargo_proxy = { suit, rank };
-
-    const parsed = parseMultipleMeldsFromSelection(pendingJokerCards);
-    closeJokerModal();
-
-    if (!parsed || !canOpenWith(parsed)) {
-      joker.jk_cargo_proxy = null;
-      showToast("በዚህ JK ምርጫ 41 ማሟላት አልተቻለም።");
-      return;
-    }
-
-    applyOpenMelds(parsed);
-    pendingJokerCards = null;
-  }
-
-  function closeJokerModal() {
-    document.getElementById("jokerModal")?.classList.remove("show");
-  }
-    function isMyTurn() {
-    if (!gameState) return false;
-    return gameState.currentTurnKey === currentPlayer.player_key;
-  }
+  function clearSelection() { selectedCards = []; renderGame(); }
 
   function startLocalGame(playerCount, withBot) {
     const count = Math.max(2, Math.min(5, Number(playerCount) || 2));
     const deck = buildDeck(count);
-
-    const players = [{
-      player_key: currentPlayer.player_key,
-      display_name: currentPlayer.display_name,
-      is_bot: false,
-      hand: [],
-      opened: false,
-      eliminated: false
-    }];
-
+    const players = [{ player_key: currentPlayer.player_key, display_name: currentPlayer.display_name, is_bot: false, hand: [], opened: false, eliminated: false }];
     for (let i = 1; i < count; i++) {
-      players.push({
-        player_key: withBot ? "bot-" + i : "local-" + i,
-        display_name: withBot ? "🤖 Bot " + i : "Player " + (i + 1),
-        is_bot: !!withBot,
-        hand: [],
-        opened: false,
-        eliminated: false
-      });
+      players.push({ player_key: withBot ? "bot-" + i : "local-" + i, display_name: withBot ? "🤖 Bot " + i : "Player " + (i + 1), is_bot: !!withBot, hand: [], opened: false, eliminated: false });
     }
-
-    players.forEach((player, index) => {
-      const amount = index === 0 ? 14 : 13;
-      for (let i = 0; i < amount; i++) {
-        player.hand.push(deck.pop());
-      }
+    players.forEach((p, idx) => {
+      const amount = idx === 0 ? 14 : 13;
+      for (let i = 0; i < amount; i++) p.hand.push(deck.pop());
     });
-
     gameState = {
-      deck,
-      discard: [],
-      players,
-      hand: players[0].hand,
-      currentTurnIndex: 0,
-      currentTurnKey: players[0].player_key,
+      deck, discard: [], players, hand: players[0].hand,
+      currentTurnIndex: 0, currentTurnKey: players[0].player_key,
       turnDeadline: Date.now() + DISCARD_TIMEOUT_SEC * 1000,
-      round: 1,
-      opened: false,
-      openMelds: [],
-      hasDrawn: false,
-      firstTurn: true,
-      winner_name: null,
-      jokerConfig: {
-        mode: "ጎን",
-        turned_card: { suit: "clubs", rank: 1 }
-      }
+      round: 1, opened: false, openMelds: [], hasDrawn: true, firstTurn: true,
+      winner_name: null, jokerConfig: { mode: "ጎን", turned_card: { suit: "clubs", rank: 1 } }
     };
-
     roomPlayers = players;
-    isSoloGame = !!withBot;
-
-    // የመጀመሪያው ተጫዋች ሳይስብ መጣል ይጀምራል
-    gameState.hasDrawn = true;
-    gameState.firstTurn = true;
-
     selectedCards = [];
     showScreen("gameScreen");
     renderGame();
@@ -1167,406 +722,247 @@
   }
 
   function startSoloVsComputer() {
-    const difficulty = document.getElementById("botDifficulty")?.value || "medium";
     startLocalGame(2, true);
-    gameState.botDifficulty = difficulty;
+    gameState.botDifficulty = document.getElementById("botDifficulty")?.value || "medium";
     showToast("🤖 Bot ጨዋታ ተጀምሯል።");
   }
 
-  function quickMatch() {
-    showToast("የኦንላይን Quick Match ጥያቄ በክፍል 4 ይገናኛል።");
-    createRoom(false);
-  }
-
-  function getCurrentPlayer() {
-    if (!gameState) return null;
-    return gameState.players.find(p => p.player_key === currentPlayer.player_key);
-  }
-
-  function syncMyHand() {
-    const me = getCurrentPlayer();
-    if (me) gameState.hand = me.hand;
-  }
+  function quickMatch() { createRoom(false); }
 
   function drawFromDeck() {
-    if (!gameState || !isMyTurn()) {
-      showToast("የእርስዎ ተራ አይደለም።");
-      return;
-    }
-
-    if (gameState.hasDrawn) {
-      showToast("አስቀድመው ካርድ ስበዋል።");
-      return;
-    }
-
-    if (!gameState.deck.length) {
-      showToast("የመሳቢያ ካርድ አልቋል።");
-      return;
-    }
-
-    const card = gameState.deck.pop();
-    gameState.hand.push(card);
+    if (!gameState || !isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+    if (gameState.hasDrawn) return showToast("አስቀድመው ካርድ ስበዋል።");
+    if (!gameState.deck.length) return showToast("የመሳቢያ ካርድ አልቋል።");
+    gameState.hand.push(gameState.deck.pop());
     syncMyHand();
-
-    gameState.hasDrawn = true;
-    gameState.firstTurn = false;
+    gameState.hasDrawn = true; gameState.firstTurn = false;
     gameState.turnDeadline = Date.now() + DISCARD_TIMEOUT_SEC * 1000;
-
     selectedCards = [];
     renderGame();
     showToast("ካርድ ተስቧል። አንድ ካርድ ይጣሉ።");
   }
 
   function takeDiscard() {
-    if (!gameState || !isMyTurn()) {
-      showToast("የእርስዎ ተራ አይደለም።");
-      return;
-    }
-
-    if (gameState.hasDrawn) {
-      showToast("አስቀድመው ካርድ ስበዋል።");
-      return;
-    }
-
+    if (!gameState || !isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+    if (gameState.hasDrawn) return showToast("አስቀድመው ካርድ ስበዋል።");
     const top = gameState.discard[gameState.discard.length - 1];
-    if (!top) {
-      showToast("የተጣለ ካርድ የለም።");
-      return;
-    }
-
-    // ገና ያልከፈተ ተጫዋች የተጣለውን ካርድ ብቻውን ሊወስድ አይችልም
+    if (!top) return showToast("የተጣለ ካርድ የለም።");
     if (!gameState.opened) {
-      const possible = gameState.hand.concat([top]);
-      const parsed = parseMultipleMeldsFromSelection(possible);
-
-      if (!parsed || !canOpenWith(parsed)) {
-        showToast("ይህን ካርድ በመውሰድ 41 መክፈት መቻል አለብዎት።");
-        return;
-      }
+      const parsed = parseMultipleMeldsFromSelection(gameState.hand.concat([top]));
+      if (!parsed || !canOpenWith(parsed)) return showToast("ይህን ካርድ በመውሰድ 41 መክፈት መቻል አለብዎት።");
     }
-
     gameState.discard.pop();
     gameState.hand.push(top);
     syncMyHand();
-
-    gameState.hasDrawn = true;
-    gameState.firstTurn = false;
+    gameState.hasDrawn = true; gameState.firstTurn = false;
     gameState.turnDeadline = Date.now() + DISCARD_TIMEOUT_SEC * 1000;
-
     selectedCards = [];
     renderGame();
     showToast("የተጣለው ካርድ ተወስዷል።");
   }
 
+  function applyOpenMelds(parsed) {
+    if (!gameState || !parsed || !canOpenWith(parsed)) return false;
+    const usedIds = new Set(parsed.melds.flatMap(m => m.cards.map(c => c.id)));
+    gameState.hand = gameState.hand.filter(c => !usedIds.has(c.id));
+    const me = getCurrentPlayer();
+    if (me) { me.hand = gameState.hand; me.opened = true; }
+    gameState.opened = true;
+    gameState.openMelds = (gameState.openMelds || []).concat(parsed.melds);
+    selectedCards = [];
+    showToast("✅ 41 ተከፍቷል!");
+    renderGame();
+    return true;
+  }
+
+  function openMeld41() {
+    if (!isMyTurn()) return showToast("አሁን ተራዎ አይደለም።");
+    if (gameState.opened) return showToast("አስቀድመው ከፍተዋል።");
+    const cards = selectedCards.slice();
+    const parsed = parseMultipleMeldsFromSelection(cards);
+    if (!parsed || !canOpenWith(parsed)) return showToast("41 ለመክፈት 3 ሜልዶችና ቢያንስ 41 ነጥብ ያስፈልጋሉ።");
+    const realJoker = cards.find(c => c.is_real_joker);
+    if (realJoker && !realJoker.jk_cargo_proxy) { pendingJokerCards = cards; showJokerModal(); return; }
+    applyOpenMelds(parsed);
+  }
+
+  function showJokerModal() {
+    const modal = document.getElementById("jokerModal"), choices = document.getElementById("jokerChoices");
+    if (!modal || !choices) return;
+    const html = [];
+    SUITS.forEach(s => RANKS.forEach(r => html.push(`<button type="button" class="secondary-btn" onclick="chooseJokerProxy('${s.key}',${r.rank})">${r.label}${s.symbol}</button>`)));
+    choices.innerHTML = html.join("");
+    modal.classList.add("show");
+  }
+
+  function chooseJokerProxy(suit, rank) {
+    if (!pendingJokerCards || !gameState) return;
+    const joker = pendingJokerCards.find(c => c.is_real_joker);
+    if (!joker) return;
+    joker.jk_cargo_proxy = { suit, rank };
+    const parsed = parseMultipleMeldsFromSelection(pendingJokerCards);
+    closeJokerModal();
+    if (!parsed || !canOpenWith(parsed)) { joker.jk_cargo_proxy = null; return showToast("በዚህ JK ምርጫ 41 ማሟላት አልተቻለም።"); }
+    applyOpenMelds(parsed);
+    pendingJokerCards = null;
+  }
+
+  function closeJokerModal() { document.getElementById("jokerModal")?.classList.remove("show"); }
+
   function discardSelected() {
-    if (!gameState || !isMyTurn()) {
-      showToast("የእርስዎ ተራ አይደለም።");
-      return;
-    }
-
-    if (!gameState.hasDrawn) {
-      showToast("መጀመሪያ ካርድ ይሳቡ።");
-      return;
-    }
-
-    if (selectedCards.length !== 1) {
-      showToast("ለመጣል አንድ ካርድ ብቻ ይምረጡ።");
-      return;
-    }
-
-    const card = selectedCards[0];
-    const index = gameState.hand.findIndex(c => c.id === card.id);
-
-    if (index < 0) return;
-
-    gameState.hand.splice(index, 1);
+    if (!gameState || !isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+    if (!gameState.hasDrawn) return showToast("መጀመሪያ ካርድ ይሳቡ።");
+    if (selectedCards.length !== 1) return showToast("ለመጣል አንድ ካርድ ብቻ ይምረጡ።");
+    const idx = gameState.hand.findIndex(c => c.id === selectedCards[0].id);
+    if (idx < 0) return;
+    const [card] = gameState.hand.splice(idx, 1);
     gameState.discard.push(card);
     syncMyHand();
-
     selectedCards = [];
-
-    if (gameState.hand.length === 0 && gameState.opened) {
-      finishGame(currentPlayer.display_name);
-      return;
-    }
-
+    if (gameState.hand.length === 0 && gameState.opened) return finishGame(currentPlayer.display_name);
     nextTurn();
   }
 
   function nextTurn() {
     if (!gameState) return;
-
-    const players = gameState.players.filter(p => !p.eliminated);
-    if (players.length <= 1) {
-      finishGame(players[0]?.display_name || "ተጫዋች");
-      return;
-    }
-
-    let index = gameState.currentTurnIndex;
-    let found = false;
-
-    for (let tries = 0; tries < gameState.players.length; tries++) {
+    const alive = gameState.players.filter(p => !p.eliminated);
+    if (alive.length <= 1) return finishGame(alive[0]?.display_name || "ተጫዋች");
+    let index = gameState.currentTurnIndex, found = false;
+    for (let i = 0; i < gameState.players.length; i++) {
       index = (index + 1) % gameState.players.length;
-      const player = gameState.players[index];
-
-      if (player && !player.eliminated) {
-        found = true;
-        break;
-      }
+      if (gameState.players[index] && !gameState.players[index].eliminated) { found = true; break; }
     }
-
     if (!found) return;
-
     gameState.currentTurnIndex = index;
     gameState.currentTurnKey = gameState.players[index].player_key;
-    gameState.hasDrawn = false;
-    gameState.firstTurn = false;
+    gameState.hasDrawn = false; gameState.firstTurn = false;
     gameState.turnDeadline = Date.now() + DISCARD_TIMEOUT_SEC * 1000;
-
     syncMyHand();
     renderGame();
-
     const next = gameState.players[index];
-    if (next && next.is_bot) {
-      setTimeout(botPlayTurn, 900);
-    }
+    if (next && next.is_bot) setTimeout(botPlayTurn, 900);
   }
 
   function handleTurnTimeoutLoss() {
     if (!gameState || gameState.winner_name) return;
-
-    const timedOut = gameState.players.find(
-      p => p.player_key === gameState.currentTurnKey
-    );
-
+    const timedOut = gameState.players.find(p => p.player_key === gameState.currentTurnKey);
     if (!timedOut) return;
-
-    timedOut.eliminated = true;
-    timedOut.hand = [];
-
+    timedOut.eliminated = true; timedOut.hand = [];
     showToast(timedOut.display_name + " ጊዜው አልቋል። ከጨዋታው ተወግዷል።");
-
     const remaining = gameState.players.filter(p => !p.eliminated);
-
-    if (remaining.length <= 1) {
-      finishGame(remaining[0]?.display_name || "ማንም");
-      return;
-    }
-
+    if (remaining.length <= 1) return finishGame(remaining[0]?.display_name || "ማንም");
     nextTurn();
   }
 
   function startTurnTimer() {
     clearInterval(turnInterval);
-
     turnInterval = setInterval(() => {
-      if (!gameState || gameState.winner_name) {
-        clearInterval(turnInterval);
-        return;
-      }
-
-      const remaining = Math.max(
-        0,
-        Math.ceil((gameState.turnDeadline - Date.now()) / 1000)
-      );
-
+      if (!gameState || gameState.winner_name) { clearInterval(turnInterval); return; }
+      const remaining = Math.max(0, Math.ceil((gameState.turnDeadline - Date.now()) / 1000));
       const timer = document.getElementById("turnTimer");
       if (timer) timer.textContent = String(remaining);
-
-      if (remaining <= 0) {
-        handleTurnTimeoutLoss();
-      }
+      if (remaining <= 0) handleTurnTimeoutLoss();
     }, 500);
   }
 
   function finishGame(winnerName) {
     if (!gameState || gameState.winner_name) return;
-
     gameState.winner_name = winnerName;
     clearInterval(turnInterval);
-
     document.getElementById("resultTitle").textContent = "🏆 WINNER";
-    document.getElementById("resultMessage").textContent =
-      winnerName + " አሸንፏል!";
-
+    document.getElementById("resultMessage").textContent = winnerName + " አሸንፏል!";
     document.getElementById("resultModal").classList.add("show");
   }
 
   function layOffSelected() {
-    if (!gameState || !gameState.opened || !isMyTurn()) {
-      showToast("መጀመሪያ 41 መክፈት አለብዎት።");
-      return;
-    }
-
+    if (!gameState || !gameState.opened || !isMyTurn()) return showToast("መጀመሪያ 41 መክፈት አለብዎት።");
     showToast("የሜልድ ላይ ማስገባት ለማረጋገጥ ተጨማሪ የሜልድ መረጃ ያስፈልጋል።");
   }
 
   function swapJoker() {
-    if (!gameState || !gameState.opened || !isMyTurn()) {
-      showToast("መጀመሪያ 41 መክፈት አለብዎት።");
-      return;
-    }
-
+    if (!gameState || !gameState.opened || !isMyTurn()) return showToast("መጀመሪያ 41 መክፈት አለብዎት።");
     showToast("የተመደበ Joker መቀየር በሜልድ ማረጋገጫ ይፈጸማል።");
   }
 
   function botPlayTurn() {
-    if (!gameState || gameState.winner_name) return;
-    if (isMyTurn()) return;
-
+    if (!gameState || gameState.winner_name || isMyTurn()) return;
     const bot = gameState.players[gameState.currentTurnIndex];
     if (!bot || !bot.is_bot || bot.eliminated) return;
-
     if (!gameState.hasDrawn) {
-      if (gameState.deck.length) {
-        bot.hand.push(gameState.deck.pop());
-      } else if (gameState.discard.length) {
-        bot.hand.push(gameState.discard.pop());
-      }
-
+      if (gameState.deck.length) bot.hand.push(gameState.deck.pop());
+      else if (gameState.discard.length) bot.hand.push(gameState.discard.pop());
       gameState.hasDrawn = true;
       gameState.turnDeadline = Date.now() + DISCARD_TIMEOUT_SEC * 1000;
     }
-
     if (bot.hand.length) {
-      const discardIndex = Math.floor(Math.random() * bot.hand.length);
-      const discarded = bot.hand.splice(discardIndex, 1)[0];
-      gameState.discard.push(discarded);
+      const idx = Math.floor(Math.random() * bot.hand.length);
+      gameState.discard.push(bot.hand.splice(idx, 1)[0]);
     }
-
-    if (bot.hand.length === 0 && bot.opened) {
-      finishGame(bot.display_name);
-      return;
-    }
-
+    if (bot.hand.length === 0 && bot.opened) return finishGame(bot.display_name);
     nextTurn();
   }
-    async function callGameAPI(action, payload) {
+  async function callGameAPI(action, payload) {
     if (!sb) throw new Error("Supabase አልተገናኘም።");
-
     const response = await sb.functions.invoke("telegram-game", {
-      body: Object.assign({
-        action,
-        player_key: currentPlayer.player_key,
-        display_name: currentPlayer.display_name,
-        telegram_id: currentPlayer.telegram_id
-      }, payload || {})
+      body: Object.assign({ action, player_key: currentPlayer.player_key, display_name: currentPlayer.display_name, telegram_id: currentPlayer.telegram_id }, payload || {})
     });
-
     if (response.error) throw response.error;
-
-    const data = response.data;
-    if (data && data.error) throw new Error(data.error);
-
-    return data || {};
+    if (response.data && response.data.error) throw new Error(response.data.error);
+    return response.data || {};
   }
 
-  function getRoomId(data) {
-    return data.room_id || data.roomId || data.room?.id ||
-      data.room?.room_id || null;
-  }
-
-  function getRoomCode(data) {
-    return data.room_code || data.roomCode || data.room?.room_code ||
-      data.room?.code || "";
-  }
+  const getRoomId = d => d?.room_id || d?.roomId || d?.room?.id || d?.room?.room_id || null;
+  const getRoomCode = d => d?.room_code || d?.roomCode || d?.room?.room_code || d?.room?.code || "";
 
   async function createRoom(isPrivate) {
     try {
-      const data = await callGameAPI("create_room", {
-        is_private: !!isPrivate,
-        private: !!isPrivate,
-        max_players: selectedPlayerCount
-      });
-
+      const data = await callGameAPI("create_room", { is_private: !!isPrivate, private: !!isPrivate, max_players: selectedPlayerCount });
       const roomId = getRoomId(data);
       if (!roomId) throw new Error("የክፍሉ ID አልተመለሰም።");
-
-      currentRoom = {
-        id: roomId,
-        room_id: roomId,
-        room_code: getRoomCode(data),
-        is_private: !!isPrivate,
-        max_players: selectedPlayerCount
-      };
-
+      currentRoom = { id: roomId, room_id: roomId, room_code: getRoomCode(data), is_private: !!isPrivate, max_players: selectedPlayerCount };
       await refreshLobby();
       showScreen("lobbyScreen");
       subscribeToRoom(roomId);
       showToast("ክፍሉ ተፈጥሯል።");
-    } catch (error) {
-      showToast("ክፍል መፍጠር አልተቻለም። " + error.message);
+    } catch (err) {
+      showToast("ክፍል መፍጠር አልተቻለም። " + err.message);
     }
   }
 
   async function joinRoomByCode() {
     const code = document.getElementById("roomCodeInput").value.trim();
-    if (!code) {
-      showToast("የክፍሉን ኮድ ያስገቡ።");
-      return;
-    }
-
+    if (!code) return showToast("የክፍሉን ኮድ ያስገቡ።");
     try {
-      const data = await callGameAPI("join_room", {
-        room_code: code,
-        code: code
-      });
-
+      const data = await callGameAPI("join_room", { room_code: code, code });
       const roomId = getRoomId(data);
       if (!roomId) throw new Error("የክፍሉ ID አልተገኘም።");
-
-      currentRoom = {
-        id: roomId,
-        room_id: roomId,
-        room_code: getRoomCode(data) || code,
-        max_players: data.max_players || selectedPlayerCount
-      };
-
+      currentRoom = { id: roomId, room_id: roomId, room_code: getRoomCode(data) || code, max_players: data.max_players || selectedPlayerCount };
       await refreshLobby();
       showScreen("lobbyScreen");
       subscribeToRoom(roomId);
       showToast("ክፍሉን ተቀላቅለዋል።");
-    } catch (error) {
-      showToast("ክፍሉን መቀላቀል አልተቻለም። " + error.message);
+    } catch (err) {
+      showToast("ክፍሉን መቀላቀል አልተቻለም። " + err.message);
     }
   }
 
   async function refreshRooms() {
     const list = document.getElementById("roomList");
     if (list) list.innerHTML = '<div class="muted center">እየተጫነ ነው...</div>';
-
     try {
       const data = await callGameAPI("get_rooms", {});
       const rooms = data.rooms || data.data || [];
-
       if (!list) return;
-
-      if (!rooms.length) {
-        list.innerHTML = '<div class="muted center">ክፍት ክፍል የለም።</div>';
-        return;
-      }
-
+      if (!rooms.length) { list.innerHTML = '<div class="muted center">ክፍት ክፍል የለም።</div>'; return; }
       list.innerHTML = rooms.map(room => {
         const id = room.room_id || room.id;
         const code = room.room_code || room.code || "";
         const count = room.player_count || room.players?.length || 0;
         const max = room.max_players || 2;
-
-        return `
-          <div class="room-item">
-            <div><strong>ROOM ${code || "PUBLIC"}</strong></div>
-            <div class="muted">${count}/${max} Players</div>
-            <button class="secondary-btn"
-              onclick="joinListedRoom('${String(id).replace(/'/g, "")}')">
-              JOIN
-            </button>
-          </div>
-        `;
+        return `<div class="room-item"><div><strong>ROOM ${escapeHTML(code || "PUBLIC")}</strong></div><div class="muted">${count}/${max} Players</div><button type="button" class="secondary-btn" onclick="joinListedRoom('${escapeHTML(id)}')">JOIN</button></div>`;
       }).join("");
-    } catch (error) {
-      if (list) {
-        list.innerHTML = '<div class="muted center">ክፍሎችን ማምጣት አልተቻለም።</div>';
-      }
+    } catch (e) {
+      if (list) list.innerHTML = '<div class="muted center">ክፍሎችን ማምጣት አልተቻለም።</div>';
     }
   }
 
@@ -1574,55 +970,30 @@
     try {
       const data = await callGameAPI("join_room", { room_id: roomId });
       const id = getRoomId(data) || roomId;
-
-      currentRoom = {
-        id,
-        room_id: id,
-        room_code: getRoomCode(data),
-        max_players: data.max_players || selectedPlayerCount
-      };
-
+      currentRoom = { id, room_id: id, room_code: getRoomCode(data), max_players: data.max_players || selectedPlayerCount };
       await refreshLobby();
       showScreen("lobbyScreen");
       subscribeToRoom(id);
-    } catch (error) {
-      showToast("መቀላቀል አልተቻለም። " + error.message);
+    } catch (err) {
+      showToast("መቀላቀል አልተቻለም። " + err.message);
     }
   }
 
   async function refreshLobby() {
     if (!currentRoom) return;
-
     try {
-      const data = await callGameAPI("get_room", {
-        room_id: currentRoom.id
-      });
-
+      const data = await callGameAPI("get_room", { room_id: currentRoom.id });
       const room = data.room || data;
       currentRoom.room_code = room.room_code || currentRoom.room_code;
       currentRoom.max_players = room.max_players || currentRoom.max_players;
-
       roomPlayers = room.players || data.players || [];
-
-      document.getElementById("lobbyRoomCode").textContent =
-        currentRoom.room_code || "------";
-
-      document.getElementById("lobbyStatus").textContent =
-        room.status === "playing" ? "Game started" : "Waiting for Players...";
-
+      document.getElementById("lobbyRoomCode").textContent = currentRoom.room_code || "------";
+      document.getElementById("lobbyStatus").textContent = room.status === "playing" ? "Game started" : "Waiting for Players...";
       const hostKey = room.host_player_key || room.host_key;
       const isHost = !hostKey || hostKey === currentPlayer.player_key;
-
-      const startBtn = document.getElementById("startGameBtn");
-      if (startBtn) {
-        startBtn.classList.toggle(
-          "hidden",
-          !(isHost && roomPlayers.length >= 2 && room.status !== "playing")
-        );
-      }
-
+      document.getElementById("startGameBtn")?.classList.toggle("hidden", !(isHost && roomPlayers.length >= 2 && room.status !== "playing"));
       renderLobbyPlayers();
-    } catch (error) {
+    } catch (e) {
       showToast("Lobby ማደስ አልተቻለም።");
     }
   }
@@ -1630,367 +1001,171 @@
   function renderLobbyPlayers() {
     const box = document.getElementById("lobbyPlayers");
     if (!box) return;
-
-    if (!roomPlayers.length) {
-      box.innerHTML = '<div class="muted">ተጫዋቾች እየጠበቁ ነው...</div>';
-      return;
-    }
-
-    box.innerHTML = roomPlayers.map(player => `
-      <div class="online-item">
-        👤 ${escapeHTML(player.display_name || player.name || "ተጫዋች")}
-        ${player.player_key === currentPlayer.player_key ? " — You" : ""}
-      </div>
-    `).join("");
+    if (!roomPlayers.length) { box.innerHTML = '<div class="muted">ተጫዋቾች እየጠበቁ ነው...</div>'; return; }
+    box.innerHTML = roomPlayers.map(p => `<div class="online-item">👤 ${escapeHTML(p.display_name || p.name || "ተጫዋች")}${p.player_key === currentPlayer.player_key ? " — You" : ""}</div>`).join("");
   }
 
   async function startOnlineMatch() {
     if (!currentRoom) return;
-
     try {
-      const data = await callGameAPI("start_game", {
-        room_id: currentRoom.id
-      });
-
+      const data = await callGameAPI("start_game", { room_id: currentRoom.id });
       if (data.game) gameState = data.game;
       if (data.players) roomPlayers = data.players;
-
-      if (gameState) {
-        showScreen("gameScreen");
-        renderGame();
-        startTurnTimer();
-      } else {
-        await loadOnlineGame();
-      }
-    } catch (error) {
-      showToast("ጨዋታ መጀመር አልተቻለም። " + error.message);
+      if (gameState) { showScreen("gameScreen"); renderGame(); startTurnTimer(); }
+      else await loadOnlineGame();
+    } catch (err) {
+      showToast("ጨዋታ መጀመር አልተቻለም። " + err.message);
     }
   }
 
   async function loadOnlineGame() {
     if (!currentRoom) return;
-
     try {
-      const data = await callGameAPI("get_game", {
-        room_id: currentRoom.id
-      });
-
+      const data = await callGameAPI("get_game", { room_id: currentRoom.id });
       if (data.game) gameState = data.game;
       if (data.players) roomPlayers = data.players;
-
-      showScreen("gameScreen");
-      renderGame();
-      startTurnTimer();
-    } catch (error) {
+      showScreen("gameScreen"); renderGame(); startTurnTimer();
+    } catch (e) {
       showToast("የጨዋታ መረጃ ማምጣት አልተቻለም።");
     }
   }
 
   function subscribeToRoom(roomId) {
     if (!sb || !roomId) return;
-
     try {
       if (roomChannel) sb.removeChannel(roomChannel);
-
-      roomChannel = sb.channel("room-" + roomId);
-
-      roomChannel
-        .on("broadcast", { event: "game_update" }, async () => {
-          if (currentRoom) await loadOnlineGame();
-        })
-        .on("broadcast", { event: "room_update" }, async () => {
-          if (currentRoom) await refreshLobby();
-        })
+      roomChannel = sb.channel("room-" + roomId)
+        .on("broadcast", { event: "game_update" }, async () => { if (currentRoom) await loadOnlineGame(); })
+        .on("broadcast", { event: "room_update" }, async () => { if (currentRoom) await refreshLobby(); })
         .subscribe();
-    } catch (error) {
-      console.warn("Room subscription:", error);
-    }
+    } catch (e) {}
   }
 
   async function leaveRoom() {
-    if (currentRoom) {
-      try {
-        await callGameAPI("leave_room", { room_id: currentRoom.id });
-      } catch (error) {}
-    }
-
-    if (roomChannel && sb) {
-      sb.removeChannel(roomChannel);
-      roomChannel = null;
-    }
-
-    currentRoom = null;
-    roomPlayers = [];
+    if (currentRoom) { try { await callGameAPI("leave_room", { room_id: currentRoom.id }); } catch (e) {} }
+    if (roomChannel && sb) { sb.removeChannel(roomChannel); roomChannel = null; }
+    currentRoom = null; roomPlayers = [];
     showScreen("homeScreen");
     refreshRooms();
   }
 
   async function leaveGame() {
-    if (currentRoom) {
-      await leaveRoom();
-    } else {
-      clearInterval(turnInterval);
-      gameState = null;
-      selectedCards = [];
-      showScreen("homeScreen");
-    }
+    if (currentRoom) return leaveRoom();
+    clearInterval(turnInterval);
+    gameState = null; selectedCards = [];
+    showScreen("homeScreen");
   }
 
   function copyRoomCode() {
     const code = currentRoom?.room_code;
     if (!code) return;
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code)
-        .then(() => showToast("ኮዱ ተቀድቷል።"))
-        .catch(() => showToast("ኮዱ፦ " + code));
-    } else {
-      showToast("ኮዱ፦ " + code);
-    }
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(() => showToast("ኮዱ ተቀድቷል።")).catch(() => showToast("ኮዱ፦ " + code));
+    else showToast("ኮዱ፦ " + code);
   }
 
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[char]));
+  function renderCard(card, index, selectable) {
+    const cls = ["playing-card", card.color === "red" ? "red" : "", selectedCards.some(c => c.id === card.id) ? "selected" : ""].filter(Boolean).join(" ");
+    const label = escapeHTML(card.label || (card.is_real_joker ? "JK" : "?"));
+    const symbol = escapeHTML(card.symbol || (card.is_real_joker ? "★" : ""));
+    return `<div class="${cls}" ${selectable ? `onclick="toggleCardSelection(${index})"` : ""}><span>${label}${symbol}</span><span class="card-bottom">${label}${symbol}</span></div>`;
   }
 
   function renderGame() {
     if (!gameState) return;
-
     syncMyHand();
 
     const hand = document.getElementById("playerHand");
-    if (hand) {
-      hand.innerHTML = gameState.hand.map((card, index) =>
-        renderCard(card, index, true)
-      ).join("");
+    if (hand) hand.innerHTML = (gameState.hand || []).map((c, i) => renderCard(c, i, true)).join("");
+
+    const deckEl = document.getElementById("deckPile");
+    if (deckEl) deckEl.innerHTML = `<div class="playing-card back">${(gameState.deck || []).length}</div>`;
+
+    const discardEl = document.getElementById("discardPile");
+    if (discardEl) {
+      const top = (gameState.discard || []).slice(-1)[0];
+      discardEl.innerHTML = top ? renderCard(top, 0, false) : '<div class="playing-card back">?</div>';
     }
 
-    const discard = document.getElementById("discardPile");
-    if (discard) {
-      const top = gameState.discard[gameState.discard.length - 1];
-
-      discard.innerHTML = top
-        ? renderCard(top, 0, false)
-        : '<div class="playing-card back">?</div>';
+    const meldsEl = document.getElementById("tableMelds");
+    if (meldsEl) {
+      const melds = gameState.openMelds || [];
+      meldsEl.innerHTML = melds.map(m => `<div class="room-item"><strong>${escapeHTML(m.label || m.type)}</strong> (${escapeHTML(m.points)} pts)</div>`).join("");
     }
 
     const playerBox = document.getElementById("playersArea");
     if (playerBox) {
-      playerBox.innerHTML = gameState.players.map((player, index) => {
-        const current = player.player_key === gameState.currentTurnKey;
-        const count = player.hand ? player.hand.length : 0;
-
-        return `
-          <div class="player-seat ${current ? "current" : ""}">
-            <strong>${escapeHTML(player.display_name)}</strong>
-            <div class="muted">
-              ${player.eliminated ? "ELIMINATED" : count + " Cards"}
-              ${player.opened ? " • OPENED" : ""}
-            </div>
-          </div>
-        `;
+      playerBox.innerHTML = (gameState.players || []).map(p => {
+        const cur = p.player_key === gameState.currentTurnKey;
+        const cnt = p.hand ? p.hand.length : 0;
+        return `<div class="player-seat ${cur ? "current" : ""}"><strong>${escapeHTML(p.display_name)}</strong><div class="muted">${p.eliminated ? "ELIMINATED" : cnt + " Cards"}${p.opened ? " • OPENED" : ""}</div></div>`;
       }).join("");
     }
 
-    const timer = document.getElementById("turnTimer");
-    if (timer) {
-      timer.textContent = String(
-        Math.max(0, Math.ceil((gameState.turnDeadline - Date.now()) / 1000))
-      );
-    }
-
-    document.getElementById("playersNumber").textContent =
-      String(gameState.players.filter(p => !p.eliminated).length);
-
-    document.getElementById("roundNumber").textContent =
-      String(gameState.round || 1);
-
-    document.getElementById("turnStatus").textContent =
-      isMyTurn() ? "🟢 የእርስዎ ተራ ነው" : "⏳ የሌላ ተጫዋች ተራ ነው";
-
-    document.getElementById("selectedCardsText").textContent =
-      selectedCards.length
-        ? selectedCards.map(c => (c.label || "JK") + (c.symbol || "★")).join("  ")
-        : "ምንም ካርድ አልተመረጠም";
-  }
-
-  function renderRooms() {
-    refreshRooms();
-  }
-
-  function renderOnlinePresenceUsers() {
-    const box = document.getElementById("onlinePlayers");
-    if (box && !box.innerHTML.trim()) {
-      box.innerHTML = '<div class="muted center">Online ተጫዋቾች አልተገኙም።</div>';
-    }
+    document.getElementById("turnTimer").textContent = String(Math.max(0, Math.ceil((gameState.turnDeadline - Date.now()) / 1000)));
+    document.getElementById("playersNumber").textContent = String((gameState.players || []).filter(p => !p.eliminated).length);
+    document.getElementById("roundNumber").textContent = String(gameState.round || 1);
+    document.getElementById("turnStatus").textContent = isMyTurn() ? "🟢 የእርስዎ ተራ ነው" : "⏳ የሌላ ተጫዋች ተራ ነው";
+    document.getElementById("selectedCardsText").textContent = selectedCards.length ? selectedCards.map(c => (c.label || "JK") + (c.symbol || "★")).join("  ") : "ምንም ካርድ አልተመረጠም";
   }
 
   async function startOnlinePresenceChannel() {
-    if (!sb) return;
-
+    if (!sb || lobbyChannel) return;
     try {
-      lobbyChannel = sb.channel("conquer41-lobby-presence", {
-        config: { presence: { key: currentPlayer.player_key } }
-      });
-
+      lobbyChannel = sb.channel("conquer41-lobby-presence", { config: { presence: { key: currentPlayer.player_key } } });
       lobbyChannel.on("presence", { event: "sync" }, () => {
-        const state = lobbyChannel.presenceState();
-        const users = Object.values(state).flat();
-
+        const users = Object.values(lobbyChannel.presenceState()).flat();
         const box = document.getElementById("onlinePlayers");
-        if (!box) return;
-
-        box.innerHTML = users.map(user => `
-          <div class="online-item">
-            🟢 ${escapeHTML(user.display_name || "ተጫዋች")}
-          </div>
-        `).join("") || '<div class="muted">Online ተጫዋች የለም።</div>';
+        if (box) box.innerHTML = users.map(u => `<div class="online-item">🟢 ${escapeHTML(u.display_name || "ተጫዋች")}</div>`).join("") || '<div class="muted">Online ተጫዋች የለም።</div>';
       });
-
       await lobbyChannel.subscribe(async status => {
-        if (status === "SUBSCRIBED") {
-          await lobbyChannel.track({
-            player_key: currentPlayer.player_key,
-            display_name: currentPlayer.display_name,
-            online_at: new Date().toISOString()
-          });
-        }
+        if (status === "SUBSCRIBED") await announceOnlinePresence(currentRoom?.id || null);
       });
-    } catch (error) {
-      console.warn("Presence:", error);
-    }
+    } catch (e) {}
   }
 
   async function announceOnlinePresence(roomId) {
     if (!lobbyChannel) return;
-
-    try {
-      await lobbyChannel.track({
-        player_key: currentPlayer.player_key,
-        display_name: currentPlayer.display_name,
-        room_id: roomId || null,
-        online_at: new Date().toISOString()
-      });
-    } catch (error) {}
-  }
-
-  async function readOnlinePlayersFromSupabaseDB() {
-    renderOnlinePresenceUsers();
+    try { await lobbyChannel.track({ player_key: currentPlayer.player_key, display_name: currentPlayer.display_name, room_id: roomId || null, online_at: new Date().toISOString() }); } catch (e) {}
   }
 
   function subscribeToLobby() {
-    if (!sb) return;
-
-    sb.channel("public-room-updates")
-      .on("broadcast", { event: "room_update" }, refreshRooms)
-      .subscribe();
-  }
-
-  function refreshLobbyButton() {
-    refreshLobby();
-  }
-
-  function renderSoundToggleUI() {
-    const btn = document.getElementById("soundToggle");
-    if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
+    if (!sb || publicLobbyChannel) return;
+    publicLobbyChannel = sb.channel("public-room-updates").on("broadcast", { event: "room_update" }, refreshRooms).subscribe();
   }
 
   async function requestRematch() {
     if (currentRoom) {
-      try {
-        await callGameAPI("request_rematch", {
-          room_id: currentRoom.id
-        });
-        showToast("የድጋሚ ጨዋታ ጥያቄ ተልኳል።");
-      } catch (error) {
-        showToast("የድጋሚ ጨዋታ ጥያቄ መላክ አልተቻለም።");
-      }
+      try { await callGameAPI("request_rematch", { room_id: currentRoom.id }); showToast("የድጋሚ ጨዋታ ጥያቄ ተልኳል።"); }
+      catch (e) { showToast("የድጋሚ ጨዋታ ጥያቄ መላክ አልተቻለም።"); }
     } else {
-      document.getElementById("resultModal").classList.remove("show");
+      document.getElementById("resultModal")?.classList.remove("show");
       startSoloVsComputer();
-    }
-  }
-
-  async function respondToRematch(accepted) {
-    if (!currentRoom) return;
-
-    try {
-      await callGameAPI("respond_rematch", {
-        room_id: currentRoom.id,
-        accepted: !!accepted
-      });
-
-      if (accepted) {
-        await loadOnlineGame();
-      } else {
-        await returnToLobby();
-      }
-    } catch (error) {
-      showToast("ምላሹን መላክ አልተቻለም።");
     }
   }
 
   async function returnToLobby() {
     document.getElementById("resultModal")?.classList.remove("show");
     clearInterval(turnInterval);
-
-    gameState = null;
-    selectedCards = [];
-
-    if (currentRoom) {
-      showScreen("lobbyScreen");
-      await refreshLobby();
-    } else {
-      showScreen("homeScreen");
-    }
+    gameState = null; selectedCards = [];
+    if (currentRoom) { showScreen("lobbyScreen"); await refreshLobby(); }
+    else showScreen("homeScreen");
   }
 
-  async function refreshLobbyScreen() {
-    await refreshLobby();
-  }
-
-  window.toggleSound = toggleSound;
-  window.selectPlayerCount = selectPlayerCount;
-  window.quickMatch = quickMatch;
-  window.startSoloVsComputer = startSoloVsComputer;
-  window.createRoom = createRoom;
-  window.joinRoomByCode = joinRoomByCode;
-  window.joinListedRoom = joinListedRoom;
-  window.refreshRooms = refreshRooms;
-  window.refreshLobby = refreshLobbyScreen;
-  window.startOnlineMatch = startOnlineMatch;
-  window.copyRoomCode = copyRoomCode;
-  window.leaveRoom = leaveRoom;
-  window.leaveGame = leaveGame;
-  window.toggleCardSelection = toggleCardSelection;
-  window.clearSelection = clearSelection;
-  window.drawFromDeck = drawFromDeck;
-  window.takeDiscard = takeDiscard;
-  window.openMeld41 = openMeld41;
-  window.chooseJokerProxy = chooseJokerProxy;
-  window.closeJokerModal = closeJokerModal;
-  window.discardSelected = discardSelected;
-  window.layOffSelected = layOffSelected;
-  window.swapJoker = swapJoker;
-  window.requestRematch = requestRematch;
-  window.respondToRematch = respondToRematch;
-  window.returnToLobby = returnToLobby;
+  Object.assign(window, {
+    toggleSound, selectPlayerCount, quickMatch, startSoloVsComputer,
+    createRoom, joinRoomByCode, joinListedRoom, refreshRooms, refreshLobby,
+    startOnlineMatch, copyRoomCode, leaveRoom, leaveGame,
+    toggleCardSelection, clearSelection, drawFromDeck, takeDiscard,
+    openMeld41, chooseJokerProxy, closeJokerModal, discardSelected,
+    layOffSelected, swapJoker, requestRematch, returnToLobby
+  });
 
   renderSoundToggleUI();
   startOnlinePresenceChannel();
   subscribeToLobby();
-  announceOnlinePresence(null);
-  readOnlinePlayersFromSupabaseDB();
-  renderRooms();
+  refreshRooms();
   renderGame();
 })();
 </script>
 </body>
 </html>
-  
