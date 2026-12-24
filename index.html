@@ -1561,10 +1561,9 @@
         }, delayMs);
       }
       window.__c41ScheduleBotTurn = scheduleBotTurnIfNeeded;
-
-      function renderEndGameOverlay() {
-        const overlay = document.getElementById("endOverlay");
-        if (!overlay) return;
+        function renderEndGameOverlay() {
+    const overlay = document.getElementById("endOverlay");
+    if (!overlay) return;
 
         const isEmptyHandFinish =
           Array.isArray(myHand) &&
