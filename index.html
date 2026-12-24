@@ -1568,10 +1568,24 @@ function renderEndGameOverlay() {
   const overlay = document.getElementById("endOverlay");
   if (!overlay) return;
 
-  const winnerExists = Boolean(
-    gameState &&
-    (gameState.winner_name || gameState.winner_key || gameState.game_over)
-  );
+  const isEmptyHandFinish =
+  Array.isArray(myHand) &&
+  myHand.length === 0 &&
+  !(gameState && gameState.is_opening_phase);
+
+const winnerExists = Boolean(
+  (gameState &&
+    (gameState.winner_name ||
+     gameState.winner_key ||
+     gameState.game_over)) ||
+  isEmptyHandFinish
+);
+
+if (isEmptyHandFinish && gameState && !gameState.winner_name) {
+  gameState.winner_key = myPlayerKey;
+  gameState.winner_name = myDisplayName;
+  gameState.game_over = true;
+}
 
   if (!winnerExists) {
     overlay.classList.remove("active");
