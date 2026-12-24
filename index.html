@@ -1549,7 +1549,8 @@
 
       function renderEndGameOverlay() {
         const overlay = document.getElementById("endOverlay"); if (!overlay) return;
-        const finished = Boolean(gameState && gameState.winner_name); if (!finished) { overlay.classList.remove("active"); return; }
+        const finished = Boolean(gameState && (gameState.winner_name || gameState.winner_key || gameState.game_over));
+        if (!finished) { overlay.classList.remove("active"); return; }
         overlay.classList.add("active");
         const didIWin = (gameState.winner_key && gameState.winner_key === myPlayerKey) || (!gameState.winner_key && gameState.winner_name === myDisplayName);
         const matchTag = safeNum(gameState.round_number, 1) + "_" + (gameState.winner_key || gameState.winner_name);
