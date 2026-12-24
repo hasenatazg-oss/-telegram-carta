@@ -2064,7 +2064,7 @@
         return false;
         } 
 
-      async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields, skipReorder) {
+            async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields, skipReorder) {
         const capped = capHandUnique(nextHand);
         myHand = skipReorder ? capped : capHandUnique(detectRunsAndSets(capped).arrangedHand);
         syncLaidOffIdsFromHand(myHand);
@@ -2072,7 +2072,10 @@
         if (nextGameFields && gameState) gameState = Object.assign({}, gameState, nextGameFields);
         broadcastTableUpdate(Object.assign({}, nextGameFields || {}, { player_key: myPlayerKey, player_hand: myHand, room_players: roomPlayers }));
         renderAll(skipReorder);
+        checkAndTriggerLocalWinIfEmptyHand();
       }
+
+
 
       function canDrawTopDiscardFinishesGame(topCard) { if (!topCard || !isJokerCard(topCard)) return true; const simHand = myHand.concat([topCard]), det = detectRunsAndSets(simHand), allMeldCardIds = new Set(); det.groups.forEach(function (g) { g.cards.forEach(function (c) { allMeldCardIds.add(c.id); }); }); return simHand.filter(function (c) { return !allMeldCardIds.has(c.id); }).length <= 1; }
 
