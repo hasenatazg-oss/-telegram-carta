@@ -2228,7 +2228,8 @@
         return { groups: groups, arrangedHand: arrangedHand };
       }
 
-      function autoArrangeHand(silent) { const result = detectRunsAndSets(myHand); myHand = capHandUnique(result.arrangedHand); renderDetectedGroups(result.groups); if (!silent) { renderHand(); updateSelectedPointsText(); } }
+      function autoArrangeHand(silent) { const result = detectRunsAndSets(myHand); myHand = capHandUnique(result.arrangedHand); renderDetectedGroups(result.groups); if (!silent) { renderHand(); window.updateSelectedPointsText?.();
+ } }
       function renderDetectedGroups(groups) { const bar = document.getElementById("detectedGroupsBar"); if (!bar) return; bar.innerHTML = ""; groups.forEach(function (g) { const tag = document.createElement("span"); tag.className = "hint-tag"; tag.textContent = (g.label || g.type) + " " + g.cards.map(cardLabel).join(" ") + " (" + safeNum(g.points, 0) + ")"; tag.onclick = function () { selectedIds.clear(); g.cards.forEach(function (c) { selectedIds.add(c.id); }); renderHand(); updateSelectedPointsText(); }; bar.appendChild(tag); }); }
       function getSelectedCards() { return myHand.filter(function (c) { return selectedIds.has(c.id); }); }
 
