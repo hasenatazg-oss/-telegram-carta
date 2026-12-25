@@ -1772,7 +1772,8 @@
               : jkProxies.map(proxy => [{ suit: proxy.suit, rank: Number(proxy.rank), is_jk_proxy: true }]))
           : [[]];
 
-        const baseNaturals = cards.filter(c => !isRealJoker(c));
+        // ዋናው ማስተካከያ፡ የተሰየሙትን ጆከሮች (★) ከ baseNaturals ማስወገድ
+        const baseNaturals = cards.filter(c => !isRealJoker(c) && !isDesignatedJokerCard(c));
 
         for (let pIdx = 0; pIdx < jkCandidateLists.length; pIdx++) {
           const proxyCards = jkCandidateLists[pIdx] || [];
@@ -1814,7 +1815,7 @@
                 (sum, r) => sum + getJkPointValue({ rank: r === 14 ? 1 : r }, isAceLowRun),
                 0
               );
-              const orderedCards = baseNaturals.concat(jkCards);
+              const orderedCards = baseNaturals.concat(designatedJokers).concat(jkCards);
               return {
                 valid: true,
                 type: "run",
