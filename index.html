@@ -1995,19 +1995,55 @@
       };
 
       window.discardCard = async function () {
-        if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
-        if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
-        const isLastCardFinishing = myHand.length === 1;
-        if (!isLastCardFinishing && isMidOpeningIncomplete()) return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም!");
-        if (!isLastCardFinishing && !hasOpened41() && mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው!");
-        const chosen = getSelectedCards(); if (chosen.length !== 1) return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
-        const card = chosen[0]; if (isCardLaidOffBlocked(card, myHand.length)) return showToast("🚫 ገቢ የሆነውን ካርድ መጣል ክልክል ነው!");
-        const nextHand = myHand.filter(c => c.id !== card.id);
-        const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
-        selectedIds.clear(); pickedDiscardThisTurn = false; playSoundCue("discard");
-        const won = nextHand.length === 0;
-        await persistHandAndState(nextHand, null, { discard_pile: nextDiscard, current_turn_key: won ? gameState.current_turn_key : getNextTurnPlayerKey(myPlayerKey), is_opening_phase: false, has_drawn_this_turn: false, turn_started_at: new Date().toISOString(), winner_name: won ? myDisplayName : null });
-      };
+  if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
+
+  // በእጅ ውስጥ የሌለ ID በ selectedIds ውስጥ እንዳይቀር ማጽዳት
+  const handIds = new Set(myHand.map(c => c.id));
+  Array.from(selectedIds).forEach(id => {
+    if (!handIds.has(id)) selectedIds.delete(id);
+  });
+
+  if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
+
+  const isLastCardFinishing = myHand.length === 1;
+  if (!isLastCardFinishing && isMidOpeningIncomplete()) {
+    return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም!");
+  }
+  if (!isLastCardFinishing && !hasOpened41() && mustOpen41BeforeDiscard()) {
+    return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው!");
+  }
+
+  const chosen = getSelectedCards();
+  if (chosen.length !== 1) {
+    window.updateSelectedPointsText();
+    return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።");
+  }
+
+  const card = chosen[0];
+  if (isCardLaidOffBlocked(card, myHand.length)) {
+    return showToast("🚫 ገቢ የሆነውን ካርድ መጣል ክልክል ነው!");
+  }
+
+  const nextHand = myHand.filter(c => c.id !== card.id);
+  const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([
+    Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })
+  ]);
+
+  selectedIds.clear();
+  pickedDiscardThisTurn = false;
+  playSoundCue("discard");
+
+  const won = nextHand.length === 0;
+  await persistHandAndState(nextHand, null, {
+    discard_pile: nextDiscard,
+    current_turn_key: won ? gameState.current_turn_key : getNextTurnPlayerKey(myPlayerKey),
+    is_opening_phase: false,
+    has_drawn_this_turn: false,
+    turn_started_at: new Date().toISOString(),
+    winner_name: won ? myDisplayName : null
+  });
+};
+
 
       function renderOpponentTopArc() {
         const arcRow = document.getElementById("opponentArcRow"), topLabel = document.getElementById("opponentTopLabel"); if (!arcRow || !topLabel) return;
