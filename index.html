@@ -754,15 +754,23 @@
       }
 
       function getJkRepresentedCards() {
-        const cfg = getJokerConfig(), designated = getDesignatedJokerCards(), result = [], seen = new Set();
-        if (cfg.direction === "ላይና ታች") {
-          const suit = cfg.turnedCard.suit || "diamonds";
-          cfg.rankList.forEach(r => {
-            const key = suit + "_" + Number(r);
-            if (!seen.has(key)) { seen.add(key); result.push({ suit, rank: Number(r), is_jk_proxy: true }); }
-          });
-          return result;
-        }
+  const designated = getDesignatedJokerCards();
+  const result = [];
+  const seen = new Set();
+
+  designated.forEach(d => {
+    const suit = d.suit;
+    const rank = Number(d.rank);
+    const key = suit + "_" + rank;
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push({ suit, rank, is_jk_proxy: true });
+    }
+  });
+
+  return result;
+}
+
         designated.forEach(d => {
           const sameColorSuits = SUITS.filter(s => isRedSuit(s) === isRedSuit(d.suit));
           sameColorSuits.forEach(s => {
