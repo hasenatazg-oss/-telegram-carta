@@ -1943,7 +1943,14 @@
     const ev = evaluateMeldRaw(trial);
 
     const evCards = Array.isArray(ev && ev.orderedCards) ? ev.orderedCards : (ev && ev.cards) || [];
-    const coversAll = trial.every(tc => evCards.some(ec => ec && ec.id && tc.id && ec.id === tc.id));
+const coversAll = trial.every(tc =>
+  evCards.some(ec => {
+    if (!ec) return false;
+    if (isRealJoker(tc) && isRealJoker(ec)) return true;
+    return ec.id && tc.id && ec.id === tc.id;
+  })
+);
+
 
     if (ev && ev.valid && coversAll) {
       const rTxt = rankSym[proxy.rank] || proxy.rank;
