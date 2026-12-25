@@ -1764,8 +1764,7 @@ const jkCandidateLists = jkCards.length > 0
               }
             }
           }
-          const proxyCards = jkCandidateLists[pIdx] || [];
-const proxyRanks = proxyCards.map(p => Number(p.rank));
+         const proxyRanks = proxyCards.map(p => Number(p.rank));
 const suit = baseNaturals[0] && baseNaturals[0].suit;
 
 if (suit && baseNaturals.every(c => c.suit === suit) && proxyCards.every(p => p.suit === suit)) {
