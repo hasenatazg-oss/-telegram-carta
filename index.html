@@ -771,15 +771,6 @@
   return result;
 }
 
-        designated.forEach(d => {
-          const sameColorSuits = SUITS.filter(s => isRedSuit(s) === isRedSuit(d.suit));
-          sameColorSuits.forEach(s => {
-            const key = s + "_" + Number(d.rank);
-            if (!seen.has(key)) { seen.add(key); result.push({ suit: s, rank: Number(d.rank), is_jk_proxy: true }); }
-          });
-        });
-        return result;
-      }
 
       function isDesignatedJokerCard(c) {
         if (!c || isRealJoker(c)) return false;
