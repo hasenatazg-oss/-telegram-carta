@@ -1851,25 +1851,31 @@
 
 
       async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields, skipReorder) {
-  const cleanHand = dedupeCardsById(nextHand);
+  let cleanHand = dedupeCardsById(nextHand);
+
+  const seenCardKey = new Set();
+  cleanHand = cleanHand.filter(c => {
+    if (!c) return false;
+    if (typeof isRealJoker === "function" && isRealJoker(c)) return true;
+    const key = `${c.rank || c.r || ""}-${c.suit || c.s || ""}`;
+    if (key !== "-" && seenCardKey.has(key)) return false;
+    seenCardKey.add(key);
+    return true;
+  });
+
+  if (cleanHand.length > 14) {
+    cleanHand = cleanHand.slice(cleanHand.length - 14);
+  }
+
   myHand = skipReorder ? cleanHand.slice() : detectRunsAndSets(cleanHand).arrangedHand;
   syncLaidOffIdsFromHand(myHand);
   const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
-  if (myIdx !== -1) {
-    roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand }, extraPlayerFields || {});
-  }
-  if (nextGameFields && gameState) {
-    gameState = Object.assign({}, gameState, nextGameFields);
-  }
-  broadcastTableUpdate(
-    Object.assign({}, nextGameFields || {}, {
-      player_key: myPlayerKey,
-      player_hand: myHand,
-      room_players: roomPlayers
-    })
-  );
+  if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand }, extraPlayerFields || {});
+  if (nextGameFields && gameState) gameState = Object.assign({}, gameState, nextGameFields);
+  broadcastTableUpdate(Object.assign({}, nextGameFields || {}, { player_key: myPlayerKey, player_hand: myHand, room_players: roomPlayers }));
   renderAll(skipReorder);
 }
+
 
 
       function canDrawTopDiscardFinishesGame(topCard) {
