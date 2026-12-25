@@ -1192,15 +1192,35 @@
           currentRoom = { id: p.room_id, code: p.room_code || "LIVE", max_players: 2, joined_count: 2, is_private: false, status: "playing" };
         }
         if (Array.isArray(p.room_players) && p.room_players.length) {
-          roomPlayers = p.room_players;
-          const me = roomPlayers.find(rp => rp.player_key === myPlayerKey);
-          if (me) {
-            if (Array.isArray(me.hand)) { myHand = me.hand; syncLaidOffIdsFromHand(myHand); }
-            if (me.has_opened) { hasOpened = true; pickedDiscardThisTurn = false; }
-            if (typeof me.opened_points === "number") totalOpenedPoints = Math.max(totalOpenedPoints, me.opened_points);
-            if (typeof me.opened_tris === "number") openedTrisCount = Math.max(openedTrisCount, me.opened_tris);
-          }
-        }
+  roomPlayers = p.room_players;
+  const me = roomPlayers.find(rp => rp.player_key === myPlayerKey);
+  if (me && Array.isArray(me.hand)) {
+    let cleaned = typeof dedupeCardsById === "function" ? dedupeCardsById(me.hand) : me.hand.slice();
+    let seenJk = false;
+    const seenKeys = new Set();
+    cleaned = cleaned.filter(c => {
+      if (!c) return false;
+      if (typeof isRealJoker === "function" && isRealJoker(c)) {
+        if (seenJk) return false;
+        seenJk = true;
+        return true;
+      }
+      const key = `${c.rank || c.r || ""}-${c.suit || c.s || ""}`;
+      if (key !== "-" && seenKeys.has(key)) return false;
+      seenKeys.add(key);
+      return true;
+    });
+    if (cleaned.length > 14) cleaned = cleaned.slice(cleaned.length - 14);
+    myHand = cleaned;
+    syncLaidOffIdsFromHand(myHand);
+  }
+  if (me) {
+    if (me.has_opened) { hasOpened = true; pickedDiscardThisTurn = false; }
+    if (typeof me.opened_points === "number") totalOpenedPoints = Math.max(totalOpenedPoints, me.opened_points);
+    if (typeof me.opened_tris === "number") openedTrisCount = Math.max(openedTrisCount, me.opened_tris);
+  }
+}
+
         applyIncomingGameState({
           discard_pile: p.discard_pile || (gameState ? gameState.discard_pile : []),
           draw_pile: Array.isArray(p.draw_pile) ? p.draw_pile : (gameState ? gameState.draw_pile : []),
