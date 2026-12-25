@@ -1736,9 +1736,23 @@
         const designatedJokers = cards.filter(c => !isRealJoker(c) && isDesignatedJokerCard(c));
         const wildCount = designatedJokers.length;
         if (wildCount > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ1 ጆከር በላይ መጠቀም አይቻልም።" };
-        const jkCards = cards.filter(isRealJoker), jkProxies = getJkRepresentedCards();
-        if (jkCards.length > 0 && jkProxies.length === 0) return { valid: false, points: 0, error: "JK የሚወክለው የተሰየመ ካርድ የለም።" };
-        const jkCandidateLists = jkCards.length > 0 ? jkProxies.map(proxy => [proxy]) : [[]];
+        const jkCards = cards.filter(isRealJoker);
+const jkProxies = getJkRepresentedCards();
+const explicitProxies = jkCards
+  .map(c => c && c.jk_cargo_proxy)
+  .filter(p => p && p.suit && Number.isFinite(Number(p.rank)));
+
+        const explicitProxies = jkCards
+  .map(c => c && c.jk_cargo_proxy)
+  .filter(p => p && p.suit && Number.isFinite(Number(p.rank)));
+
+const jkCandidateLists = jkCards.length > 0
+  ? (explicitProxies.length === jkCards.length
+      ? [explicitProxies.map(p => ({ suit: p.suit, rank: Number(p.rank), is_jk_proxy: true }))]
+      : jkProxies.map(proxy => [{ suit: proxy.suit, rank: Number(proxy.rank), is_jk_proxy: true }]))
+  : [[]];
+
+
         const baseNaturals = cards.filter(c => !isRealJoker(c));
 
 
