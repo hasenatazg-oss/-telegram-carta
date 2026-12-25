@@ -1680,11 +1680,13 @@
         const turnedCard = normalizeTurnedCard(Object.assign({}, rawTurned || { suit: "clubs", rank: 1 }, { is_turned_card: true }));
         const roundJokerMode = drawnJokerMode || "ጎን"; drawnJokerMode = roundJokerMode;
         const initialState = {
-          room_id: currentRoom.id, current_turn_key: starterKey, is_opening_phase: true, has_drawn_this_turn: false,
+          room_id: currentRoom.id, current_turn_key: starterKey, is_opening_phase: true,
+          has_drawn_this_turn: true, // ጀማሪው 14 ካርድ ስላለው ሳይስብ ይጣላል
           draw_pile: deck, discard_pile: [], table_melds: [], turned_card: turnedCard, joker_direction: roundJokerMode,
           joker_override: null, joker_picker_key: pickerKey, joker_locked: Boolean(openTableImmediately), round_number: matchRoundCounter,
           turn_started_at: new Date().toISOString(), turn_duration_sec: DISCARD_TIMEOUT_SEC, winner_name: null, updated_at: new Date().toISOString()
         };
+
         const updatedPlayers = players.map((p, idx) => Object.assign({}, p, { hand: detectRunsAndSets(deck.splice(0, idx === starterIndex ? 14 : 13)).arrangedHand, is_starter: idx === starterIndex, has_opened: false, opened_points: 0, opened_tris: 0, is_eliminated: false }));
         initialState.draw_pile = deck; roomPlayers = updatedPlayers; gameState = initialState; currentRoom.status = "playing";
         const me = roomPlayers.find(p => p.player_key === myPlayerKey);
