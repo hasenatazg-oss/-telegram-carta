@@ -2054,14 +2054,40 @@
       }
 
       function renderMelds() {
-        const box = document.getElementById("meldsContainer"); if (!box) return;
-        const melds = gameState && Array.isArray(gameState.table_melds) ? gameState.table_melds : []; box.innerHTML = "";
-        melds.forEach(m => {
-          const chip = document.createElement("div"); chip.className = "meld-chip";
-          const rawCards = Array.isArray(m.cards) ? m.cards : [], displayCards = m.type === "run" ? orderRunCardsInSequence(rawCards) : rawCards;
-          displayCards.forEach(c => chip.appendChild(renderMiniCardEl(c, ""))); box.appendChild(chip);
-        });
+  const box = document.getElementById("meldsContainer");
+  if (!box) return;
+  const melds = gameState && Array.isArray(gameState.table_melds) ? gameState.table_melds : [];
+  box.innerHTML = "";
+
+  melds.forEach(m => {
+    const chip = document.createElement("div");
+    chip.className = "meld-chip";
+
+    const rawCards = Array.isArray(m.cards) ? m.cards : [];
+    const displayCards = m.type === "run" ? orderRunCardsInSequence(rawCards) : rawCards;
+
+    displayCards.forEach(c => {
+      const cardEl = renderMiniCardEl(c, "");
+      if (isRealJoker(c)) {
+        const proxy = c.jk_cargo_proxy || m.jkProxy;
+        const proxyTxt = proxy ? (rankSym[proxy.rank] || proxy.rank) + (suitSym[proxy.suit] || "") : "JK";
+        cardEl.title = "JK → " + proxyTxt;
+        cardEl.setAttribute("data-jk-as", proxyTxt);
+        cardEl.innerHTML =
+          '<div class="corner-tl"><span class="c-rank">JK</span><span class="c-suit">★</span></div>' +
+          '<div class="corner-br"><span class="c-rank">JK</span><span class="c-suit">★</span></div>' +
+          '<span class="joker-badge-star">★</span>' +
+          '<div class="joker-center-wrap"><span class="real-joker-crown">👑</span><span class="real-joker-word">' +
+          escapeHTML(proxyTxt) +
+          "</span></div>";
       }
+      chip.appendChild(cardEl);
+    });
+
+    box.appendChild(chip);
+  });
+}
+
 
       function computeFixedFanMetrics(totalCards, containerWidth) {
         const rootStyle = getComputedStyle(document.documentElement), baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 56, availW = Math.max(220, (containerWidth || window.innerWidth) - 18);
