@@ -1764,38 +1764,33 @@ const jkCandidateLists = jkCards.length > 0
               }
             }
           }
-          const suit = naturals[0].suit;
-          if (naturals.every(c => c.suit === suit)) {
-            const naturalRanks = naturals.map(c => Number(c.rank));
-            function checkSequenceWithWilds(seqRanks) {
-              const sorted = seqRanks.slice().sort((a, b) => a - b), n = sorted.length;
-              if (n < 2) return null;
-              for (let i = 1; i < n; i++) if (sorted[i] === sorted[i - 1]) return null;
-              const totalNeededSpan = cards.length - 1, minR = sorted[0], maxR = sorted[n - 1];
-              for (let start = maxR - totalNeededSpan; start <= minR; start++) {
-                if (start < 1) continue; const end = start + totalNeededSpan; if (end > 14) continue;
-                if (!sorted.every(rk => rk >= start && rk <= end)) continue;
-                const fullSeq = [], missingRanks = [];
-                for (let r = start; r <= end; r++) { fullSeq.push(r); if (sorted.indexOf(r) === -1) missingRanks.push(r); }
-                if (missingRanks.length <= wildCount) return { fullSeq, missingRanks };
-              }
-              return null;
-            }
-            const lowMatch = checkSequenceWithWilds(naturalRanks), highRanks = naturalRanks.map(r => r === 1 ? 14 : r);
-            const highMatch = !lowMatch ? checkSequenceWithWilds(highRanks) : null, activeMatch = lowMatch || highMatch;
-            if (activeMatch) {
-              const isAceLowRun = Boolean(lowMatch && activeMatch.fullSeq[0] === 1);
-              const pts = activeMatch.fullSeq.reduce((sum, r) => sum + getJkPointValue({ rank: r === 14 ? 1 : r }, isAceLowRun), 0);
-              const wilds = designatedJokers.slice(), orderedCards = [], natByRank = {};
-              baseNaturals.forEach(nc => { const mapped = highMatch && Number(nc.rank) === 1 ? 14 : Number(nc.rank); natByRank[mapped] = nc; });
-              proxyCards.forEach(pc => { const mapped = highMatch && Number(pc.rank) === 1 ? 14 : Number(pc.rank); if (!natByRank[mapped]) natByRank[mapped] = pc; });
-              let wIdx = 0;
-              activeMatch.fullSeq.forEach(rk => { if (natByRank[rk]) orderedCards.push(natByRank[rk]); else if (wIdx < wilds.length) orderedCards.push(wilds[wIdx++]); });
-              while (wIdx < wilds.length) orderedCards.push(wilds[wIdx++]);
-              return { valid: true, type: "run", label: "RUN", points: safeNum(pts, 0), orderedCards: orderedCards.length === cards.length ? orderedCards : cards.slice(), jkProxy: proxyCards[0] || null };
-            }
-          }
-        }
+          const proxyCards = jkCandidateLists[pIdx] || [];
+const proxyRanks = proxyCards.map(p => Number(p.rank));
+const suit = baseNaturals[0] && baseNaturals[0].suit;
+
+if (suit && baseNaturals.every(c => c.suit === suit) && proxyCards.every(p => p.suit === suit)) {
+  const combinedRanks = baseNaturals.map(c => Number(c.rank)).concat(proxyRanks);
+  const lowMatch = checkSequenceWithWilds(combinedRanks);
+  const highRanks = combinedRanks.map(r => (r === 1 ? 14 : r));
+  const highMatch = !lowMatch ? checkSequenceWithWilds(highRanks) : null;
+  const activeMatch = lowMatch || highMatch;
+
+  if (activeMatch && activeMatch.missingRanks.length === 0) {
+    const pts = activeMatch.fullSeq.reduce(
+      (sum, r) => sum + getJkPointValue({ rank: r === 14 ? 1 : r }),
+      0
+    );
+    const orderedCards = baseNaturals.concat(jkCards);
+    return {
+      valid: true,
+      type: "run",
+      label: "RUN",
+      points: safeNum(pts, 0),
+      orderedCards
+    };
+  }
+}
+
         return { valid: false, points: 0, error: "ትክክለኛ Set ወይም Run አይደለም።" };
       }
 
