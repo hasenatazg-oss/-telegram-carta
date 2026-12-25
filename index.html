@@ -1740,12 +1740,7 @@
 const jkProxies = getJkRepresentedCards();
 const explicitProxies = jkCards
   .map(c => c && c.jk_cargo_proxy)
-  .filter(p => p && p.suit && Number.isFinite(Number(p.rank)));
-
-        const explicitProxies = jkCards
-  .map(c => c && c.jk_cargo_proxy)
-  .filter(p => p && p.suit && Number.isFinite(Number(p.rank)));
-
+  .filter(p => p && p.suit && Number.isFinite(Number(p.rank)))
 const jkCandidateLists = jkCards.length > 0
   ? (explicitProxies.length === jkCards.length
       ? [explicitProxies.map(p => ({ suit: p.suit, rank: Number(p.rank), is_jk_proxy: true }))]
