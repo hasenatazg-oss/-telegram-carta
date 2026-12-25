@@ -1719,7 +1719,8 @@
         const jkCards = cards.filter(isRealJoker), jkProxies = getJkRepresentedCards();
         if (jkCards.length > 0 && jkProxies.length === 0) return { valid: false, points: 0, error: "JK የሚወክለው የተሰየመ ካርድ የለም።" };
         const jkCandidateLists = jkCards.length > 0 ? jkProxies.map(proxy => [proxy]) : [[]];
-        const baseNaturals = cards.filter(c => !isRealJoker(c) && !isDesignatedJokerCard(c));
+        const baseNaturals = cards.filter(c => !isRealJoker(c));
+
 
         for (let pIdx = 0; pIdx < jkCandidateLists.length; pIdx++) {
           const proxyCards = jkCandidateLists[pIdx], naturals = baseNaturals.concat(proxyCards);
