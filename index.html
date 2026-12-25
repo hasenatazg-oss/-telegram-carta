@@ -1822,7 +1822,34 @@
                 (sum, r) => sum + getJkPointValue({ rank: r === 14 ? 1 : r }, isAceLowRun),
                 0
               );
-              const orderedCards = baseNaturals.concat(designatedJokers).concat(jkCards);
+                            const orderedCards = [];
+              const unusedNaturals = baseNaturals.slice();
+              const unusedJk = jkCards.slice();
+              const unusedStars = designatedJokers.slice();
+
+              for (const r of activeMatch.fullSeq) {
+                const targetRank = r === 14 ? 1 : r;
+
+                const natIdx = unusedNaturals.findIndex(c => Number(c.rank) === targetRank);
+                if (natIdx !== -1) {
+                  orderedCards.push(unusedNaturals.splice(natIdx, 1)[0]);
+                  continue;
+                }
+
+                const hasJkProxyMatch = proxyCards.some(p => Number(p.rank) === targetRank);
+                if (hasJkProxyMatch && unusedJk.length > 0) {
+                  orderedCards.push(unusedJk.shift());
+                  continue;
+                }
+
+                if (unusedStars.length > 0) {
+                  orderedCards.push(unusedStars.shift());
+                } else if (unusedJk.length > 0) {
+                  orderedCards.push(unusedJk.shift());
+                }
+              }
+              orderedCards.push(...unusedNaturals, ...unusedStars, ...unusedJk);
+
               return {
                 valid: true,
                 type: "run",
