@@ -714,7 +714,7 @@
         return suit === "hearts" || suit === "diamonds";
       }
 
-      function getJokerConfig() {
+            function getJokerConfig() {
         const turnedCard = normalizeTurnedCard(gameState && gameState.turned_card);
         const rawDir = (gameState && gameState.joker_direction) || drawnJokerMode || "ጎን";
         const direction = JOKER_MODES.indexOf(rawDir) !== -1 ? rawDir : "ጎን";
@@ -723,12 +723,13 @@
         const nextRank = baseRank === 13 ? 1 : baseRank + 1;
         const cutSuit = turnedCard.suit || "clubs";
         const sameColorSuits = SUITS.filter(s => isRedSuit(s) === isRedSuit(cutSuit));
+        const oppositeColorSuits = SUITS.filter(s => isRedSuit(s) !== isRedSuit(cutSuit));
 
         let rankList = [baseRank];
-        let allowedSuits = sameColorSuits.slice();
+        let allowedSuits = oppositeColorSuits.slice(); // ጎን = ተቃራኒ ቀለም (9♥ -> 9♠/9♣)
         if (direction === "ላይ") { rankList = [nextRank]; allowedSuits = sameColorSuits.slice(); }
         else if (direction === "ታች") { rankList = [prevRank]; allowedSuits = sameColorSuits.slice(); }
-        else if (direction === "ጎን") { rankList = [baseRank]; allowedSuits = sameColorSuits.slice(); }
+        else if (direction === "ጎን") { rankList = [baseRank]; allowedSuits = oppositeColorSuits.slice(); }
         else if (direction === "ላይና ታች") { rankList = [prevRank, nextRank]; allowedSuits = [cutSuit]; }
 
         const override = (gameState && gameState.joker_override) || selectedJokerOverride;
@@ -744,6 +745,7 @@
           colorLabel: allowedSuits.map(s => suitSym[s] || "").join("/")
         };
       }
+
 
       function getDesignatedJokerCards() {
         const cfg = getJokerConfig(), designated = [];
