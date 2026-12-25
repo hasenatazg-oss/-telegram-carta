@@ -1840,6 +1840,15 @@
         if (multi && multi.melds.length > 0) { const mPts = safeNum(multi.totalPoints, 0); setText("selectedSummary", (multi.melds[0].label || multi.melds[0].type.toUpperCase()) + " +" + mPts + " (" + (safeTris + safeNum(multi.meldCount, 1)) + "/3 ትሪስ • " + (safePts + mPts) + "/41)"); return; }
         setText("selectedSummary", "ተመርጠዋል: " + chosen.length);
       };
+      function dedupeCardsById(cards) {
+  const seen = new Set();
+  return (Array.isArray(cards) ? cards : []).filter(c => {
+    if (!c || !c.id || seen.has(c.id)) return false;
+    seen.add(c.id);
+    return true;
+  });
+}
+
 
       async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields, skipReorder) {
   const cleanHand = dedupeCardsById(nextHand);
