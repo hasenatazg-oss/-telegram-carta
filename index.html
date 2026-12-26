@@ -765,6 +765,85 @@
           layer.appendChild(el);
         });
       }
+          function sleepDeal(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      function getDealAnchorRect(targetType, seatIndex = 0) {
+        if (targetType === "deck") {
+          const el = document.querySelector(".deck-pile, #deckPile, [data-deal-deck]");
+          if (el) return el.getBoundingClientRect();
+          return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.5 };
+        }
+        if (targetType === "self") {
+          const el = document.querySelector("#handRow, .hand-row, [data-deal-self]");
+          if (el) return el.getBoundingClientRect();
+          return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.84 };
+        }
+        const oppEls = document.querySelectorAll(".opponent-seat, .opp-area, [data-deal-opp]");
+        if (oppEls.length) {
+          const el = oppEls[seatIndex % oppEls.length];
+          const r = el.getBoundingClientRect();
+          return { left: r.left + r.width / 2, top: r.top + r.height / 2 };
+        }
+        return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.18 };
+      }
+
+      async function playOneByOneDealAnimation(opts = {}) {
+        const cardsPerPlayer = opts.cardsPerPlayer || 13;
+        const playerCount = Math.max(2, opts.playerCount || 2);
+        const stepDelayMs = opts.stepDelayMs || 110;
+        const flightMs = opts.flightMs || 220;
+
+        let layer = document.getElementById("dealFlightLayer");
+        if (!layer) {
+          layer = document.createElement("div");
+          layer.id = "dealFlightLayer";
+          layer.className = "deal-flight-layer";
+          document.body.appendChild(layer);
+        }
+
+        const deckRect = getDealAnchorRect("deck");
+        const deckX = deckRect.left + (deckRect.width ? deckRect.width / 2 : 0);
+        const deckY = deckRect.top + (deckRect.height ? deckRect.height / 2 : 0);
+
+        const totalSteps = cardsPerPlayer * playerCount;
+        for (let step = 0; step < totalSteps; step++) {
+          const seat = step % playerCount;
+          const targetRect = seat === 0
+            ? getDealAnchorRect("self")
+            : getDealAnchorRect("opp", seat - 1);
+
+          const targetX = targetRect.left + (targetRect.width ? targetRect.width / 2 : 0);
+          const targetY = targetRect.top + (targetRect.height ? targetRect.height / 2 : 0);
+
+          const card = document.createElement("div");
+          card.className = "flying-deal-card";
+          card.style.setProperty("--deal-ms", flightMs + "ms");
+          card.style.left = deckX + "px";
+          card.style.top = deckY + "px";
+          card.style.transform = "translate(-50%, -50%) rotate(0deg) scale(1)";
+          layer.appendChild(card);
+
+          requestAnimationFrame(() => {
+            card.style.left = targetX + "px";
+            card.style.top = targetY + "px";
+            const tilt = seat === 0 ? "8deg" : "-10deg";
+            card.style.transform = `translate(-50%, -50%) rotate(${tilt}) scale(0.84)`;
+            card.style.opacity = "0.92";
+          });
+
+          if (typeof playDealTickSound === "function") {
+            try { playDealTickSound(); } catch (e) {}
+          }
+
+          await sleepDeal(stepDelayMs);
+          setTimeout(() => card.remove(), flightMs + 60);
+        }
+
+        await sleepDeal(flightMs);
+      }
+
 
     (function () {
       "use strict";
