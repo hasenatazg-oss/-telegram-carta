@@ -676,28 +676,38 @@
       </div>
     </div>
 
-    <div class="end-overlay" id="endOverlay">
+        <div class="end-overlay" id="endOverlay">
+      <div class="rematch-top-banner" id="rematchTopBanner"></div>
+      <div class="win-confetti-layer" id="winConfettiLayer"></div>
+
       <div class="end-card" id="endResultCard">
-        <div class="end-title" id="endTitleText">ጨዋታው አልቋል</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;" id="endSubtitleText"></div>
-        <div class="loss-summary-box">
+        <button type="button" class="end-close-x" onclick="returnToLobby()" aria-label="ዝጋ">✕</button>
+
+        <div class="end-title win-hero-title" id="endTitleText">አሸንፈዋል!</div>
+        <div class="win-prize-sub" id="endSubtitleText"></div>
+
+        <div class="loss-summary-box" id="endSummaryBox">
           <div id="lossRemainingCardsText">ቀሪ ካርድ: 0</div>
           <div id="lossOpenedPointsText">የተከፈተ ነጥብ: 0</div>
           <div id="lossRecordText">ድል / ሽንፈት: 0 / 0</div>
         </div>
-        <div class="winner-melds-stack" id="winnerMeldsStack"></div>
+
+        <div class="end-actions win-action-row" id="endDefaultActions">
+          <button type="button" class="btn-accept-pill" onclick="requestRematch()">ተቀበሉ</button>
+          <button type="button" class="btn-decline-pill" onclick="returnToLobby()">አይቀበሉ</button>
+        </div>
+
+        <div class="end-actions win-action-row" id="endIncomingPromptActions" style="display:none;">
+          <button type="button" class="btn-accept-pill" onclick="respondToRematch(true)">ተቀበሉ</button>
+          <button type="button" class="btn-decline-pill" onclick="respondToRematch(false)">አይቀበሉ</button>
+        </div>
+
+        <div class="winning-melds-heading">Winning melds</div>
+        <div class="winner-melds-grid" id="winnerMeldsStack"></div>
         <div class="rematch-status-banner" id="rematchStatusBanner" style="display:none;"></div>
-        <div class="end-actions" id="endDefaultActions">
-          <button type="button" class="btn-gold" onclick="requestRematch()">🔁 እንደገና ይጫወቱ</button>
-          <button type="button" class="btn-secondary" onclick="returnToLobby()">🏠 ወደ ሎቢ</button>
-        </div>
-        <div class="end-actions" id="endIncomingPromptActions" style="display:none;">
-          <button type="button" class="btn-primary" onclick="respondToRematch(true)">✅ Accept</button>
-          <button type="button" class="btn-secondary" onclick="respondToRematch(false)">❌ አልቀበልም</button>
-        </div>
       </div>
     </div>
-  </div>
+
 
   <script>
     (function () {
