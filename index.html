@@ -246,13 +246,18 @@
     .toast { position: fixed; top: 44px; left: 50%; transform: translateX(-50%) translateY(-14px); background: rgba(10, 25, 18, 0.96); color: #fff; border: 1px solid rgba(245, 197, 66, 0.45); border-radius: 999px; padding: 6px 14px; font-size: 11px; font-weight: 700; z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; max-width: 92%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .invite-modal-backdrop, .end-overlay, .choice-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 85; display: none; align-items: center; justify-content: center; padding: 16px; }
-    .invite-modal-backdrop.active, .end-overlay.active, .choice-modal-backdrop.active { display: flex; }
+    .invite-modal-backdrop, .choice-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 85; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .invite-modal-backdrop.active, .choice-modal-backdrop.active { display: flex; }
     .invite-modal-card { width: 100%; max-width: 350px; max-height: 82dvh; overflow-y: auto; background: linear-gradient(165deg, #0d3324, #071b13); border: 1.5px solid var(--gold); border-radius: 16px; padding: 16px 14px; text-align: center; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.75); }
     .choice-option-btn { width: 100%; margin-top: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(245, 197, 66, 0.45); color: #fff; border-radius: 10px; padding: 10px; font-size: 12px; font-weight: 800; text-align: left; }
     .choice-option-btn:hover { background: rgba(245, 197, 66, 0.2); }
 
-        .end-overlay {
+    .end-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
       background:
         radial-gradient(circle at 50% 35%, rgba(34, 197, 94, 0.25), rgba(4, 34, 19, 0.92) 72%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0 10px, transparent 10px 20px);
@@ -260,6 +265,7 @@
       padding: 14px;
       overflow: hidden;
     }
+    .end-overlay.active { display: flex; }
 
     .end-card {
       width: 100%;
@@ -424,7 +430,8 @@
     .winner-meld-row .card.mini:first-child { margin-left: 0; }
     .rematch-status-banner { margin: 8px 0; padding: 7px 9px; border-radius: 9px; background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.4); color: #fde68a; font-size: 11px; font-weight: 800; }
     .end-actions { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-        .deal-flight-layer {
+
+    .deal-flight-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -453,8 +460,6 @@
         transform var(--deal-ms, 220ms) ease-out,
         opacity var(--deal-ms, 220ms) ease-out;
     }
-
-
   </style>
 </head>
 <body>
@@ -651,7 +656,7 @@
                 <div class="turned-under-corner"><span>A</span><span>♣</span></div>
                 <span class="turned-under-center">♣</span>
               </div>
-              <div class="pile-back" id="deckCount" onclick="event.stopPropagation(); drawOneCard()">25</div>
+              <div class="pile-back" id="deckCount" data-deal-deck onclick="event.stopPropagation(); drawOneCard()">25</div>
             </div>
             <div class="pile-label">DECK</div>
             <div class="joker-dir-badge" id="jokerDirectionBadge">ጎን</div>
@@ -679,7 +684,7 @@
           </div>
         </div>
         <div class="detected-groups-bar" id="detectedGroupsBar"></div>
-        <div class="hand-row" id="handRow"></div>
+        <div class="hand-row" id="handRow" data-deal-self></div>
       </div>
 
       <div class="chat-drawer" id="chatDrawer">
@@ -706,7 +711,7 @@
       </div>
     </div>
 
-        <div class="end-overlay" id="endOverlay">
+    <div class="end-overlay" id="endOverlay">
       <div class="rematch-top-banner" id="rematchTopBanner"></div>
       <div class="win-confetti-layer" id="winConfettiLayer"></div>
 
@@ -737,113 +742,113 @@
         <div class="rematch-status-banner" id="rematchStatusBanner" style="display:none;"></div>
       </div>
     </div>
-
+  </div>
 
   <script>
-          function renderWinConfettiCards(show) {
-        const layer = document.getElementById("winConfettiLayer");
-        if (!layer) return;
-        layer.innerHTML = "";
-        if (!show) return;
+    function renderWinConfettiCards(show) {
+      const layer = document.getElementById("winConfettiLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      if (!show) return;
 
-        const specs = [
-          { left: "8%", top: "24%", rot: "-22deg", txt: "A♠", red: false },
-          { left: "18%", top: "20%", rot: "-14deg", txt: "A♠", red: false },
-          { left: "82%", top: "28%", rot: "18deg", txt: "A♠", red: false },
-          { left: "78%", top: "64%", rot: "-12deg", txt: "A♠", red: false },
-          { left: "14%", top: "74%", rot: "15deg", txt: "K♥", red: true },
-          { left: "86%", top: "78%", rot: "-18deg", txt: "Q♦", red: true }
-        ];
+      const specs = [
+        { left: "8%", top: "24%", rot: "-22deg", txt: "A♠", red: false },
+        { left: "18%", top: "20%", rot: "-14deg", txt: "A♠", red: false },
+        { left: "82%", top: "28%", rot: "18deg", txt: "A♠", red: false },
+        { left: "78%", top: "64%", rot: "-12deg", txt: "A♠", red: false },
+        { left: "14%", top: "74%", rot: "15deg", txt: "K♥", red: true },
+        { left: "86%", top: "78%", rot: "-18deg", txt: "Q♦", red: true }
+      ];
 
-        specs.forEach(s => {
-          const el = document.createElement("div");
-          el.className = "confetti-card " + (s.red ? "red" : "black");
-          el.style.left = s.left;
-          el.style.top = s.top;
-          el.style.setProperty("--rot", s.rot);
-          el.textContent = s.txt;
-          layer.appendChild(el);
+      specs.forEach(s => {
+        const el = document.createElement("div");
+        el.className = "confetti-card " + (s.red ? "red" : "black");
+        el.style.left = s.left;
+        el.style.top = s.top;
+        el.style.setProperty("--rot", s.rot);
+        el.textContent = s.txt;
+        layer.appendChild(el);
+      });
+    }
+
+    function sleepDeal(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function getDealAnchorRect(targetType, seatIndex = 0) {
+      if (targetType === "deck") {
+        const el = document.querySelector(".deck-pile, #deckPile, #deckCount, [data-deal-deck]");
+        if (el) return el.getBoundingClientRect();
+        return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.5 };
+      }
+      if (targetType === "self") {
+        const el = document.querySelector("#handRow, .hand-row, [data-deal-self]");
+        if (el) return el.getBoundingClientRect();
+        return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.84 };
+      }
+      const oppEls = document.querySelectorAll(".opponent-arc-wrap, .opponent-seat, .opp-area, [data-deal-opp]");
+      if (oppEls.length) {
+        const el = oppEls[seatIndex % oppEls.length];
+        const r = el.getBoundingClientRect();
+        return { left: r.left + r.width / 2, top: r.top + r.height / 2 };
+      }
+      return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.18 };
+    }
+
+    async function playOneByOneDealAnimation(opts = {}) {
+      const cardsPerPlayer = opts.cardsPerPlayer || 13;
+      const playerCount = Math.max(2, opts.playerCount || 2);
+      const stepDelayMs = opts.stepDelayMs || 110;
+      const flightMs = opts.flightMs || 220;
+
+      let layer = document.getElementById("dealFlightLayer");
+      if (!layer) {
+        layer = document.createElement("div");
+        layer.id = "dealFlightLayer";
+        layer.className = "deal-flight-layer";
+        document.body.appendChild(layer);
+      }
+
+      const deckRect = getDealAnchorRect("deck");
+      const deckX = deckRect.left + (deckRect.width ? deckRect.width / 2 : 0);
+      const deckY = deckRect.top + (deckRect.height ? deckRect.height / 2 : 0);
+
+      const totalSteps = cardsPerPlayer * playerCount;
+      for (let step = 0; step < totalSteps; step++) {
+        const seat = step % playerCount;
+        const targetRect = seat === 0
+          ? getDealAnchorRect("self")
+          : getDealAnchorRect("opp", seat - 1);
+
+        const targetX = targetRect.left + (targetRect.width ? targetRect.width / 2 : 0);
+        const targetY = targetRect.top + (targetRect.height ? targetRect.height / 2 : 0);
+
+        const card = document.createElement("div");
+        card.className = "flying-deal-card";
+        card.style.setProperty("--deal-ms", flightMs + "ms");
+        card.style.left = deckX + "px";
+        card.style.top = deckY + "px";
+        card.style.transform = "translate(-50%, -50%) rotate(0deg) scale(1)";
+        layer.appendChild(card);
+
+        requestAnimationFrame(() => {
+          card.style.left = targetX + "px";
+          card.style.top = targetY + "px";
+          const tilt = seat === 0 ? "8deg" : "-10deg";
+          card.style.transform = `translate(-50%, -50%) rotate(${tilt}) scale(0.84)`;
+          card.style.opacity = "0.92";
         });
-      }
-          function sleepDeal(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-      }
 
-      function getDealAnchorRect(targetType, seatIndex = 0) {
-        if (targetType === "deck") {
-          const el = document.querySelector(".deck-pile, #deckPile, [data-deal-deck]");
-          if (el) return el.getBoundingClientRect();
-          return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.5 };
+        if (typeof playDealTickSound === "function") {
+          try { playDealTickSound(); } catch (e) {}
         }
-        if (targetType === "self") {
-          const el = document.querySelector("#handRow, .hand-row, [data-deal-self]");
-          if (el) return el.getBoundingClientRect();
-          return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.84 };
-        }
-        const oppEls = document.querySelectorAll(".opponent-seat, .opp-area, [data-deal-opp]");
-        if (oppEls.length) {
-          const el = oppEls[seatIndex % oppEls.length];
-          const r = el.getBoundingClientRect();
-          return { left: r.left + r.width / 2, top: r.top + r.height / 2 };
-        }
-        return { left: window.innerWidth * 0.5, top: window.innerHeight * 0.18 };
+
+        await sleepDeal(stepDelayMs);
+        setTimeout(() => card.remove(), flightMs + 60);
       }
 
-      async function playOneByOneDealAnimation(opts = {}) {
-        const cardsPerPlayer = opts.cardsPerPlayer || 13;
-        const playerCount = Math.max(2, opts.playerCount || 2);
-        const stepDelayMs = opts.stepDelayMs || 110;
-        const flightMs = opts.flightMs || 220;
-
-        let layer = document.getElementById("dealFlightLayer");
-        if (!layer) {
-          layer = document.createElement("div");
-          layer.id = "dealFlightLayer";
-          layer.className = "deal-flight-layer";
-          document.body.appendChild(layer);
-        }
-
-        const deckRect = getDealAnchorRect("deck");
-        const deckX = deckRect.left + (deckRect.width ? deckRect.width / 2 : 0);
-        const deckY = deckRect.top + (deckRect.height ? deckRect.height / 2 : 0);
-
-        const totalSteps = cardsPerPlayer * playerCount;
-        for (let step = 0; step < totalSteps; step++) {
-          const seat = step % playerCount;
-          const targetRect = seat === 0
-            ? getDealAnchorRect("self")
-            : getDealAnchorRect("opp", seat - 1);
-
-          const targetX = targetRect.left + (targetRect.width ? targetRect.width / 2 : 0);
-          const targetY = targetRect.top + (targetRect.height ? targetRect.height / 2 : 0);
-
-          const card = document.createElement("div");
-          card.className = "flying-deal-card";
-          card.style.setProperty("--deal-ms", flightMs + "ms");
-          card.style.left = deckX + "px";
-          card.style.top = deckY + "px";
-          card.style.transform = "translate(-50%, -50%) rotate(0deg) scale(1)";
-          layer.appendChild(card);
-
-          requestAnimationFrame(() => {
-            card.style.left = targetX + "px";
-            card.style.top = targetY + "px";
-            const tilt = seat === 0 ? "8deg" : "-10deg";
-            card.style.transform = `translate(-50%, -50%) rotate(${tilt}) scale(0.84)`;
-            card.style.opacity = "0.92";
-          });
-
-          if (typeof playDealTickSound === "function") {
-            try { playDealTickSound(); } catch (e) {}
-          }
-
-          await sleepDeal(stepDelayMs);
-          setTimeout(() => card.remove(), flightMs + 60);
-        }
-
-        await sleepDeal(flightMs);
-      }
-
+      await sleepDeal(flightMs);
+    }
 
     (function () {
       "use strict";
@@ -934,6 +939,7 @@
       let botTurnTimer = null, soundEnabled = true, audioCtx = null, matchRoundCounter = 0, recordedWinnerForMatch = null;
       let privateCodeData = null, chatDrawerOpen = false, unreadChatCount = 0, chatMessages = [], onlineUsersMap = {};
       let outgoingJoinTarget = null, incomingJoinRequest = null, pendingJkChoiceCallback = null;
+      let isDealingAnimRunning = false;
       window.__PRIVATE_ONLY_CODE_MODE__ = false;
 
       const laidOffCardIdsThisTurn = new Set(), permanentLaidOffIds = new Set(), drawnFromDiscardIds = new Set();
@@ -1253,6 +1259,10 @@
           gain.gain.exponentialRampToValueAtTime(0.0001, startAt + durationSec);
           osc.connect(gain); gain.connect(ctx.destination); osc.start(startAt); osc.stop(startAt + durationSec + 0.02);
         } catch (e) {}
+      }
+
+      function playDealTickSound() {
+        playTone(620, 0.035, "sine", 0.035, 0);
       }
 
       function playSoundCue(kind) {
@@ -1792,11 +1802,12 @@
 
       function scheduleBotTurnIfNeeded() {
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
+        if (isDealingAnimRunning) return;
         if (currentScreen !== "tableScreen" || !gameState || gameState.winner_name || !gameState.current_turn_key) return;
         const curPlayer = getCurrentTurnPlayer(); if (!curPlayer || !isBotPlayer(curPlayer)) return;
         const level = curPlayer.bot_difficulty || botDifficulty || "medium", delayMs = level === "easy" ? 1100 : (level === "hard" ? 650 : 900);
         botTurnTimer = setTimeout(() => {
-          if (!gameState || gameState.winner_name || currentScreen !== "tableScreen") return;
+          if (isDealingAnimRunning || !gameState || gameState.winner_name || currentScreen !== "tableScreen") return;
           const botIdx = roomPlayers.findIndex(p => p.player_key === curPlayer.player_key); if (botIdx === -1) return;
           const bot = roomPlayers[botIdx];
           let hand = Array.isArray(bot.hand) ? bot.hand.slice() : [];
@@ -1833,22 +1844,45 @@
         const overlay = document.getElementById("endOverlay"); if (!overlay) return;
         const isEmptyHandFinish = Array.isArray(myHand) && myHand.length === 0 && Boolean(gameState && gameState.current_turn_key);
         const finished = Boolean((gameState && gameState.winner_name) || isEmptyHandFinish);
-        if (!finished) { overlay.classList.remove("active"); return; }
+        if (!finished) {
+          overlay.classList.remove("active");
+          renderWinConfettiCards(false);
+          const topBanner = document.getElementById("rematchTopBanner");
+          if (topBanner) topBanner.style.display = "none";
+          return;
+        }
         if (isEmptyHandFinish && gameState && !gameState.winner_name) gameState = Object.assign({}, gameState, { winner_name: myDisplayName });
         overlay.classList.add("active");
         try {
           const didIWin = gameState.winner_name === myDisplayName, matchTag = safeNum(gameState.round_number, 1) + "_" + gameState.winner_name;
           if (recordedWinnerForMatch !== matchTag) { recordedWinnerForMatch = matchTag; if (didIWin) { matchStats.wins += 1; playSoundCue("win"); } else { matchStats.losses += 1; playSoundCue("lose"); } saveAndRenderStats(); }
+          renderWinConfettiCards(didIWin);
+
           const cardBox = document.getElementById("endResultCard"); if (cardBox) cardBox.classList.toggle("won-card", didIWin);
-          const titleEl = document.getElementById("endTitleText"); if (titleEl) { titleEl.textContent = didIWin ? "🏆 አሸንፈዋል (You Won!)" : "❌ ተሸንፈዋል (You Lost)"; titleEl.className = "end-title" + (didIWin ? " won" : ""); }
+          const titleEl = document.getElementById("endTitleText"); if (titleEl) { titleEl.textContent = didIWin ? "አሸንፈዋል!" : "ተሸንፈዋል"; titleEl.className = "end-title win-hero-title" + (didIWin ? " won" : ""); }
           const winPlayer = roomPlayers.find(p => p.display_name === gameState.winner_name), winKey = winPlayer ? winPlayer.player_key : null;
           setText("endSubtitleText", didIWin ? "የእርስዎ ያወረዱት ጥምረቶች" : "አሸናፊ (" + (gameState.winner_name || "Player") + ") ያወረዳቸው ጥምረቶች");
           setText("lossRemainingCardsText", "ቀሪ ካርድ: " + myHand.length); setText("lossOpenedPointsText", "የተከፈተ ነጥብ: " + safeNum(totalOpenedPoints, 0)); setText("lossRecordText", "ድል / ሽንፈት: " + matchStats.wins + " / " + matchStats.losses);
           const melds = Array.isArray(gameState.table_melds) ? gameState.table_melds : [], winningMelds = winKey ? melds.filter(m => !m.ownerKey || m.ownerKey === winKey) : melds, displayMelds = winningMelds.length ? winningMelds : melds;
           const stack = document.getElementById("winnerMeldsStack");
           if (stack) { stack.innerHTML = ""; displayMelds.forEach(m => { const row = document.createElement("div"); row.className = "winner-meld-row"; (m.cards || []).forEach(c => row.appendChild(renderMiniCardEl(c, ""))); stack.appendChild(row); }); }
+
+          const topBanner = document.getElementById("rematchTopBanner");
           const statusBanner = document.getElementById("rematchStatusBanner"), defaultActions = document.getElementById("endDefaultActions"), incomingActions = document.getElementById("endIncomingPromptActions");
           const hasIncomingRequest = rematchState.requesterKey && rematchState.requesterKey !== myPlayerKey && !rematchState.acceptedKeys.includes(myPlayerKey) && !rematchState.declinedByName;
+
+          if (topBanner) {
+            if (hasIncomingRequest) {
+              topBanner.style.display = "block";
+              topBanner.textContent = (rematchState.requesterName || "ተጫዋች") + " እንደገና መጫወት ይፈልጋል።";
+            } else if (rematchState.declinedByName) {
+              topBanner.style.display = "block";
+              topBanner.textContent = rematchState.declinedByName + " rematch አልተቀበለም።";
+            } else {
+              topBanner.style.display = "none";
+            }
+          }
+
           if (rematchState.declinedByName) { if (statusBanner) { statusBanner.style.display = "block"; statusBanner.textContent = "❌ " + rematchState.declinedByName + " አልተቀበለም — ወደ ሎቢ ይመለሳሉ..."; } if (defaultActions) defaultActions.style.display = "none"; if (incomingActions) incomingActions.style.display = "none"; return; }
           if (hasIncomingRequest) { if (statusBanner) { statusBanner.style.display = "block"; statusBanner.textContent = "🔁 " + rematchState.requesterName + " እንደገና እንጫወት ብሏል — ይቀበላሉ?"; } if (defaultActions) defaultActions.style.display = "none"; if (incomingActions) incomingActions.style.display = "flex"; return; }
           if (rematchState.requesterKey === myPlayerKey) { if (statusBanner) { statusBanner.style.display = "block"; statusBanner.textContent = "⏳ የሌሎች ተጫዋቾች መልስ እየተጠበቀ ነው..."; } if (defaultActions) defaultActions.style.display = "flex"; if (incomingActions) incomingActions.style.display = "none"; return; }
@@ -1862,6 +1896,8 @@
       window.returnToLobby = async function () {
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
         if (roomChannel && sb) { try { sb.removeChannel(roomChannel); } catch (e) {} roomChannel = null; }
+        renderWinConfettiCards(false);
+        const topBanner = document.getElementById("rematchTopBanner"); if (topBanner) topBanner.style.display = "none";
         document.getElementById("endOverlay")?.classList.remove("active");
         rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
         gameState = null; currentRoom = null; roomPlayers = []; outgoingJoinTarget = null; incomingJoinRequest = null; renderIncomingInviteModal();
@@ -1906,6 +1942,7 @@
       }
 
       function syncDrawStatusText() {
+        if (isDealingAnimRunning) { setText("drawTurnStatus", "🃏 ካርድ እየታደለ ነው..."); return; }
         if (gameState && gameState.winner_name) { setText("drawTurnStatus", "🏆 " + gameState.winner_name); return; }
         if (!gameState || !gameState.current_turn_key) { setText("drawTurnStatus", "..."); return; }
         const turnPlayer = roomPlayers.find(p => p.player_key === gameState.current_turn_key), turnName = turnPlayer ? turnPlayer.display_name : "ተጫዋች";
@@ -2058,6 +2095,8 @@
         lobbyCountdownActive = false; outgoingJoinTarget = null; matchRoundCounter += 1; recordedWinnerForMatch = null;
         laidOffCardIdsThisTurn.clear(); permanentLaidOffIds.clear(); drawnFromDiscardIds.clear();
         rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
+        renderWinConfettiCards(false);
+        const topBanner = document.getElementById("rematchTopBanner"); if (topBanner) topBanner.style.display = "none";
         document.getElementById("endOverlay")?.classList.remove("active");
         const players = getOrderedPlayers();
         const deck = buildDeck(Math.max(safeNum(currentRoom.max_players, 2), players.length));
@@ -2090,8 +2129,26 @@
           discard_pile: gameState.discard_pile, table_melds: gameState.table_melds, room_players: roomPlayers
         });
 
-        if (openTableImmediately) window.showScreen("tableScreen", { bypassPrivateGuard: true });
-        else window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
+        if (openTableImmediately) {
+          window.showScreen("tableScreen", { bypassPrivateGuard: true });
+          if (!isDealingAnimRunning && typeof playOneByOneDealAnimation === "function") {
+            isDealingAnimRunning = true;
+            if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
+            syncDrawStatusText();
+            try {
+              await playOneByOneDealAnimation({
+                cardsPerPlayer: 13,
+                playerCount: Math.max(2, players.length),
+                stepDelayMs: 105,
+                flightMs: 220
+              });
+            } catch (e) {}
+            isDealingAnimRunning = false;
+            renderAll();
+          }
+        } else {
+          window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
+        }
       };
 
       function cardRankText(c) { if (isRealJoker(c)) return "JK"; const eff = getEffectiveCardIdentity(c); return rankSym[eff.rank] || String(eff.rank); }
