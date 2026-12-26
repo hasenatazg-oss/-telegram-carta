@@ -1691,6 +1691,7 @@
           else if (msg.event === "private_code_announce") handlePrivateCodeAnnounced(p);
           else if (msg.event === "private_code_join") handlePrivateCodeJoined(p);
           else if (msg.event === "table_move") applyTableMovePayload(p);
+          else if (msg.event === "rematch_action") handleIncomingRematchPayload(p);
         };
       }
 
@@ -1720,6 +1721,7 @@
             .on("broadcast", { event: "join_invite_cancel" }, msg => { const p = msg && msg.payload ? msg.payload : {}; if (p.toKey === myPlayerKey && incomingJoinRequest && (!p.requestId || incomingJoinRequest.requestId === p.requestId)) { incomingJoinRequest = null; renderIncomingInviteModal(); } })
             .on("broadcast", { event: "join_invite_response" }, msg => handleIncomingJoinResponsePayload(msg && msg.payload ? msg.payload : {}))
             .on("broadcast", { event: "table_move" }, msg => applyTableMovePayload(msg && msg.payload ? msg.payload : {}))
+            .on("broadcast", { event: "rematch_action" }, msg => handleIncomingRematchPayload(msg && msg.payload ? msg.payload : {}))[span_2](start_span)[span_2](end_span)
             .subscribe(async status => {
               if (status === "SUBSCRIBED") { onlineReady = true; backendReachable = true; refreshBadge(); await announceOnlinePresence(currentRoom ? currentRoom.code : null); await readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); }
             });
