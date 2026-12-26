@@ -728,14 +728,15 @@
         </div>
 
         <div class="end-actions win-action-row" id="endDefaultActions">
-          <button type="button" class="btn-accept-pill" onclick="requestRematch()">ተቀበሉ</button>
-          <button type="button" class="btn-decline-pill" onclick="returnToLobby()">አይቀበሉ</button>
+          <button type="button" class="btn-accept-pill" id="btnRequestRematch" onclick="requestRematch()">ድጋሚ እንጫወት</button>
+          <button type="button" class="btn-decline-pill" onclick="returnToLobby()">ወደ ሎቢ</button>
         </div>
 
         <div class="end-actions win-action-row" id="endIncomingPromptActions" style="display:none;">
           <button type="button" class="btn-accept-pill" onclick="respondToRematch(true)">ተቀበሉ</button>
           <button type="button" class="btn-decline-pill" onclick="respondToRematch(false)">አይቀበሉ</button>
         </div>
+
 
         <div class="winning-melds-heading">Winning melds</div>
         <div class="winner-melds-grid" id="winnerMeldsStack"></div>
