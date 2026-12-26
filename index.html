@@ -538,6 +538,61 @@
     </div>
   </div>
   <script>
+    function getMissingSetCandidates(cards) {
+  const starJokers = cards.filter(c => !isRealJoker(c) && isDesignatedJokerCard(c));
+  const naturals = cards.filter(c => !isRealJoker(c) && !isDesignatedJokerCard(c));
+  if (starJokers.length !== 1 || naturals.length < 2) return [];
+
+  const targetRank = Number(naturals[0].rank);
+  if (!naturals.every(c => Number(c.rank) === targetRank)) return [];
+
+  const usedSuits = new Set(naturals.map(c => c.suit));
+  const allSuits = ["♠", "♥", "♦", "♣"];
+  const missingSuits = allSuits.filter(s => !usedSuits.has(s));
+
+  // የ SET ጠቅላላ ብዛት ከ 4 እንዳያልፍ
+  if (naturals.length + 1 > 4) return [];
+  return missingSuits.map(suit => ({ rank: targetRank, suit }));
+}
+
+function pickJokerReplacementForSet(cards) {
+  const candidates = getMissingSetCandidates(cards);
+  if (candidates.length <= 1) {
+    return Promise.resolve(candidates[0] || null);
+  }
+
+  return new Promise(resolve => {
+    const modal = document.getElementById("jokerSetPickerModal");
+    const box = document.getElementById("jokerSetPickerChoices");
+    const cancelBtn = document.getElementById("jokerSetPickerCancel");
+    if (!modal || !box || !cancelBtn) return resolve(candidates[0]);
+
+    box.innerHTML = "";
+    const cleanup = (val) => {
+      modal.style.display = "none";
+      cancelBtn.onclick = null;
+      resolve(val);
+    };
+
+    candidates.forEach(cand => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isRed = cand.suit === "♥" || cand.suit === "♦";
+      btn.textContent = `${rankToLabel(cand.rank)}${cand.suit}`;
+      btn.style.cssText = `
+        min-width:72px; padding:12px 14px; border-radius:10px;
+        border:1px solid #d4af37; background:#fff; font-size:18px; font-weight:700;
+        color:${isRed ? "#c62828" : "#111"}; cursor:pointer;
+      `;
+      btn.onclick = () => cleanup(cand);
+      box.appendChild(btn);
+    });
+
+    cancelBtn.onclick = () => cleanup(null);
+    modal.style.display = "flex";
+  });
+}
+
     (function () {
       "use strict";
 
