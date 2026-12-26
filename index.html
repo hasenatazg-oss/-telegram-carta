@@ -2149,11 +2149,28 @@ function pickJokerReplacementForSet(cards) {
           await applyOpenMelds(options[0].parsed);
           return;
         }
-
-        const parsed = parseMultipleMeldsFromSelection(chosen);
+                const parsed = parseMultipleMeldsFromSelection(chosen);
         if (!parsed || !parsed.melds.length) return showToast(evaluateMeld(chosen).error || "ትክክለኛ Set ወይም Run አይደለም።");
+
+        for (const m of parsed.melds) {
+          if (m && m.type === "set" && Array.isArray(m.cards)) {
+            const picked = await pickJokerReplacementForSet(m.cards);
+            const hasStar = m.cards.some(c => !isRealJoker(c) && isDesignatedJokerCard(c));
+            if (hasStar && !picked) return;
+            if (picked) {
+              m.jokerProxy = picked;
+              m.cards = m.cards.map(c =>
+                (!isRealJoker(c) && isDesignatedJokerCard(c))
+                  ? Object.assign({}, c, { joker_assigned_proxy: picked })
+                  : c
+              );
+            }
+          }
+        }
+
         await applyOpenMelds(parsed);
-      };
+        
+       }
 
       async function applyLayOffToMeld(card, mIdx, nextMelds) {
         const candidate = nextMelds[mIdx].cards.concat([card]), ev = evaluateMeld(candidate);
