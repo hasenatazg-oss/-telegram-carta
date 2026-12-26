@@ -193,20 +193,19 @@
     .detected-groups-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; min-height: 18px; max-height: 22px; }
     .hint-tag { background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.45); color: #fde047; border-radius: 999px; padding: 2px 8px; font-size: 9px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
     .hand-row {
-     position: relative;
-     width: 100%;
-     min-height: 102px;
-     display: flex;
-     align-items: flex-end;
-     justify-content: center;
-     overflow-x: auto;
-     padding: 6px 10px 2px;
-   }
+      position: relative;
+      width: 100%;
+      min-height: 102px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      overflow-x: auto;
+      padding: 14px 12px 4px;
+    }
     .hand-row .card.hand-card {
-     height: var(--card-h);
-     flex: 0 0 auto;
-   }
-
+      height: var(--card-h);
+      flex: 0 0 auto;
+    }
 
     .card { position: relative; width: var(--card-w); height: var(--card-h); border-radius: 8px; background: var(--card-bg); border: 1px solid var(--card-border); color: var(--ink-dark); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); flex-shrink: 0; overflow: hidden; transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
     .card.red { color: var(--crimson); }
@@ -748,7 +747,6 @@
           <button type="button" class="btn-accept-pill" onclick="respondToRematch(true)">ተቀበሉ</button>
           <button type="button" class="btn-decline-pill" onclick="respondToRematch(false)">አይቀበሉ</button>
         </div>
-
 
         <div class="winning-melds-heading">Winning melds</div>
         <div class="winner-melds-grid" id="winnerMeldsStack"></div>
@@ -1721,7 +1719,7 @@
             .on("broadcast", { event: "join_invite_cancel" }, msg => { const p = msg && msg.payload ? msg.payload : {}; if (p.toKey === myPlayerKey && incomingJoinRequest && (!p.requestId || incomingJoinRequest.requestId === p.requestId)) { incomingJoinRequest = null; renderIncomingInviteModal(); } })
             .on("broadcast", { event: "join_invite_response" }, msg => handleIncomingJoinResponsePayload(msg && msg.payload ? msg.payload : {}))
             .on("broadcast", { event: "table_move" }, msg => applyTableMovePayload(msg && msg.payload ? msg.payload : {}))
-            .on("broadcast", { event: "rematch_action" }, msg => handleIncomingRematchPayload(msg && msg.payload ? msg.payload : {}))[span_2](start_span)[span_2](end_span)
+            .on("broadcast", { event: "rematch_action" }, msg => handleIncomingRematchPayload(msg && msg.payload ? msg.payload : {}))
             .subscribe(async status => {
               if (status === "SUBSCRIBED") { onlineReady = true; backendReachable = true; refreshBadge(); await announceOnlinePresence(currentRoom ? currentRoom.code : null); await readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); }
             });
@@ -1786,7 +1784,8 @@
         if (roomChannel) { try { roomChannel.send({ type: "broadcast", event: "table_move", payload: msg }); } catch (e) {} }
         if (presenceChannel) { try { presenceChannel.send({ type: "broadcast", event: "table_move", payload: msg }); } catch (e) {} }
       }
-            let rematchStarting = false;
+
+      let rematchStarting = false;
 
       function getHumanPlayersInRoom() {
         return roomPlayers.filter(p => p && p.player_key && !isBotPlayer(p));
@@ -1833,7 +1832,7 @@
         if (currentRoom && p.room_id && currentRoom.id !== p.room_id && p.room_code !== currentRoom.code) return;
 
         if (p.action === "request") {
-          const reqKey = p.fromKey;
+          const reqKey = p.fromKey || p.requesterKey;
           const accepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([reqKey]).filter(Boolean)));
           rematchState = {
             requesterKey: reqKey,
@@ -1841,7 +1840,7 @@
             declinedByName: null,
             acceptedKeys: accepted
           };
-          if (reqKey !== myPlayerKey) {
+          if (reqKey && reqKey !== myPlayerKey) {
             showToast("🔁 " + rematchState.requesterName + " ድጋሚ እንጫወት ብሏል!");
           }
           renderEndGameOverlay();
@@ -1881,7 +1880,54 @@
           executeRematchRestart();
         }
       }
-      
+
+      window.requestRematch = async function () {
+        if (hasBotInMatch()) {
+          await executeRematchRestart();
+          return;
+        }
+        const nextAccepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([myPlayerKey]).filter(Boolean)));
+        rematchState = {
+          requesterKey: myPlayerKey,
+          requesterName: myDisplayName,
+          declinedByName: null,
+          acceptedKeys: nextAccepted
+        };
+        broadcastRematchEvent("request", {
+          requesterKey: myPlayerKey,
+          requesterName: myDisplayName,
+          acceptedKeys: nextAccepted
+        });
+        renderEndGameOverlay();
+        showToast("⏳ rematch ጥያቄ ተልኳል — ምላሽ በመጠበቅ ላይ...");
+      };
+
+      window.respondToRematch = async function (accepted) {
+        if (!accepted) {
+          rematchState.declinedByName = myDisplayName;
+          broadcastRematchEvent("decline", { declinedByName: myDisplayName });
+          renderEndGameOverlay();
+          setTimeout(() => {
+            window.returnToLobby();
+          }, 1200);
+          return;
+        }
+
+        const nextAccepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([myPlayerKey]).filter(Boolean)));
+        rematchState.acceptedKeys = nextAccepted;
+        rematchState.declinedByName = null;
+        broadcastRematchEvent("accept", { acceptedKeys: nextAccepted });
+
+        const humans = getHumanPlayersInRoom();
+        const allHumansAccepted = humans.length > 0 && humans.every(hp => nextAccepted.includes(hp.player_key));
+        if (allHumansAccepted) {
+          broadcastRematchEvent("start", { acceptedKeys: nextAccepted });
+          await executeRematchRestart();
+        } else {
+          renderEndGameOverlay();
+        }
+      };
+
       function applyIncomingGameState(incoming) {
         if (!incoming) return;
         const prevWinner = gameState ? gameState.winner_name : null;
@@ -2163,11 +2209,7 @@
           if (roomChannel) sb.removeChannel(roomChannel);
           roomChannel = sb.channel("room-" + roomId, { config: { broadcast: { self: false } } })
             .on("broadcast", { event: "chat_message" }, msg => appendIncomingChatMessage(msg && msg.payload ? msg.payload : null, false))
-            .on("broadcast", { event: "rematch_action" }, msg => {
-              const p = msg && msg.payload ? msg.payload : {};
-              if (p.action === "request") { rematchState = { requesterKey: p.fromKey, requesterName: p.requesterName || p.fromName || "ተጫዋች", declinedByName: null, acceptedKeys: [p.fromKey] }; renderEndGameOverlay(); }
-              else if (p.action === "decline") { rematchState.declinedByName = p.declinedByName || p.fromName || "ተጫዋች"; renderEndGameOverlay(); setTimeout(() => window.returnToLobby(), 600); }
-            })
+            .on("broadcast", { event: "rematch_action" }, msg => handleIncomingRematchPayload(msg && msg.payload ? msg.payload : {}))
             .on("broadcast", { event: "table_move" }, msg => applyTableMovePayload(msg && msg.payload ? msg.payload : {}))
             .subscribe();
         } catch (e) {}
@@ -2940,11 +2982,15 @@
       }
 
       function computeFixedFanMetrics(totalCards, containerWidth) {
-        const rootStyle = getComputedStyle(document.documentElement), baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 56, availW = Math.max(220, (containerWidth || window.innerWidth) - 18);
-        let overlapPx = -22;
-        if (totalCards > 1) { const step = Math.floor((availW - baseCardW) / (totalCards - 1)); overlapPx = Math.min(34, Math.max(20, step)) - baseCardW; }
+        const rootStyle = getComputedStyle(document.documentElement), baseCardW = parseFloat(rootStyle.getPropertyValue("--card-w")) || 56, availW = Math.max(220, (containerWidth || window.innerWidth) - 24);
+        let overlapPx = -26;
+        if (totalCards > 1) {
+          const step = Math.floor((availW - baseCardW) / (totalCards - 1));
+          const clampedStep = Math.min(36, Math.max(22, step));
+          overlapPx = clampedStep - baseCardW;
+        }
         const smallCountFactor = totalCards <= 3 ? 0.15 : Math.min(1.0, totalCards / 14);
-        return { overlapPx, maxAngleDeg: 10 * smallCountFactor, maxArcLiftPx: 5 * smallCountFactor };
+        return { overlapPx, maxAngleDeg: 8 * smallCountFactor, maxArcLiftPx: 4 * smallCountFactor };
       }
 
       function renderHand() {
