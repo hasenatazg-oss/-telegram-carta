@@ -578,7 +578,9 @@ function pickJokerReplacementForSet(cards) {
       const btn = document.createElement("button");
       btn.type = "button";
       const isRed = cand.suit === "♥" || cand.suit === "♦";
-      btn.textContent = `${rankToLabel(cand.rank)}${cand.suit}`;
+      const rankLabels = { 1: "A", 11: "J", 12: "Q", 13: "K" };
+btn.textContent = `${rankLabels[Number(cand.rank)] || cand.rank}${cand.suit}`;
+
       btn.style.cssText = `
         min-width:72px; padding:12px 14px; border-radius:10px;
         border:1px solid #d4af37; background:#fff; font-size:18px; font-weight:700;
