@@ -1772,8 +1772,102 @@
         if (roomChannel) { try { roomChannel.send({ type: "broadcast", event: "table_move", payload: msg }); } catch (e) {} }
         if (presenceChannel) { try { presenceChannel.send({ type: "broadcast", event: "table_move", payload: msg }); } catch (e) {} }
       }
-      function broadcastRematchEvent(actionName, extra) { if (!roomChannel) return; try { roomChannel.send({ type: "broadcast", event: "rematch_action", payload: Object.assign({ action: actionName, fromKey: myPlayerKey, fromName: myDisplayName }, extra || {}) }); } catch (e) {} }
+            let rematchStarting = false;
 
+      function getHumanPlayersInRoom() {
+        return roomPlayers.filter(p => p && p.player_key && !isBotPlayer(p));
+      }
+
+      function broadcastRematchEvent(actionName, extra) {
+        const payload = Object.assign({
+          action: actionName,
+          room_id: currentRoom ? currentRoom.id : null,
+          room_code: currentRoom ? currentRoom.code : null,
+          fromKey: myPlayerKey,
+          fromName: myDisplayName,
+          round_number: matchRoundCounter,
+          sentAt: Date.now()
+        }, extra || {});
+
+        emitLocalTabEvent("rematch_action", payload);
+        if (roomChannel) {
+          try { roomChannel.send({ type: "broadcast", event: "rematch_action", payload }); } catch (e) {}
+        }
+        if (presenceChannel) {
+          try { presenceChannel.send({ type: "broadcast", event: "rematch_action", payload }); } catch (e) {}
+        }
+      }
+
+      async function executeRematchRestart() {
+        if (rematchStarting) return;
+        rematchStarting = true;
+        try {
+          rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
+          renderWinConfettiCards(false);
+          const topBanner = document.getElementById("rematchTopBanner");
+          if (topBanner) topBanner.style.display = "none";
+          document.getElementById("endOverlay")?.classList.remove("active");
+          showToast("🔁 ድጋሚ ተቀባይነት አግኝቷል — አዲስ ዙር እየተጀመረ ነው...");
+          await window.startOnlineMatch(false);
+        } finally {
+          rematchStarting = false;
+        }
+      }
+
+      function handleIncomingRematchPayload(p) {
+        if (!p || !p.action) return;
+        if (currentRoom && p.room_id && currentRoom.id !== p.room_id && p.room_code !== currentRoom.code) return;
+
+        if (p.action === "request") {
+          const reqKey = p.fromKey;
+          const accepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([reqKey]).filter(Boolean)));
+          rematchState = {
+            requesterKey: reqKey,
+            requesterName: p.requesterName || p.fromName || "ተጫዋች",
+            declinedByName: null,
+            acceptedKeys: accepted
+          };
+          if (reqKey !== myPlayerKey) {
+            showToast("🔁 " + rematchState.requesterName + " ድጋሚ እንጫወት ብሏል!");
+          }
+          renderEndGameOverlay();
+          return;
+        }
+
+        if (p.action === "accept") {
+          const accKey = p.fromKey;
+          const accepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([accKey]).filter(Boolean)));
+          rematchState.acceptedKeys = accepted;
+          rematchState.declinedByName = null;
+
+          const humans = getHumanPlayersInRoom();
+          const allHumansAccepted = humans.length > 0 && humans.every(hp => accepted.includes(hp.player_key));
+
+          if (allHumansAccepted && rematchState.requesterKey === myPlayerKey) {
+            broadcastRematchEvent("start", { acceptedKeys: accepted });
+            executeRematchRestart();
+          } else {
+            renderEndGameOverlay();
+          }
+          return;
+        }
+
+        if (p.action === "decline") {
+          const declName = p.declinedByName || p.fromName || "ተጫዋች";
+          rematchState.declinedByName = declName;
+          renderEndGameOverlay();
+          showToast("❌ " + declName + " ድጋሚ መጫወት አልተቀበለም።");
+          setTimeout(() => {
+            if (gameState && gameState.winner_name) window.returnToLobby();
+          }, 1400);
+          return;
+        }
+
+        if (p.action === "start") {
+          executeRematchRestart();
+        }
+      }
+      
       function applyIncomingGameState(incoming) {
         if (!incoming) return;
         const prevWinner = gameState ? gameState.winner_name : null;
