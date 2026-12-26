@@ -2221,89 +2221,15 @@ btn.textContent = `${rankLabels[Number(cand.rank)] || cand.rank}${cand.suit}`;
               ? Object.assign({}, c, { joker_assigned_proxy: picked })
               : c
           );
-        }
-      }
-    }
+            
+                
 
-    await applyOpenMelds(parsed);
+           await applyOpenMelds(parsed);
   } catch (err) {
     showToast("OPEN ERR: " + (err && err.message ? err.message : String(err)));
   }
 };
-
-
-          const jkCard = jkCards[0];
-          const others = chosen.filter(c => !isRealJoker(c));
-          const reps = getJkRepresentedCards();
-          const options = [];
-
-          reps.forEach(proxy => {
-            const proxiedJk = Object.assign({}, jkCard, {
-              jk_cargo_proxy: { suit: proxy.suit, rank: Number(proxy.rank) }
-            });
-            const trial = others.concat([proxiedJk]);
-            const ev = evaluateMeldRaw(trial);
-
-            const evCards = Array.isArray(ev && ev.orderedCards) ? ev.orderedCards : (ev && ev.cards) || [];
-            const coversAll = trial.every(tc =>
-              evCards.some(ec => {
-                if (!ec) return false;
-                if (isRealJoker(tc) && isRealJoker(ec)) return true;
-                return ec.id && tc.id && ec.id === tc.id;
-              })
-            );
-
-            if (ev && ev.valid && coversAll) {
-              const rTxt = rankSym[proxy.rank] || proxy.rank;
-              const sTxt = suitSym[proxy.suit] || "";
-              options.push({
-                label: `${ev.label} (${ev.points}pt) — JK እንደ ${rTxt}${sTxt}`,
-                parsed: {
-                  melds: [{
-                    type: ev.type,
-                    label: ev.label,
-                    points: ev.points,
-                    cards: evCards,
-                    jkProxy: { suit: proxy.suit, rank: Number(proxy.rank) }
-                  }],
-                  totalPoints: ev.points,
-                  meldCount: 1
-                }
-              });
-            }
-          });
-
-          if (!options.length) {
-            const desTxt = reps.map(r => (rankSym[r.rank] || r.rank) + (suitSym[r.suit] || "")).join(" / ");
-            return showToast(`JK (${desTxt}) ከተመረጡት ካርዶች ጋር ትክክለኛ RUN/SET አልሆነም።`);
-          }
-          if (options.length > 1) {
-            openJkChoiceModal("JK ∩ RUN እና SET መካከል — ይምረጡ:", options, opt => applyOpenMelds(opt.parsed));
-            return;
-          }
-          await applyOpenMelds(options[0].parsed);
-          return;
-        }
-                const parsed = parseMultipleMeldsFromSelection(chosen);
-        if (!parsed || !parsed.melds.length) return showToast(evaluateMeld(chosen).error || "ትክክለኛ Set ወይም Run አይደለም።");
-
-        for (const m of parsed.melds) {
-          if (m && m.type === "set" && Array.isArray(m.cards)) {
-            const picked = await pickJokerReplacementForSet(m.cards);
-            const hasStar = m.cards.some(c => !isRealJoker(c) && isDesignatedJokerCard(c));
-            if (hasStar && !picked) return;
-            if (picked) {
-              m.jokerProxy = picked;
-              m.cards = m.cards.map(c =>
-                (!isRealJoker(c) && isDesignatedJokerCard(c))
-                  ? Object.assign({}, c, { joker_assigned_proxy: picked })
-                  : c
-              );
-            }
-          }
-        }
-
-        await applyOpenMelds(parsed);
+ 
         
        }
 
