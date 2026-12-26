@@ -1966,27 +1966,60 @@
           const statusBanner = document.getElementById("rematchStatusBanner"), defaultActions = document.getElementById("endDefaultActions"), incomingActions = document.getElementById("endIncomingPromptActions");
           const hasIncomingRequest = rematchState.requesterKey && rematchState.requesterKey !== myPlayerKey && !rematchState.acceptedKeys.includes(myPlayerKey) && !rematchState.declinedByName;
 
+          const reqBtn = document.getElementById("btnRequestRematch");
+          const humans = getHumanPlayersInRoom();
+          const acceptedCount = (rematchState.acceptedKeys || []).length;
+
           if (topBanner) {
             if (hasIncomingRequest) {
               topBanner.style.display = "block";
-              topBanner.textContent = (rematchState.requesterName || "ተጫዋች") + " እንደገና መጫወት ይፈልጋል።";
+              topBanner.textContent = (rematchState.requesterName || "ተጫዋች") + " ድጋሚ እንጫወት ይላል።";
             } else if (rematchState.declinedByName) {
               topBanner.style.display = "block";
-              topBanner.textContent = rematchState.declinedByName + " rematch አልተቀበለም።";
+              topBanner.textContent = rematchState.declinedByName + " ድጋሚ መጫወት አልተቀበለም።";
             } else {
               topBanner.style.display = "none";
             }
           }
 
-          if (rematchState.declinedByName) { if (statusBanner) { statusBanner.style.display = "block"; statusBanner.textContent = "❌ " + rematchState.declinedByName + " አልተቀበለም — ወደ ሎቢ ይመለሳሉ..."; } if (defaultActions) defaultActions.style.display = "none"; if (incomingActions) incomingActions.style.display = "none"; return; }
-          if (hasIncomingRequest) { if (statusBanner) { statusBanner.style.display = "block"; statusBanner.textContent = "🔁 " + rematchState.requesterName + " እንደገና እንጫወት ብሏል — ይቀበላሉ?"; } if (defaultActions) defaultActions.style.display = "none"; if (incomingActions) incomingActions.style.display = "flex"; return; }
-          if (rematchState.requesterKey === myPlayerKey) { if (statusBanner) { statusBanner.style.display = "block"; statusBanner.textContent = "⏳ የሌሎች ተጫዋቾች መልስ እየተጠበቀ ነው..."; } if (defaultActions) defaultActions.style.display = "flex"; if (incomingActions) incomingActions.style.display = "none"; return; }
-          if (statusBanner) statusBanner.style.display = "none"; if (defaultActions) defaultActions.style.display = "flex"; if (incomingActions) incomingActions.style.display = "none";
+          if (rematchState.declinedByName) {
+            if (statusBanner) {
+              statusBanner.style.display = "block";
+              statusBanner.textContent = "❌ " + rematchState.declinedByName + " አልተቀበለም — ወደ ሎቢ ይመለሳሉ...";
+            }
+            if (defaultActions) defaultActions.style.display = "none";
+            if (incomingActions) incomingActions.style.display = "none";
+            return;
+          }
+
+          if (hasIncomingRequest) {
+            if (statusBanner) {
+              statusBanner.style.display = "block";
+              statusBanner.textContent = "🔁 " + rematchState.requesterName + " ድጋሚ እንጫወት ብሏል — ይቀበላሉ?";
+            }
+            if (defaultActions) defaultActions.style.display = "none";
+            if (incomingActions) incomingActions.style.display = "flex";
+            return;
+          }
+
+          if (rematchState.requesterKey === myPlayerKey) {
+            if (statusBanner) {
+              statusBanner.style.display = "block";
+              statusBanner.textContent = "⏳ የሌሎች ተጫዋቾች መልስ እየተጠበቀ ነው... (" + acceptedCount + "/" + Math.max(2, humans.length) + ")";
+            }
+            if (reqBtn) { reqBtn.disabled = true; reqBtn.textContent = "ተልኳል..."; }
+            if (defaultActions) defaultActions.style.display = "flex";
+            if (incomingActions) incomingActions.style.display = "none";
+            return;
+          }
+
+          if (reqBtn) { reqBtn.disabled = false; reqBtn.textContent = "ድጋሚ እንጫወት"; }
+          if (statusBanner) statusBanner.style.display = "none";
+          if (defaultActions) defaultActions.style.display = "flex";
+          if (incomingActions) incomingActions.style.display = "none";
+
         } catch (e) {}
       }
-
-      window.requestRematch = function () { if (!hasBotInMatch()) broadcastRematchEvent("request", { requesterKey: myPlayerKey, requesterName: myDisplayName }); window.returnToLobby(); };
-      window.respondToRematch = async function (accepted) { if (!accepted) { rematchState.declinedByName = myDisplayName; broadcastRematchEvent("decline", { declinedByName: myDisplayName }); renderEndGameOverlay(); setTimeout(() => window.returnToLobby(), 600); return; } window.returnToLobby(); };
 
       window.returnToLobby = async function () {
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
