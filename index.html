@@ -710,6 +710,32 @@
 
 
   <script>
+          function renderWinConfettiCards(show) {
+        const layer = document.getElementById("winConfettiLayer");
+        if (!layer) return;
+        layer.innerHTML = "";
+        if (!show) return;
+
+        const specs = [
+          { left: "8%", top: "24%", rot: "-22deg", txt: "A♠", red: false },
+          { left: "18%", top: "20%", rot: "-14deg", txt: "A♠", red: false },
+          { left: "82%", top: "28%", rot: "18deg", txt: "A♠", red: false },
+          { left: "78%", top: "64%", rot: "-12deg", txt: "A♠", red: false },
+          { left: "14%", top: "74%", rot: "15deg", txt: "K♥", red: true },
+          { left: "86%", top: "78%", rot: "-18deg", txt: "Q♦", red: true }
+        ];
+
+        specs.forEach(s => {
+          const el = document.createElement("div");
+          el.className = "confetti-card " + (s.red ? "red" : "black");
+          el.style.left = s.left;
+          el.style.top = s.top;
+          el.style.setProperty("--rot", s.rot);
+          el.textContent = s.txt;
+          layer.appendChild(el);
+        });
+      }
+
     (function () {
       "use strict";
 
