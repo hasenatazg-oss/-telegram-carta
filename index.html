@@ -30,6 +30,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
 
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
@@ -1567,17 +1568,7 @@
           roomPlayers = p.room_players;
           const me = roomPlayers.find(rp => rp.player_key === myPlayerKey);
           if (me && Array.isArray(me.hand)) {
-            let cleaned = dedupeCardsById(me.hand);
-            let seenJk = false;
-            const seenKeys = new Set();
-            cleaned = cleaned.filter(c => {
-              if (!c) return false;
-              if (isRealJoker(c)) { if (seenJk) return false; seenJk = true; return true; }
-              const key = `${c.rank || c.r || ""}-${c.suit || c.s || ""}`;
-              if (key !== "-" && seenKeys.has(key)) return false;
-              seenKeys.add(key);
-              return true;
-            });
+            let cleaned = dedupeCardsById(me.hand).filter(Boolean);
             if (cleaned.length > 14) cleaned = cleaned.slice(cleaned.length - 14);
             myHand = cleaned;
             syncLaidOffIdsFromHand(myHand);
@@ -1855,15 +1846,17 @@
         if (presenceChannel) { try { presenceChannel.send({ type: "broadcast", event: "rematch_action", payload }); } catch (e) {} }
       }
 
-      async function executeRematchRestart() {
+      async function executeRematchRestart(targetRound) {
         if (rematchStarting) return;
+        const expectedRound = safeNum(targetRound, matchRoundCounter + 1);
+        if (matchRoundCounter >= expectedRound && expectedRound > 1) return;
         rematchStarting = true;
         try {
           rematchState = { requesterKey: null, requesterName: null, declinedByName: null, acceptedKeys: [] };
           renderWinConfettiCards(false);
           const topBanner = document.getElementById("rematchTopBanner"); if (topBanner) topBanner.style.display = "none";
           document.getElementById("endOverlay")?.classList.remove("active");
-          matchRoundCounter += 1;
+          matchRoundCounter = expectedRound;
           const pickerKey = computeJokerPickerKeyForRound(matchRoundCounter);
           jokerPickerKeyForRound = pickerKey;
           jokerLockedForRound = false;
@@ -1897,8 +1890,9 @@
           const humans = getHumanPlayersInRoom();
           const allHumansAccepted = humans.length > 0 && humans.every(hp => accepted.includes(hp.player_key));
           if (allHumansAccepted && rematchState.requesterKey === myPlayerKey) {
-            broadcastRematchEvent("start", { acceptedKeys: accepted });
-            executeRematchRestart();
+            const nextRound = matchRoundCounter + 1;
+            broadcastRematchEvent("start", { acceptedKeys: accepted, target_round: nextRound });
+            executeRematchRestart(nextRound);
           } else renderEndGameOverlay();
           return;
         }
@@ -1910,11 +1904,11 @@
           setTimeout(() => { if (gameState && gameState.winner_name) window.returnToLobby(); }, 1400);
           return;
         }
-        if (p.action === "start") executeRematchRestart();
+        if (p.action === "start") executeRematchRestart(p.target_round || (matchRoundCounter + 1));
       }
 
       window.requestRematch = async function () {
-        if (hasBotInMatch()) { await executeRematchRestart(); return; }
+        if (hasBotInMatch()) { await executeRematchRestart(matchRoundCounter + 1); return; }
         const nextAccepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([myPlayerKey]).filter(Boolean)));
         rematchState = { requesterKey: myPlayerKey, requesterName: myDisplayName, declinedByName: null, acceptedKeys: nextAccepted };
         broadcastRematchEvent("request", { requesterKey: myPlayerKey, requesterName: myDisplayName, acceptedKeys: nextAccepted });
@@ -1935,8 +1929,11 @@
         broadcastRematchEvent("accept", { acceptedKeys: nextAccepted });
         const humans = getHumanPlayersInRoom();
         const allHumansAccepted = humans.length > 0 && humans.every(hp => nextAccepted.includes(hp.player_key));
-        if (allHumansAccepted) { broadcastRematchEvent("start", { acceptedKeys: nextAccepted }); await executeRematchRestart(); }
-        else renderEndGameOverlay();
+        if (allHumansAccepted) {
+          const nextRound = matchRoundCounter + 1;
+          broadcastRematchEvent("start", { acceptedKeys: nextAccepted, target_round: nextRound });
+          await executeRematchRestart(nextRound);
+        } else renderEndGameOverlay();
       };
 
       function applyIncomingGameState(incoming) {
@@ -1956,7 +1953,9 @@
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
         const curKey = gameState.current_turn_key, timedOutPlayer = roomPlayers.find(p => p.player_key === curKey);
         const loserName = timedOutPlayer ? timedOutPlayer.display_name : "ተጫዋች", others = roomPlayers.filter(p => p.player_key !== curKey);
-        gameState = Object.assign({}, gameState, { winner_name: others.length > 0 ? others[0].display_name : myDisplayName, updated_at: new Date().toISOString() });
+        const winnerName = others.length > 0 ? others[0].display_name : myDisplayName;
+        gameState = Object.assign({}, gameState, { winner_name: winnerName, updated_at: new Date().toISOString() });
+        broadcastTableUpdate({ winner_name: winnerName, current_turn_key: curKey, round_number: matchRoundCounter });
         showToast("⏱ ሰከንዱ አልቋል — የ" + loserName + " ተራ ተጠናቆ ጨዋታው አበቃ!"); renderAll();
       }
 
@@ -2496,15 +2495,7 @@
       }
 
       async function persistHandAndState(nextHand, extraPlayerFields, nextGameFields, skipReorder) {
-        let cleanHand = dedupeCardsById(nextHand);
-        const seenCardKey = new Set();
-        cleanHand = cleanHand.filter(c => {
-          if (!c) return false;
-          if (isRealJoker(c)) return true;
-          const key = `${c.rank || c.r || ""}-${c.suit || c.s || ""}`;
-          if (key !== "-" && seenCardKey.has(key)) return false;
-          seenCardKey.add(key); return true;
-        });
+        let cleanHand = dedupeCardsById(nextHand).filter(Boolean);
         if (cleanHand.length > 14) cleanHand = cleanHand.slice(cleanHand.length - 14);
         myHand = skipReorder ? cleanHand.slice() : detectRunsAndSets(cleanHand).arrangedHand;
         syncLaidOffIdsFromHand(myHand);
@@ -2791,7 +2782,7 @@
           if (idx > 0) el.style.marginLeft = metrics.overlapPx + "px";
           el.innerHTML = buildCardInnerHTML(c); el.style.zIndex = String(isSel ? 50 + idx : idx + 1);
           el.style.transform = "translateY(" + (-((1 - Math.pow(norm, 2)) * metrics.maxArcLiftPx + (isSel ? 13 : 0))).toFixed(1) + "px) rotate(" + (norm * metrics.maxAngleDeg).toFixed(1) + "deg)";
-          el.onclick = ev => { ev.stopPropagation(); if (selectedIds.has(c.id)) selectedIds.delete(c.id); else selectedIds.add(c.id); renderHand(); window.updateSelectedPointsText(); renderPiles(); };
+          el.onclick = ev => { ev.stopPropagation(); if (selectedIds.has(c.id)) selectedIds.delete(c.id); else selectedIds.add(c.id); renderHand(); window.updateSelectedPointsText(); };
           row.appendChild(el);
         });
       }
