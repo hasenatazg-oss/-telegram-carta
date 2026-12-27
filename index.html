@@ -1216,22 +1216,26 @@
         const pollOnce = async () => {
           try {
             if (incomingJoinRequest) return;
-            const cutoffIso = new Date(Date.now() - JOIN_REQUEST_TIMEOUT_SEC * 1000).toISOString();
             const { data, error } = await sb
               .from("join_invites")
               .select("id, from_key, from_name, to_key, status, room_id, room_code, created_at")
               .eq("to_key", myPlayerKey)
               .eq("status", "pending")
-              .gte("created_at", cutoffIso)
               .order("created_at", { ascending: false })
               .limit(1);
 
-            if (error || !Array.isArray(data) || !data.length) return;
+            if (error) {
+              showToast("Invite poll: " + error.message);
+              return;
+            }
+            if (!Array.isArray(data) || !data.length) return;
             const row = data[0];
             if (!row || !row.id || seenJoinInviteIds.has(row.id)) return;
-            seenJoinInviteIds.add(row.id);
 
-            const ageSec = Math.max(1, Math.floor((Date.now() - new Date(row.created_at).getTime()) / 1000));
+            const ageSec = Math.max(0, Math.floor((Date.now() - new Date(row.created_at || Date.now()).getTime()) / 1000));
+            if (ageSec > JOIN_REQUEST_TIMEOUT_SEC) return;
+
+            seenJoinInviteIds.add(row.id);
             const remSec = Math.max(1, JOIN_REQUEST_TIMEOUT_SEC - ageSec);
 
             registerRemoteOnlineUser(row.from_key, row.from_name, "homeScreen");
@@ -1246,7 +1250,7 @@
         };
 
         pollOnce();
-        joinInvitePollTimer = setInterval(pollOnce, 2000);
+        joinInvitePollTimer = setInterval(pollOnce, 1500);
       }
 
       function startOutgoingInvitePolling(requestId, targetKey, targetName) {
@@ -1265,8 +1269,7 @@
               .eq("id", requestId)
               .maybeSingle();
 
-            if (error || !data) return;
-            if (data.status === "pending") return;
+            if (error || !data || data.status === "pending") return;
 
             stopOutgoingInvitePolling();
             handleIncomingJoinResponsePayload({
@@ -1284,7 +1287,7 @@
         };
 
         checkOnce();
-        outgoingInvitePollTimer = setInterval(checkOnce, 2000);
+        outgoingInvitePollTimer = setInterval(checkOnce, 1500);
       }
 
       function stopOutgoingInvitePolling() {
@@ -1634,7 +1637,9 @@
             to_key: targetKey,
             status: "pending",
             created_at: new Date().toISOString()
-          }, { onConflict: "id" }).catch(() => {});
+          }, { onConflict: "id" }).then(({ error }) => {
+            if (error) showToast("Invite send err: " + error.message);
+          });
         }
         startOutgoingInvitePolling(reqId, targetKey, target.display_name || "Player");
         setText("waitSeconds", String(waitTimer)); window.showScreen("waitScreen", { bypassPrivateGuard: true });
@@ -1649,7 +1654,9 @@
               status: "declined",
               room_id: null,
               room_code: null
-            }).eq("id", req.requestId).catch(() => {});
+            }).eq("id", req.requestId).then(({ error }) => {
+              if (error) showToast("Invite decline err: " + error.message);
+            });
           }
           const rejPayload = { requestId: req.requestId, fromKey: myPlayerKey, fromName: myDisplayName, toKey: req.fromKey, accepted: false };
           emitLocalTabEvent("join_invite_response", rejPayload);
@@ -1680,7 +1687,9 @@
             status: "accepted",
             room_id: currentRoom.id,
             room_code: currentRoom.code
-          }).eq("id", req.requestId).catch(() => {});
+          }).eq("id", req.requestId).then(({ error }) => {
+            if (error) showToast("Invite accept err: " + error.message);
+          });
         }
 
         const accPayload = {
@@ -1739,6 +1748,14 @@
                 if (Array.isArray(arr) && arr.length > 0) { const item = arr[arr.length - 1], pKey = item.player_key || k; if (pKey && pKey !== myPlayerKey) registerRemoteOnlineUser(pKey, item.display_name, item.screen, item.invite_room_code); }
               });
               onlineReady = true; refreshBadge(); renderOnlinePresenceUsers();
+            })
+            .on("postgres_changes", { event: "INSERT", schema: "public", table: "join_invites", filter: "to_key=eq." + myPlayerKey }, payload => {
+              const row = payload && payload.new;
+              if (!row || row.status !== "pending" || seenJoinInviteIds.has(row.id)) return;
+              seenJoinInviteIds.add(row.id);
+              registerRemoteOnlineUser(row.from_key, row.from_name, "homeScreen");
+              incomingJoinRequest = { requestId: row.id, fromKey: row.from_key, fromName: row.from_name || "ተጫዋች", remainingSec: JOIN_REQUEST_TIMEOUT_SEC };
+              renderIncomingInviteModal();
             })
             .on("broadcast", { event: "player_left" }, msg => { const p = msg && msg.payload ? msg.payload : null; if (p && p.player_key && p.player_key !== myPlayerKey) removeRemoteOnlineUser(p.player_key); })
             .on("broadcast", { event: "lobby_heartbeat" }, msg => { const p = msg && msg.payload ? msg.payload : null; if (!p || !p.player_key || p.player_key === myPlayerKey) return; if (p.is_online === false) removeRemoteOnlineUser(p.player_key); else registerRemoteOnlineUser(p.player_key, p.display_name, p.screen, p.invite_room_code); })
