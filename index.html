@@ -756,7 +756,7 @@
       const suitSym = { spades: "♠", hearts: "♥", clubs: "♣", diamonds: "♦" };
       const rankSym = { 1: "A", 11: "J", 12: "Q", 13: "K" };
 
-      const MAX_WILDS_PER_MELD = 1;
+      const MAX_WILDS_PER_MELD = 2;
       const MAX_WAITING_SEATS = 4;
       const DISCARD_TIMEOUT_SEC = 90;
       const JOIN_REQUEST_TIMEOUT_SEC = 60;
@@ -851,7 +851,6 @@
 
       function getOrderedPlayers() { return roomPlayers.slice().sort((a, b) => safeNum(a.seat_order, 99) - safeNum(b.seat_order, 99)); }
 
-      // በየዙሩ የሚጀምረው ተጫዋች ይቀያየራል (Round 1 -> seat 0, Round 2 -> seat 1, ...)
       function computeStarterKeyForRound(roundNum) {
         const ordered = getOrderedPlayers();
         if (!ordered.length) return myPlayerKey;
@@ -859,7 +858,6 @@
         return ordered[(r - 1) % ordered.length].player_key;
       }
 
-      // በየዙሩ ጆከር የሚሰይመው ተጫዋች ይቀያየራል (2+ ተጫዋቾች ሲኖሩ ከጀማሪው የተለየ እንዲሆን ይሽከረከራል)
       function computeJokerPickerKeyForRound(roundNum) {
         const ordered = getOrderedPlayers();
         if (!ordered.length) return myPlayerKey;
@@ -868,7 +866,6 @@
         return ordered[r % ordered.length].player_key;
       }
 
-      // በየዙሩ የጆከር አቅጣጫ በራሱ ወደ ቀጣዩ ይቀየራል
       function computeJokerModeForRound(roundNum, fallbackMode) {
         const r = Math.max(1, safeNum(roundNum, 1));
         if (r === 1 && fallbackMode && JOKER_MODES.indexOf(fallbackMode) !== -1) return fallbackMode;
@@ -1243,10 +1240,7 @@
               .order("created_at", { ascending: false })
               .limit(1);
 
-            if (error) {
-              showToast("Invite poll: " + error.message);
-              return;
-            }
+            if (error) { showToast("Invite poll: " + error.message); return; }
             if (!Array.isArray(data) || !data.length) return;
             const row = data[0];
             if (!row || !row.id || seenJoinInviteIds.has(row.id)) return;
@@ -1258,12 +1252,7 @@
             const remSec = Math.max(1, JOIN_REQUEST_TIMEOUT_SEC - ageSec);
 
             registerRemoteOnlineUser(row.from_key, row.from_name, "homeScreen");
-            incomingJoinRequest = {
-              requestId: row.id,
-              fromKey: row.from_key,
-              fromName: row.from_name || "ተጫዋች",
-              remainingSec: remSec
-            };
+            incomingJoinRequest = { requestId: row.id, fromKey: row.from_key, fromName: row.from_name || "ተጫዋች", remainingSec: remSec };
             renderIncomingInviteModal();
           } catch (e) {}
         };
@@ -1278,10 +1267,7 @@
 
         const checkOnce = async () => {
           try {
-            if (!outgoingJoinTarget || outgoingJoinTarget.requestId !== requestId) {
-              stopOutgoingInvitePolling();
-              return;
-            }
+            if (!outgoingJoinTarget || outgoingJoinTarget.requestId !== requestId) { stopOutgoingInvitePolling(); return; }
             const { data, error } = await sb
               .from("join_invites")
               .select("id, from_key, to_key, status, room_id, room_code")
@@ -1292,15 +1278,9 @@
 
             stopOutgoingInvitePolling();
             handleIncomingJoinResponsePayload({
-              requestId: data.id,
-              fromKey: targetKey,
-              fromName: targetName,
-              toKey: myPlayerKey,
-              accepted: data.status === "accepted",
-              roomId: data.room_id,
-              roomCode: data.room_code,
-              go_to_joker_lobby: data.status === "accepted",
-              go_to_table: false
+              requestId: data.id, fromKey: targetKey, fromName: targetName, toKey: myPlayerKey,
+              accepted: data.status === "accepted", roomId: data.room_id, roomCode: data.room_code,
+              go_to_joker_lobby: data.status === "accepted", go_to_table: false
             });
           } catch (e) {}
         };
@@ -1310,10 +1290,7 @@
       }
 
       function stopOutgoingInvitePolling() {
-        if (outgoingInvitePollTimer) {
-          clearInterval(outgoingInvitePollTimer);
-          outgoingInvitePollTimer = null;
-        }
+        if (outgoingInvitePollTimer) { clearInterval(outgoingInvitePollTimer); outgoingInvitePollTimer = null; }
       }
 
       async function callGameAPI(action, payload) {
@@ -1392,12 +1369,8 @@
         if (!isMyJokerPickerTurn()) return showToast("⏳ መራጩ እስኪወስን ይጠብቁ።");
         if (!drawnJokerMode) drawnJokerMode = computeJokerModeForRound(matchRoundCounter || 1, "ጎን");
         jokerLockedForRound = true;
-        if (currentRoom && hasAnyOpponentInRoom()) {
-          await window.startOnlineMatch(true);
-        } else {
-          showToast("ተጫዋች ከሌለ ብቻውን ወደ ጠረጴዛ መግባት አይቻልም!");
-          window.showScreen("homeScreen");
-        }
+        if (currentRoom && hasAnyOpponentInRoom()) await window.startOnlineMatch(true);
+        else { showToast("ተጫዋች ከሌለ ብቻውን ወደ ጠረጴዛ መግባት አይቻልም!"); window.showScreen("homeScreen"); }
       };
 
       window.openJokerPreTable = function (opts) {
@@ -1510,13 +1483,8 @@
         jokerLockedForRound = false;
 
         gameState = Object.assign({}, gameState || {}, {
-          room_id: currentRoom.id,
-          joker_direction: drawnJokerMode,
-          joker_override: null,
-          joker_picker_key: pickerKey,
-          joker_locked: false,
-          round_number: nextRound,
-          winner_name: null
+          room_id: currentRoom.id, joker_direction: drawnJokerMode, joker_override: null,
+          joker_picker_key: pickerKey, joker_locked: false, round_number: nextRound, winner_name: null
         });
 
         showToast("✅ " + targetName + " ተቀበለ — የጆከር ሎቢ ተከፍቷል!");
@@ -1569,9 +1537,7 @@
         if (moveTs) lastAppliedMoveTs = Math.max(lastAppliedMoveTs, moveTs);
 
         if (currentRoom && p.room_id && currentRoom.id !== p.room_id && p.room_code !== currentRoom.code) return;
-        if (!currentRoom && p.room_id) {
-          currentRoom = { id: p.room_id, code: p.room_code || "LIVE", max_players: 2, joined_count: 2, is_private: false, status: "playing" };
-        }
+        if (!currentRoom && p.room_id) currentRoom = { id: p.room_id, code: p.room_code || "LIVE", max_players: 2, joined_count: 2, is_private: false, status: "playing" };
         if (Array.isArray(p.room_players) && p.room_players.length) {
           roomPlayers = p.room_players;
           const me = roomPlayers.find(rp => rp.player_key === myPlayerKey);
@@ -1636,15 +1602,8 @@
         if (presenceChannel) { try { await presenceChannel.send({ type: "broadcast", event: "join_invite", payload: invitePayload }); } catch (e) {} }
         if (sb) {
           sb.from("join_invites").upsert({
-            id: reqId,
-            from_key: myPlayerKey,
-            from_name: myDisplayName,
-            to_key: targetKey,
-            status: "pending",
-            created_at: new Date().toISOString()
-          }, { onConflict: "id" }).then(({ error }) => {
-            if (error) showToast("Invite send err: " + error.message);
-          });
+            id: reqId, from_key: myPlayerKey, from_name: myDisplayName, to_key: targetKey, status: "pending", created_at: new Date().toISOString()
+          }, { onConflict: "id" }).then(({ error }) => { if (error) showToast("Invite send err: " + error.message); });
         }
         startOutgoingInvitePolling(reqId, targetKey, target.display_name || "Player");
         setText("waitSeconds", String(waitTimer)); window.showScreen("waitScreen", { bypassPrivateGuard: true });
@@ -1654,15 +1613,7 @@
         if (!incomingJoinRequest) return;
         const req = incomingJoinRequest; incomingJoinRequest = null; renderIncomingInviteModal();
         if (!accepted) {
-          if (sb && req.requestId) {
-            sb.from("join_invites").update({
-              status: "declined",
-              room_id: null,
-              room_code: null
-            }).eq("id", req.requestId).then(({ error }) => {
-              if (error) showToast("Invite decline err: " + error.message);
-            });
-          }
+          if (sb && req.requestId) sb.from("join_invites").update({ status: "declined", room_id: null, room_code: null }).eq("id", req.requestId).then(({ error }) => { if (error) showToast("Invite decline err: " + error.message); });
           const rejPayload = { requestId: req.requestId, fromKey: myPlayerKey, fromName: myDisplayName, toKey: req.fromKey, accepted: false };
           emitLocalTabEvent("join_invite_response", rejPayload);
           if (presenceChannel) { try { await presenceChannel.send({ type: "broadcast", event: "join_invite_response", payload: rejPayload }); } catch (e) {} }
@@ -1687,15 +1638,7 @@
           joker_picker_key: pickerKey, joker_locked: false, round_number: nextRound, winner_name: null
         });
 
-        if (sb && req.requestId) {
-          sb.from("join_invites").update({
-            status: "accepted",
-            room_id: currentRoom.id,
-            room_code: currentRoom.code
-          }).eq("id", req.requestId).then(({ error }) => {
-            if (error) showToast("Invite accept err: " + error.message);
-          });
-        }
+        if (sb && req.requestId) sb.from("join_invites").update({ status: "accepted", room_id: currentRoom.id, room_code: currentRoom.code }).eq("id", req.requestId).then(({ error }) => { if (error) showToast("Invite accept err: " + error.message); });
 
         const accPayload = {
           requestId: req.requestId, fromKey: myPlayerKey, fromName: myDisplayName,
@@ -1705,9 +1648,7 @@
           go_to_joker_lobby: true, go_to_table: false
         };
         emitLocalTabEvent("join_invite_response", accPayload);
-        if (presenceChannel) {
-          try { await presenceChannel.send({ type: "broadcast", event: "join_invite_response", payload: accPayload }); } catch (e) {}
-        }
+        if (presenceChannel) { try { await presenceChannel.send({ type: "broadcast", event: "join_invite_response", payload: accPayload }); } catch (e) {} }
         showToast("✅ የጆከር ሎቢ ተከፍቷል — አቅጣጫ ይምረጡ!");
         window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
       };
@@ -1715,9 +1656,7 @@
       window.cancelOutgoingJoinRequest = async function () {
         stopOutgoingInvitePolling();
         if (outgoingJoinTarget) {
-          if (sb && outgoingJoinTarget.requestId) {
-            sb.from("join_invites").update({ status: "cancelled" }).eq("id", outgoingJoinTarget.requestId).catch(() => {});
-          }
+          if (sb && outgoingJoinTarget.requestId) sb.from("join_invites").update({ status: "cancelled" }).eq("id", outgoingJoinTarget.requestId).catch(() => {});
           const cPayload = { requestId: outgoingJoinTarget.requestId, fromKey: myPlayerKey, toKey: outgoingJoinTarget.targetKey };
           emitLocalTabEvent("join_invite_cancel", cPayload);
           if (presenceChannel) { try { await presenceChannel.send({ type: "broadcast", event: "join_invite_cancel", payload: cPayload }); } catch (e) {} }
@@ -1859,11 +1798,8 @@
 
       function broadcastRematchEvent(actionName, extra) {
         const payload = Object.assign({
-          action: actionName,
-          room_id: currentRoom ? currentRoom.id : null,
-          room_code: currentRoom ? currentRoom.code : null,
-          fromKey: myPlayerKey, fromName: myDisplayName,
-          round_number: matchRoundCounter, sentAt: Date.now()
+          action: actionName, room_id: currentRoom ? currentRoom.id : null, room_code: currentRoom ? currentRoom.code : null,
+          fromKey: myPlayerKey, fromName: myDisplayName, round_number: matchRoundCounter, sentAt: Date.now()
         }, extra || {});
         emitLocalTabEvent("rematch_action", payload);
         if (roomChannel) { try { roomChannel.send({ type: "broadcast", event: "rematch_action", payload }); } catch (e) {} }
@@ -1883,21 +1819,15 @@
           matchRoundCounter = expectedRound;
           const pickerKey = computeJokerPickerKeyForRound(matchRoundCounter);
           const nextMode = computeJokerModeForRound(matchRoundCounter, drawnJokerMode);
-          drawnJokerMode = nextMode;
-          selectedJokerOverride = null;
-          jokerPickerKeyForRound = pickerKey;
-          jokerLockedForRound = false;
+          drawnJokerMode = nextMode; selectedJokerOverride = null; jokerPickerKeyForRound = pickerKey; jokerLockedForRound = false;
           gameState = Object.assign({}, gameState || {}, { winner_name: null, joker_direction: nextMode, joker_override: null, joker_picker_key: pickerKey, joker_locked: false, round_number: matchRoundCounter });
           broadcastTableUpdate({
-            go_to_joker_lobby: true, go_to_table: false,
-            joker_direction: nextMode, joker_override: null,
+            go_to_joker_lobby: true, go_to_table: false, joker_direction: nextMode, joker_override: null,
             joker_picker_key: pickerKey, joker_locked: false, round_number: matchRoundCounter, winner_name: null
           });
           showToast("🔁 ዙር #" + matchRoundCounter + " — ጆከር (" + nextMode + ") & መራጭ ተቀይረዋል!");
           window.showScreen("jokerPreTableScreen", { bypassPrivateGuard: true });
-        } finally {
-          rematchStarting = false;
-        }
+        } finally { rematchStarting = false; }
       }
 
       function handleIncomingRematchPayload(p) {
@@ -1908,8 +1838,7 @@
           const accepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([reqKey]).filter(Boolean)));
           rematchState = { requesterKey: reqKey, requesterName: p.requesterName || p.fromName || "ተጫዋች", declinedByName: null, acceptedKeys: accepted };
           if (reqKey && reqKey !== myPlayerKey) showToast("🔁 " + rematchState.requesterName + " ድጋሚ እንጫወት ብሏል!");
-          renderEndGameOverlay();
-          return;
+          renderEndGameOverlay(); return;
         }
         if (p.action === "accept") {
           const accKey = p.fromKey;
@@ -1926,8 +1855,7 @@
         }
         if (p.action === "decline") {
           const declName = p.declinedByName || p.fromName || "ተጫዋች";
-          rematchState.declinedByName = declName;
-          renderEndGameOverlay();
+          rematchState.declinedByName = declName; renderEndGameOverlay();
           showToast("❌ " + declName + " ድጋሚ መጫወት አልተቀበለም።");
           setTimeout(() => { if (gameState && gameState.winner_name) window.returnToLobby(); }, 1400);
           return;
@@ -1940,17 +1868,14 @@
         const nextAccepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([myPlayerKey]).filter(Boolean)));
         rematchState = { requesterKey: myPlayerKey, requesterName: myDisplayName, declinedByName: null, acceptedKeys: nextAccepted };
         broadcastRematchEvent("request", { requesterKey: myPlayerKey, requesterName: myDisplayName, acceptedKeys: nextAccepted });
-        renderEndGameOverlay();
-        showToast("⏳ የድጋሚ ጨዋታ ጥያቄ ተልኳል...");
+        renderEndGameOverlay(); showToast("⏳ የድጋሚ ጨዋታ ጥያቄ ተልኳል...");
       };
 
       window.respondToRematch = async function (accepted) {
         if (!accepted) {
           rematchState.declinedByName = myDisplayName;
           broadcastRematchEvent("decline", { declinedByName: myDisplayName });
-          renderEndGameOverlay();
-          setTimeout(() => { window.returnToLobby(); }, 1200);
-          return;
+          renderEndGameOverlay(); setTimeout(() => { window.returnToLobby(); }, 1200); return;
         }
         const nextAccepted = Array.from(new Set((rematchState.acceptedKeys || []).concat([myPlayerKey]).filter(Boolean)));
         rematchState.acceptedKeys = nextAccepted; rematchState.declinedByName = null;
@@ -1973,10 +1898,7 @@
           joker_direction: incoming.joker_direction || (gameState && gameState.joker_direction) || drawnJokerMode || "ጎን"
         });
         drawnJokerMode = gameState.joker_direction;
-        if (gameState.winner_name && gameState.winner_name !== prevWinner) {
-          clearBurstTimers();
-          renderEndGameOverlay();
-        }
+        if (gameState.winner_name && gameState.winner_name !== prevWinner) { clearBurstTimers(); renderEndGameOverlay(); }
       }
 
       async function handleTurnTimeoutLoss() {
@@ -2046,19 +1968,15 @@
         const isEmptyHandFinish = Array.isArray(myHand) && myHand.length === 0 && Boolean(gameState && gameState.current_turn_key);
         const finished = Boolean((gameState && gameState.winner_name) || isEmptyHandFinish);
         if (!finished) {
-          overlay.classList.remove("active");
-          renderWinConfettiCards(false);
-          const topBanner = document.getElementById("rematchTopBanner"); if (topBanner) topBanner.style.display = "none";
-          return;
+          overlay.classList.remove("active"); renderWinConfettiCards(false);
+          const topBanner = document.getElementById("rematchTopBanner"); if (topBanner) topBanner.style.display = "none"; return;
         }
         if (isEmptyHandFinish && gameState && !gameState.winner_name) gameState = Object.assign({}, gameState, { winner_name: myDisplayName });
-        clearBurstTimers();
-        overlay.classList.add("active");
+        clearBurstTimers(); overlay.classList.add("active");
         try {
           const didIWin = gameState.winner_name === myDisplayName, matchTag = safeNum(gameState.round_number, 1) + "_" + gameState.winner_name;
           if (recordedWinnerForMatch !== matchTag) { recordedWinnerForMatch = matchTag; if (didIWin) { matchStats.wins += 1; playSoundCue("win"); } else { matchStats.losses += 1; playSoundCue("lose"); } saveAndRenderStats(); }
           renderWinConfettiCards(didIWin);
-
           const cardBox = document.getElementById("endResultCard"); if (cardBox) cardBox.classList.toggle("won-card", didIWin);
           const titleEl = document.getElementById("endTitleText"); if (titleEl) { titleEl.textContent = didIWin ? "አሸንፈዋል!" : "ተሸንፈዋል"; titleEl.className = "end-title win-hero-title" + (didIWin ? " won" : ""); }
           const winPlayer = roomPlayers.find(p => p.display_name === gameState.winner_name), winKey = winPlayer ? winPlayer.player_key : null;
@@ -2068,8 +1986,7 @@
           const stack = document.getElementById("winnerMeldsStack");
           if (stack) { stack.innerHTML = ""; displayMelds.forEach(m => { const row = document.createElement("div"); row.className = "winner-meld-row"; (m.cards || []).forEach(c => row.appendChild(renderMiniCardEl(c, ""))); stack.appendChild(row); }); }
 
-          const topBanner = document.getElementById("rematchTopBanner");
-          const statusBanner = document.getElementById("rematchStatusBanner"), defaultActions = document.getElementById("endDefaultActions"), incomingActions = document.getElementById("endIncomingPromptActions");
+          const topBanner = document.getElementById("rematchTopBanner"), statusBanner = document.getElementById("rematchStatusBanner"), defaultActions = document.getElementById("endDefaultActions"), incomingActions = document.getElementById("endIncomingPromptActions");
           const hasIncomingRequest = rematchState.requesterKey && rematchState.requesterKey !== myPlayerKey && !rematchState.acceptedKeys.includes(myPlayerKey) && !rematchState.declinedByName;
           const reqBtn = document.getElementById("btnRequestRematch"), humans = getHumanPlayersInRoom(), acceptedCount = (rematchState.acceptedKeys || []).length;
 
@@ -2100,8 +2017,7 @@
       window.returnToLobby = async function () {
         stopOutgoingInvitePolling();
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
-        clearBurstTimers();
-        isDealingAnimRunning = false; isMatchStarting = false; rematchStarting = false;
+        clearBurstTimers(); isDealingAnimRunning = false; isMatchStarting = false; rematchStarting = false;
         if (roomChannel && sb) { try { sb.removeChannel(roomChannel); } catch (e) {} roomChannel = null; }
         renderWinConfettiCards(false);
         const topBanner = document.getElementById("rematchTopBanner"); if (topBanner) topBanner.style.display = "none";
@@ -2127,9 +2043,7 @@
             stopOutgoingInvitePolling();
             const waitedName = outgoingJoinTarget ? outgoingJoinTarget.targetName : "ተጫዋች";
             if (outgoingJoinTarget) {
-              if (sb && outgoingJoinTarget.requestId) {
-                sb.from("join_invites").update({ status: "cancelled" }).eq("id", outgoingJoinTarget.requestId).catch(() => {});
-              }
+              if (sb && outgoingJoinTarget.requestId) sb.from("join_invites").update({ status: "cancelled" }).eq("id", outgoingJoinTarget.requestId).catch(() => {});
               const cPayload = { requestId: outgoingJoinTarget.requestId, fromKey: myPlayerKey, toKey: outgoingJoinTarget.targetKey };
               emitLocalTabEvent("join_invite_cancel", cPayload);
               if (presenceChannel) { try { await presenceChannel.send({ type: "broadcast", event: "join_invite_cancel", payload: cPayload }); } catch (e) {} }
@@ -2362,18 +2276,11 @@
 
           window.showScreen("tableScreen", { bypassPrivateGuard: true });
           if (openTableImmediately && !isDealingAnimRunning && typeof playOneByOneDealAnimation === "function") {
-            isDealingAnimRunning = true;
-            syncDrawStatusText();
-            try {
-              await playOneByOneDealAnimation({ cardsPerPlayer: 6, playerCount: Math.max(2, players.length), stepDelayMs: 28, flightMs: 95 });
-            } catch (e) {} finally {
-              isDealingAnimRunning = false;
-            }
+            isDealingAnimRunning = true; syncDrawStatusText();
+            try { await playOneByOneDealAnimation({ cardsPerPlayer: 6, playerCount: Math.max(2, players.length), stepDelayMs: 28, flightMs: 95 }); } catch (e) {} finally { isDealingAnimRunning = false; }
             renderAll();
           }
-        } finally {
-          isMatchStarting = false;
-        }
+        } finally { isMatchStarting = false; }
       };
 
       function cardRankText(c) { if (isRealJoker(c)) return "JK"; const eff = getEffectiveCardIdentity(c); return rankSym[eff.rank] || String(eff.rank); }
@@ -2398,6 +2305,21 @@
         return null;
       }
 
+      function buildJkProxyCombos(jkCount, jkProxies) {
+        if (jkCount <= 0) return [[]];
+        if (!jkProxies.length) return [];
+        if (jkCount === 1) return jkProxies.map(p => [{ suit: p.suit, rank: Number(p.rank), is_jk_proxy: true }]);
+        const combos = [];
+        for (let i = 0; i < jkProxies.length; i++) {
+          for (let j = i + 1; j < jkProxies.length; j++) {
+            const a = jkProxies[i], b = jkProxies[j];
+            combos.push([{ suit: a.suit, rank: Number(a.rank), is_jk_proxy: true }, { suit: b.suit, rank: Number(b.rank), is_jk_proxy: true }]);
+            combos.push([{ suit: b.suit, rank: Number(b.rank), is_jk_proxy: true }, { suit: a.suit, rank: Number(a.rank), is_jk_proxy: true }]);
+          }
+        }
+        return combos.length ? combos : [jkProxies.slice(0, 2).map(p => ({ suit: p.suit, rank: Number(p.rank), is_jk_proxy: true }))];
+      }
+
       function evaluateMeldRaw(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
         const uniqueIds = new Set(cards.map(c => c && c.id).filter(Boolean));
@@ -2406,13 +2328,13 @@
         const designatedJokers = cards.filter(c => !isRealJoker(c) && isDesignatedJokerCard(c));
         const jkCards = cards.filter(isRealJoker);
         const starWildCount = designatedJokers.length, jkCount = jkCards.length;
-        if (jkCount > 1 || starWildCount > 1 || (jkCount + starWildCount) > 2) return { valid: false, points: 0, error: "በአንድ Set ወይም Run ውስጥ ከ1 JK እና 1 ★ በላይ መጠቀም አይቻልም።" };
+        if (jkCount > 2 || starWildCount > 1 || (jkCount + starWildCount) > 3) return { valid: false, points: 0, error: "በአንድ Set ወይም Run ውስጥ ከ2 JK እና 1 ★ በላይ መጠቀም አይቻልም።" };
 
         const baseNaturals = cards.filter(c => !isRealJoker(c) && !isDesignatedJokerCard(c));
         const jkProxies = getJkRepresentedCards();
         const explicitProxies = jkCards.map(c => c && c.jk_cargo_proxy).filter(p => p && p.suit && Number.isFinite(Number(p.rank)));
         const jkCandidateLists = jkCount > 0
-          ? (explicitProxies.length === jkCount ? [explicitProxies.map(p => ({ suit: p.suit, rank: Number(p.rank), is_jk_proxy: true }))] : jkProxies.map(proxy => [{ suit: proxy.suit, rank: Number(proxy.rank), is_jk_proxy: true }]))
+          ? (explicitProxies.length === jkCount ? [explicitProxies.map(p => ({ suit: p.suit, rank: Number(p.rank), is_jk_proxy: true }))] : buildJkProxyCombos(jkCount, jkProxies))
           : [[]];
 
         for (let pIdx = 0; pIdx < jkCandidateLists.length; pIdx++) {
@@ -2423,7 +2345,7 @@
             const baseRank = Number(naturals[0].rank), allSameRank = naturals.every(c => Number(c.rank) === baseRank);
             const distinctSuits = new Set(naturals.map(c => c.suit)), noDuplicateProxySuit = proxyCards.every(p => !baseNaturals.some(b => b.suit === p.suit));
             if (allSameRank && noDuplicateProxySuit && distinctSuits.size === naturals.length && starWildCount <= (4 - naturals.length)) {
-              return { valid: true, type: "set", label: "SET", points: cards.length * getJkPointValue({ rank: baseRank }, false), orderedCards: cards.slice(), jkProxy: proxyCards[0] || null };
+              return { valid: true, type: "set", label: "SET", points: cards.length * getJkPointValue({ rank: baseRank }, false), orderedCards: cards.slice(), jkProxy: proxyCards[0] || null, jkProxies: proxyCards };
             }
           }
 
@@ -2447,7 +2369,7 @@
                 else if (unusedJk.length > 0) orderedCards.push(unusedJk.shift());
               }
               orderedCards.push(...unusedNaturals, ...unusedStars, ...unusedJk);
-              return { valid: true, type: "run", label: "RUN", points: safeNum(pts, 0), orderedCards, jkProxy: proxyCards[0] || null };
+              return { valid: true, type: "run", label: "RUN", points: safeNum(pts, 0), orderedCards, jkProxy: proxyCards[0] || null, jkProxies: proxyCards };
             }
           }
         }
@@ -2456,7 +2378,7 @@
 
       function evaluateMeld(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return { valid: false, points: 0, error: "ቢያንስ 3 ካርዶች ያስፈልጋሉ።" };
-        if (countWildCardsInList(cards) > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ1 ጆከር በላይ መጠቀም አይቻልም።" };
+        if (countWildCardsInList(cards) > MAX_WILDS_PER_MELD) return { valid: false, points: 0, error: "በአንድ set እና run ውስጥ ከ2 ጆከር በላይ መጠቀም አይቻልም።" };
         return evaluateMeldRaw(cards);
       }
 
@@ -2517,9 +2439,9 @@
 
       window.updateSelectedPointsText = function () {
         const chosen = getSelectedCards(), safePts = safeNum(totalOpenedPoints, 0), safeTris = safeNum(openedTrisCount, 0);
-        if (chosen.length === 1 && isRealJoker(chosen[0])) {
+        if (chosen.some(isRealJoker)) {
           const repText = getJkRepresentedCards().map(d => (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "")).join("/");
-          setText("selectedSummary", "JK → " + (repText || "-")); return;
+          setText("selectedSummary", "JK (" + chosen.filter(isRealJoker).length + ") → " + (repText || "-")); return;
         }
         const multi = parseMultipleMeldsFromSelection(chosen);
         if (multi && multi.melds.length > 0) { const mPts = safeNum(multi.totalPoints, 0); setText("selectedSummary", (multi.melds[0].label || multi.melds[0].type.toUpperCase()) + " +" + mPts + " (" + (safeTris + safeNum(multi.meldCount, 1)) + "/3 ትሪስ • " + (safePts + mPts) + "/41)"); return; }
@@ -2614,15 +2536,20 @@
         const chosen = getSelectedCards();
         if (chosen.some(isRealJoker)) {
           const jkCards = chosen.filter(isRealJoker);
-          if (jkCards.length !== 1) return showToast("በአንድ ጥምረት 1 JK ብቻ ይጠቀሙ።");
-          const jkCard = jkCards[0], others = chosen.filter(c => !isRealJoker(c)), reps = getJkRepresentedCards(), options = [];
-          reps.forEach(proxy => {
-            const proxiedJk = Object.assign({}, jkCard, { jk_cargo_proxy: { suit: proxy.suit, rank: Number(proxy.rank) } });
-            const trial = others.concat([proxiedJk]), ev = evaluateMeldRaw(trial);
+          if (jkCards.length > 2) return showToast("በአንድ ጥምረት ከ2 JK በላይ መጠቀም አይቻልም።");
+          const others = chosen.filter(c => !isRealJoker(c)), reps = getJkRepresentedCards(), options = [];
+          const combos = buildJkProxyCombos(jkCards.length, reps);
+          combos.forEach(proxyPair => {
+            const proxiedJks = jkCards.map((jk, i) => Object.assign({}, jk, { jk_cargo_proxy: { suit: proxyPair[i].suit, rank: Number(proxyPair[i].rank) } }));
+            const trial = others.concat(proxiedJks), ev = evaluateMeldRaw(trial);
             const evCards = Array.isArray(ev && ev.orderedCards) ? ev.orderedCards : ((ev && ev.cards) || []);
-            const coversAll = trial.every(tc => evCards.some(ec => ec && ((isRealJoker(tc) && isRealJoker(ec)) || (ec.id && tc.id && ec.id === tc.id))));
+            const coversAll = trial.every(tc => evCards.some(ec => ec && ((isRealJoker(tc) && isRealJoker(ec) && tc.id === ec.id) || (ec.id && tc.id && ec.id === tc.id))));
             if (ev && ev.valid && coversAll) {
-              options.push({ label: `${ev.label} (${ev.points}pt) - JK እንደ ${rankSym[proxy.rank] || proxy.rank}${suitSym[proxy.suit] || ""}`, parsed: { melds: [{ type: ev.type, label: ev.label, points: ev.points, cards: evCards, jkProxy: { suit: proxy.suit, rank: Number(proxy.rank) } }], totalPoints: ev.points, meldCount: 1 } });
+              const proxyDesc = proxyPair.map(pr => (rankSym[pr.rank] || pr.rank) + (suitSym[pr.suit] || "")).join(" + ");
+              options.push({
+                label: `${ev.label} (${ev.points}pt) - JK እንደ ${proxyDesc}`,
+                parsed: { melds: [{ type: ev.type, label: ev.label, points: ev.points, cards: evCards, jkProxy: proxyPair[0] || null }], totalPoints: ev.points, meldCount: 1 }
+              });
             }
           });
           if (!options.length) return showToast("JK ከተመረጡ ካርዶች ጋር ትክክለኛ RUN/SET አልሆነም።");
@@ -2771,11 +2698,11 @@
         if (!discArr.length) { slot.innerHTML = '<div class="pile-empty" id="discardTop">ባዶ</div>'; return; }
         slot.innerHTML = "";
         discArr.slice(-3).forEach((cardItem, idx, recent) => {
-          const isTop = idx === recent.length - 1, el = document.createElement("div");
+          const el = document.createElement("div");
           el.className = getCardVisualClasses(cardItem) + " discard-top-card"; el.innerHTML = buildCardInnerHTML(cardItem);
           el.style.position = "absolute"; el.style.zIndex = String(idx + 1);
           el.style.transform = "translate(" + ((idx - (recent.length - 1) / 2) * 5).toFixed(1) + "px, " + ((recent.length - 1 - idx) * 1.2).toFixed(1) + "px) rotate(" + ((idx - (recent.length - 1) / 2) * 7).toFixed(1) + "deg)";
-          if (isTop) el.id = "discardTop"; slot.appendChild(el);
+          if (idx === recent.length - 1) el.id = "discardTop"; slot.appendChild(el);
         });
       }
 
