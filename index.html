@@ -2052,9 +2052,14 @@
             showToast("⏱ 60 ሰከንድ አልቋል — " + waitedName + " ስላልመለሰ ወደ ሎቢ ተመልሰዋል።"); currentRoom = null; roomPlayers = []; window.showScreen("homeScreen"); return;
           }
         }
-        if (currentScreen === "tableScreen" && gameState && gameState.current_turn_key && !gameState.winner_name && !isDealingAnimRunning) {
+        if (currentScreen === "tableScreen" && gameState && gameState.current_turn_key && !gameState.winner_name && !isDealingAnimRunning && !isMatchStarting) {
           const startedMs = new Date(gameState.turn_started_at || Date.now()).getTime(), duration = safeNum(gameState.turn_duration_sec, DISCARD_TIMEOUT_SEC), remSec = Math.max(0, duration - Math.floor((Date.now() - startedMs) / 1000));
-          renderDiscardTimer(remSec); if (remSec <= 0) { await handleTurnTimeoutLoss(); return; }
+          renderDiscardTimer(remSec);
+          const curP = getCurrentTurnPlayer();
+          if (curP && isBotPlayer(curP) && !botTurnTimer) {
+            scheduleBotTurnIfNeeded();
+          }
+          if (remSec <= 0) { await handleTurnTimeoutLoss(); return; }
         }
       }, 1000);
 
@@ -2278,9 +2283,12 @@
           if (openTableImmediately && !isDealingAnimRunning && typeof playOneByOneDealAnimation === "function") {
             isDealingAnimRunning = true; syncDrawStatusText();
             try { await playOneByOneDealAnimation({ cardsPerPlayer: 6, playerCount: Math.max(2, players.length), stepDelayMs: 28, flightMs: 95 }); } catch (e) {} finally { isDealingAnimRunning = false; }
-            renderAll();
           }
-        } finally { isMatchStarting = false; }
+        } finally {
+          isMatchStarting = false;
+          renderAll();
+          scheduleBotTurnIfNeeded();
+        }
       };
 
       function cardRankText(c) { if (isRealJoker(c)) return "JK"; const eff = getEffectiveCardIdentity(c); return rankSym[eff.rank] || String(eff.rank); }
