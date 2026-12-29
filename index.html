@@ -810,7 +810,7 @@
       let privateCodeData = null, chatDrawerOpen = false, unreadChatCount = 0, chatMessages = [], onlineUsersMap = {};
       let outgoingJoinTarget = null, incomingJoinRequest = null, pendingJkChoiceCallback = null;
       let isDealingAnimRunning = false, isMatchStarting = false, rematchStarting = false;
-      let lastAppliedMoveTs = 0;
+      let lastAppliedMoveTs = 0, lastOppSoundMoveTs = 0;
       let joinInvitePollTimer = null, outgoingInvitePollTimer = null;
       const seenJoinInviteIds = new Set();
       window.__PRIVATE_ONLY_CODE_MODE__ = false;
@@ -1053,7 +1053,10 @@
       function hasOpened41() {
         if (hasOpened || safeNum(totalOpenedPoints, 0) >= REQUIRED_POINTS || safeNum(openedTrisCount, 0) >= REQUIRED_TRIS) return true;
         const tableMelds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds : [];
-        return tableMelds.some(m => m && m.ownerKey === myPlayerKey);
+        if (tableMelds.some(m => m && m.ownerKey === myPlayerKey)) return true;
+        const me = roomPlayers.find(p => p && p.player_key === myPlayerKey);
+        if (me && (me.has_opened || safeNum(me.opened_points, 0) >= REQUIRED_POINTS || safeNum(me.opened_tris, 0) >= REQUIRED_TRIS)) return true;
+        return false;
       }
 
       function isMidOpeningIncomplete() { return !hasOpened41() && (safeNum(openedTrisCount, 0) > 0 || safeNum(totalOpenedPoints, 0) > 0); }
@@ -1141,7 +1144,13 @@
         if (!soundEnabled) return;
         if (kind === "draw") playTone(520, 0.08, "sine", 0.07, 0);
         else if (kind === "discard") playTone(290, 0.09, "triangle", 0.08, 0);
-        else if (kind === "open41") { playTone(523.25, 0.11, "triangle", 0.09, 0); playTone(659.25, 0.11, "triangle", 0.09, 0.09); playTone(783.99, 0.16, "triangle", 0.1, 0.18); }
+        else if (kind === "opp_draw") {
+          playTone(680, 0.06, "sine", 0.055, 0);
+          playTone(820, 0.07, "sine", 0.05, 0.055);
+        } else if (kind === "opp_discard") {
+          playTone(230, 0.07, "triangle", 0.065, 0);
+          playTone(170, 0.09, "sine", 0.05, 0.05);
+        } else if (kind === "open41") { playTone(523.25, 0.11, "triangle", 0.09, 0); playTone(659.25, 0.11, "triangle", 0.09, 0.09); playTone(783.99, 0.16, "triangle", 0.1, 0.18); }
         else if (kind === "swap") { playTone(587.33, 0.09, "sine", 0.08, 0); playTone(880, 0.14, "sine", 0.09, 0.08); }
         else if (kind === "win") { playTone(523.25, 0.14, "triangle", 0.1, 0); playTone(659.25, 0.14, "triangle", 0.1, 0.12); playTone(783.99, 0.14, "triangle", 0.1, 0.24); playTone(1046.5, 0.28, "triangle", 0.12, 0.36); }
         else if (kind === "lose") { playTone(392.0, 0.16, "sawtooth", 0.06, 0); playTone(329.63, 0.18, "sawtooth", 0.06, 0.15); playTone(261.63, 0.28, "sawtooth", 0.06, 0.3); }
@@ -1538,6 +1547,24 @@
 
         if (currentRoom && p.room_id && currentRoom.id !== p.room_id && p.room_code !== currentRoom.code) return;
         if (!currentRoom && p.room_id) currentRoom = { id: p.room_id, code: p.room_code || "LIVE", max_players: 2, joined_count: 2, is_private: false, status: "playing" };
+
+        const prevDiscLen = gameState && Array.isArray(gameState.discard_pile) ? gameState.discard_pile.length : 0;
+        const prevDrawLen = gameState && Array.isArray(gameState.draw_pile) ? gameState.draw_pile.length : 0;
+        const nextDiscLen = Array.isArray(p.discard_pile) ? p.discard_pile.length : prevDiscLen;
+        const nextDrawLen = Array.isArray(p.draw_pile) ? p.draw_pile.length : prevDrawLen;
+        const isRemotePlayerMove = Boolean(p.player_key && p.player_key !== myPlayerKey);
+        const soundStamp = safeNum(p.move_ts || p.burst_ts, 0);
+
+        if (isRemotePlayerMove && currentScreen === "tableScreen" && (!soundStamp || soundStamp - lastOppSoundMoveTs > 450)) {
+          if (nextDiscLen > prevDiscLen) {
+            playSoundCue("opp_discard");
+            if (soundStamp) lastOppSoundMoveTs = soundStamp;
+          } else if (nextDrawLen < prevDrawLen) {
+            playSoundCue("opp_draw");
+            if (soundStamp) lastOppSoundMoveTs = soundStamp;
+          }
+        }
+
         if (Array.isArray(p.room_players) && p.room_players.length) {
           roomPlayers = p.room_players;
           const me = roomPlayers.find(rp => rp.player_key === myPlayerKey);
@@ -1554,10 +1581,16 @@
           }
         }
 
+        const incomingMelds = Array.isArray(p.table_melds) ? p.table_melds : (gameState ? gameState.table_melds : []);
+        if (Array.isArray(incomingMelds) && incomingMelds.some(m => m && m.ownerKey === myPlayerKey)) {
+          hasOpened = true;
+          pickedDiscardThisTurn = false;
+        }
+
         applyIncomingGameState({
           discard_pile: p.discard_pile || (gameState ? gameState.discard_pile : []),
           draw_pile: Array.isArray(p.draw_pile) ? p.draw_pile : (gameState ? gameState.draw_pile : []),
-          table_melds: Array.isArray(p.table_melds) ? p.table_melds : (gameState ? gameState.table_melds : []),
+          table_melds: incomingMelds,
           current_turn_key: p.current_turn_key || (gameState ? gameState.current_turn_key : null),
           has_drawn_this_turn: Boolean(p.has_drawn_this_turn), is_opening_phase: false,
           turned_card: p.turned_card || (gameState ? gameState.turned_card : null),
@@ -1936,7 +1969,10 @@
           const pile = Array.isArray(gameState.draw_pile) ? gameState.draw_pile.slice() : [], disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
           let melds = Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : [];
           let botOpened = Boolean(bot.has_opened), botPoints = safeNum(bot.opened_points, 0), botTris = safeNum(bot.opened_tris, 0);
-          if (hand.length < 14 && pile.length > 0) hand.push(pile.pop());
+          if (hand.length < 14 && pile.length > 0) {
+            hand.push(pile.pop());
+            playSoundCue("opp_draw");
+          }
           const detected = detectRunsAndSets(hand); hand = detected.arrangedHand;
           const totalCandidatePts = botPoints + detected.groups.reduce((s, g) => s + safeNum(g.points, 0), 0);
           const totalCandidateTris = botTris + detected.groups.length;
@@ -1954,6 +1990,7 @@
             const chosenCard = pool[bestIdx];
             hand = hand.filter(c => c.id !== chosenCard.id);
             disc.push(Object.assign({}, chosenCard, { laid_off_this_turn: false, is_laid_off: false }));
+            playSoundCue("opp_discard");
             if (hand.length === 0) won = true;
           } else won = true;
           roomPlayers[botIdx] = Object.assign({}, bot, { hand, has_opened: botOpened, opened_points: botPoints, opened_tris: botTris });
@@ -2083,7 +2120,7 @@
         if (isMyTurn()) {
           if (myHand.length >= 14) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይጣሉ/ይክፈቱ");
           else if (!gameState.has_drawn_this_turn) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
-          else if (isMidOpeningIncomplete()) setText("drawTurnStatus", "41 ወይም 3 ትሪስ ሳይሞላ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)");
+          else if (!hasOpened41()) setText("drawTurnStatus", "🚫 41 ሳይወርድ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)");
           else if (mustOpen41BeforeDiscard()) setText("drawTurnStatus", "የተጣለውን ስለወሰዱ 41 ሞልቶ ይክፈቱ (" + safeNum(totalOpenedPoints, 0) + "/41)");
           else setText("drawTurnStatus", "የእርስዎ ተራ ✅ (ገቢ ማድረግ ወይም ሌላ ካርድ መጣል ይችላሉ)");
         } else setText("drawTurnStatus", "የ" + turnName + " ተራ");
@@ -2631,9 +2668,9 @@
         const handIds = new Set(myHand.map(c => c.id));
         Array.from(selectedIds).forEach(id => { if (!handIds.has(id)) selectedIds.delete(id); });
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
-        const isLastCardFinishing = myHand.length === 1;
-        if (!isLastCardFinishing && isMidOpeningIncomplete()) return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም!");
-        if (!isLastCardFinishing && !hasOpened41() && mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው!");
+        if (!hasOpened41()) return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይወርድ ካርድ መጣል አይቻልም!");
+        if (isMidOpeningIncomplete()) return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም!");
+        if (mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው!");
         const chosen = getSelectedCards();
         if (chosen.length !== 1) { window.updateSelectedPointsText(); return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።"); }
         const card = chosen[0];
@@ -2641,6 +2678,7 @@
         const nextHand = myHand.filter(c => c.id !== card.id);
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
         selectedIds.clear(); pickedDiscardThisTurn = false; playSoundCue("discard");
+        const isLastCardFinishing = myHand.length === 1;
         const won = nextHand.length === 0 || (isLastCardFinishing && canUseDesignatedCardToFinish(card));
         await persistHandAndState(won ? [] : nextHand, null, {
           discard_pile: nextDiscard, current_turn_key: won ? gameState.current_turn_key : getNextTurnPlayerKey(myPlayerKey),
