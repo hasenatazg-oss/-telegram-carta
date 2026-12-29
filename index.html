@@ -1059,7 +1059,6 @@
         return false;
       }
 
-      function isMidOpeningIncomplete() { return !hasOpened41() && (safeNum(openedTrisCount, 0) > 0 || safeNum(totalOpenedPoints, 0) > 0); }
       function has14StarterCards() { const me = roomPlayers.find(p => p.player_key === myPlayerKey); return Boolean((me && me.is_starter) || (gameState && gameState.current_turn_key === myPlayerKey && myHand.length >= 14)); }
       function mustDrawBeforeDiscard() {
         if (!isMyTurn() || myHand.length >= 14) return false;
@@ -2120,9 +2119,8 @@
         if (isMyTurn()) {
           if (myHand.length >= 14) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይጣሉ/ይክፈቱ");
           else if (!gameState.has_drawn_this_turn) setText("drawTurnStatus", "የእርስዎ ተራ (" + myHand.length + "): ይሳቡ");
-          else if (!hasOpened41()) setText("drawTurnStatus", "🚫 41 ሳይወርድ መጣል አይቻልም (" + safeNum(openedTrisCount, 0) + "/3 • " + safeNum(totalOpenedPoints, 0) + "/41)");
           else if (mustOpen41BeforeDiscard()) setText("drawTurnStatus", "የተጣለውን ስለወሰዱ 41 ሞልቶ ይክፈቱ (" + safeNum(totalOpenedPoints, 0) + "/41)");
-          else setText("drawTurnStatus", "የእርስዎ ተራ ✅ (ገቢ ማድረግ ወይም ሌላ ካርድ መጣል ይችላሉ)");
+          else setText("drawTurnStatus", "የእርስዎ ተራ ✅ (ይጣሉ/ይክፈቱ)");
         } else setText("drawTurnStatus", "የ" + turnName + " ተራ");
       }
 
@@ -2668,8 +2666,6 @@
         const handIds = new Set(myHand.map(c => c.id));
         Array.from(selectedIds).forEach(id => { if (!handIds.has(id)) selectedIds.delete(id); });
         if (mustDrawBeforeDiscard()) return showToast("ግዴታ መጀመሪያ ይሳቡ!");
-        if (!hasOpened41()) return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይወርድ ካርድ መጣል አይቻልም!");
-        if (isMidOpeningIncomplete()) return showToast("🚫 41 ነጥብ ወይም 3 ትሪስ ሳይሞላ ካርድ መጣል አይቻልም!");
         if (mustOpen41BeforeDiscard()) return showToast("ተቃራኒው የጣለውን ካርድ ስላነሱ 41 ሞልተው መክፈት ግዴታ ነው!");
         const chosen = getSelectedCards();
         if (chosen.length !== 1) { window.updateSelectedPointsText(); return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።"); }
