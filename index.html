@@ -905,7 +905,7 @@
         cards.forEach(c => {
           if (!c) return;
           if (c.laid_off_this_turn) laidOffCardIdsThisTurn.add(c.id);
-          if (c.was_laid_off || c.laid_off_this_turn) permanentLaidOffIds.add(c.id);
+          if (c.was_laid_off || c.laid_off_this_turn || c.is_laid_off) permanentLaidOffIds.add(c.id);
         });
       }
 
@@ -1033,20 +1033,31 @@
       }
 
       function canCardLegallyLayOffAnyMeld(card) {
-        if (!card || isRealJoker(card)) return false;
+        if (!card) return false;
         const tableMelds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds : [];
         if (!tableMelds.length || laidOffCardIdsThisTurn.has(card.id) || permanentLaidOffIds.has(card.id) || drawnFromDiscardIds.has(card.id)) return false;
+        if (isRealJoker(card)) {
+          const reps = getJkRepresentedCards();
+          const combos = buildJkProxyCombos(1, reps);
+          return tableMelds.some(m => {
+            const baseCards = Array.isArray(m && m.cards) ? m.cards : [];
+            return combos.some(pair => {
+              const proxJk = Object.assign({}, card, { jk_cargo_proxy: { suit: pair[0].suit, rank: Number(pair[0].rank) } });
+              return evaluateMeldRaw(baseCards.concat([proxJk])).valid;
+            });
+          });
+        }
         return tableMelds.some(m => {
           const cand = (Array.isArray(m && m.cards) ? m.cards : []).concat([card]);
           return countWildCardsInList(cand) <= MAX_WILDS_PER_MELD && evaluateMeld(cand).valid;
         });
       }
 
+      // ገቢ (laid-off) ካርድ በምንም ተአምር (የመጨረሻ ካርድም ቢሆን) መጣል የለበትም
       function isCardLaidOffBlocked(card, handLen) {
-        if (!card || isRealJoker(card)) return false;
-        const currentLen = typeof handLen === "number" ? handLen : myHand.length;
-        if (currentLen <= 1) return false;
+        if (!card) return false;
         if (card.laid_off_this_turn || card.was_laid_off || card.is_laid_off || laidOffCardIdsThisTurn.has(card.id) || permanentLaidOffIds.has(card.id)) return true;
+        if (isRealJoker(card)) return false;
         return hasOpened41() && canCardLegallyLayOffAnyMeld(card);
       }
 
@@ -1987,10 +1998,14 @@
             let bestIdx = 0, bestScore = -Infinity;
             for (let i = 0; i < pool.length; i++) { const sc = scoreCardForDiscard(pool[i], level, hand.length); if (sc > bestScore) { bestScore = sc; bestIdx = i; } }
             const chosenCard = pool[bestIdx];
-            hand = hand.filter(c => c.id !== chosenCard.id);
-            disc.push(Object.assign({}, chosenCard, { laid_off_this_turn: false, is_laid_off: false }));
-            playSoundCue("opp_discard");
-            if (hand.length === 0) won = true;
+            if (isCardLaidOffBlocked(chosenCard, hand.length)) {
+              won = false;
+            } else {
+              hand = hand.filter(c => c.id !== chosenCard.id);
+              disc.push(Object.assign({}, chosenCard, { laid_off_this_turn: false, is_laid_off: false }));
+              playSoundCue("opp_discard");
+              if (hand.length === 0) won = true;
+            }
           } else won = true;
           roomPlayers[botIdx] = Object.assign({}, bot, { hand, has_opened: botOpened, opened_points: botPoints, opened_tris: botTris });
           gameState = Object.assign({}, gameState, { draw_pile: pile, discard_pile: disc, table_melds: melds, current_turn_key: won ? bot.player_key : getNextTurnPlayerKey(bot.player_key), is_opening_phase: false, has_drawn_this_turn: false, turn_started_at: new Date().toISOString(), winner_name: won ? bot.display_name : null, updated_at: new Date().toISOString() });
@@ -2607,13 +2622,42 @@
         await finalizeAndOpenMelds(parsed);
       };
 
-      async function applyLayOffToMeld(card, mIdx, nextMelds) {
-        const candidate = nextMelds[mIdx].cards.concat([card]), ev = evaluateMeld(candidate);
-        if (!ev.valid) return showToast("ገቢ ማድረግ አልተቻለም።");
-        nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], { cards: ev.orderedCards || candidate });
+      // JK ራሱ የተካውን ካርድ ወክሎ ገቢ መሆን አለበት
+      async function applyLayOffToMeld(card, mIdx, nextMelds, jkProxyOpt) {
+        const baseCards = Array.isArray(nextMelds[mIdx].cards) ? nextMelds[mIdx].cards.slice() : [];
+        let candidateCard = card;
+        let ev = null;
+        let chosenProxy = jkProxyOpt || null;
+
+        if (isRealJoker(card)) {
+          const reps = getJkRepresentedCards();
+          const combos = chosenProxy ? [[chosenProxy]] : buildJkProxyCombos(1, reps);
+          for (let i = 0; i < combos.length; i++) {
+            const pr = combos[i][0];
+            const proxJk = Object.assign({}, card, { jk_cargo_proxy: { suit: pr.suit, rank: Number(pr.rank) } });
+            const trial = evaluateMeldRaw(baseCards.concat([proxJk]));
+            if (trial && trial.valid) {
+              candidateCard = proxJk;
+              ev = trial;
+              chosenProxy = pr;
+              break;
+            }
+          }
+          if (!ev || !ev.valid) return showToast("JK ከዚህ ጥምረት ጋር ገቢ መሆን አልቻለም።");
+        } else {
+          const candidate = baseCards.concat([card]);
+          ev = evaluateMeld(candidate);
+          if (!ev.valid) return showToast("ገቢ ማድረግ አልተቻለም።");
+        }
+
+        nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], {
+          cards: ev.orderedCards || baseCards.concat([candidateCard]),
+          jkProxy: chosenProxy || nextMelds[mIdx].jkProxy || null
+        });
         laidOffCardIdsThisTurn.add(card.id); permanentLaidOffIds.add(card.id);
         const nextHand = myHand.filter(c => c.id !== card.id);
-        selectedIds.delete(card.id); playSoundCue("open41"); showToast("✅ ገቢ ሆኗል!");
+        selectedIds.delete(card.id); playSoundCue("open41");
+        showToast(chosenProxy ? ("✅ JK እንደ " + (rankSym[chosenProxy.rank] || chosenProxy.rank) + (suitSym[chosenProxy.suit] || "") + " ገቢ ሆኗል!") : "✅ ገቢ ሆኗል!");
         await persistHandAndState(nextHand, null, { table_melds: nextMelds, winner_name: nextHand.length === 0 ? myDisplayName : (gameState && gameState.winner_name) || null });
       }
 
@@ -2623,11 +2667,21 @@
         const chosen = getSelectedCards(); if (!chosen.length) return showToast("ገቢ ለማድረግ ካርድ ይምረጡ።");
         const nextMelds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds.slice() : []; if (!nextMelds.length) return showToast("በጠረጴዛው ላይ የተከፈተ ጥምረት የለም።");
         if (chosen.length === 1 && isRealJoker(chosen[0])) {
-          const jkCard = chosen[0], validTargets = [];
-          nextMelds.forEach((m, idx) => { const cand = (m.cards || []).concat([jkCard]); if (countWildCardsInList(cand) <= MAX_WILDS_PER_MELD && evaluateMeld(cand).valid) validTargets.push({ mIdx: idx, label: (m.label || m.type || "MELD").toUpperCase() + " #" + (idx + 1) }); });
+          const jkCard = chosen[0], validTargets = [], reps = getJkRepresentedCards(), combos = buildJkProxyCombos(1, reps);
+          nextMelds.forEach((m, idx) => {
+            const baseCards = Array.isArray(m && m.cards) ? m.cards : [];
+            combos.forEach(pair => {
+              const pr = pair[0];
+              const proxJk = Object.assign({}, jkCard, { jk_cargo_proxy: { suit: pr.suit, rank: Number(pr.rank) } });
+              if (evaluateMeldRaw(baseCards.concat([proxJk])).valid) {
+                const prTxt = (rankSym[pr.rank] || pr.rank) + (suitSym[pr.suit] || "");
+                validTargets.push({ mIdx: idx, proxy: pr, label: (m.label || m.type || "MELD").toUpperCase() + " #" + (idx + 1) + " (JK → " + prTxt + ")" });
+              }
+            });
+          });
           if (!validTargets.length) return showToast("JK በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
-          if (validTargets.length > 1) { openJkChoiceModal("JK የሚገባበትን ቦታ ይምረጡ:", validTargets, opt => applyLayOffToMeld(jkCard, opt.mIdx, nextMelds)); return; }
-          await applyLayOffToMeld(jkCard, validTargets[0].mIdx, nextMelds); return;
+          if (validTargets.length > 1) { openJkChoiceModal("JK የሚገባበትን ቦታና ውክልና ይምረጡ:", validTargets, opt => applyLayOffToMeld(jkCard, opt.mIdx, nextMelds, opt.proxy)); return; }
+          await applyLayOffToMeld(jkCard, validTargets[0].mIdx, nextMelds, validTargets[0].proxy); return;
         }
         const card = chosen[0];
         for (let mIdx = 0; mIdx < nextMelds.length; mIdx++) {
@@ -2670,7 +2724,7 @@
         const chosen = getSelectedCards();
         if (chosen.length !== 1) { window.updateSelectedPointsText(); return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።"); }
         const card = chosen[0];
-        if (isCardLaidOffBlocked(card, myHand.length)) return showToast("🚫 ገቢ የሆነውን ካርድ መጣል ክልክል ነው!");
+        if (isCardLaidOffBlocked(card, myHand.length)) return showToast("🚫 ገቢ የሆነውን ካርድ በምንም ተአምር መጣል አይቻልም!");
         const nextHand = myHand.filter(c => c.id !== card.id);
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
         selectedIds.clear(); pickedDiscardThisTurn = false; playSoundCue("discard");
@@ -2805,7 +2859,9 @@
       }
 
       renderSoundToggleUI();
-      startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB(); renderOnlinePresenceUsers(); renderRooms(); renderAll();
+      startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling();
+      announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB();
+      saveAndRenderStats(); initBotDifficultyUI(); renderOnlinePresenceUsers(); renderRooms(); renderPrivateInviteBox();
     })();
   </script>
 </body>
