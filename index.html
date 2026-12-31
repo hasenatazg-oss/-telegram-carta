@@ -24,7 +24,7 @@
       --panel-bg: rgba(8, 30, 21, 0.94);
       --panel-border: rgba(245, 197, 66, 0.28);
       --card-w: 56px;
-      --card-h: 80px;
+      --card-h: 82px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -133,58 +133,70 @@
     .joker-choice-btn.active { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #161204; border-color: #fff0b3; }
     .joker-choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .table-screen { position: relative; justify-content: space-between; padding: 6px 8px 6px; gap: 5px; background: #061b12; }
+    .table-screen { position: relative; justify-content: space-between; padding: 5px 7px 6px; gap: 4px; background: #061b12; }
 
-    .table-top-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: rgba(11, 41, 27, 0.96); border: 1px solid rgba(245, 197, 66, 0.28); border-radius: 12px; flex-shrink: 0; z-index: 15; }
-    .hud-left-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; flex: 1; }
-    .hud-tag-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 2px 9px; font-size: 9.5px; font-weight: 800; color: #f4fbf7; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .table-top-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; background: rgba(11, 41, 27, 0.96); border: 1px solid rgba(245, 197, 66, 0.28); border-radius: 12px; flex-shrink: 0; z-index: 15; }
+    .hud-left-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
+    .hud-tag-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 2px 8px; font-size: 9px; font-weight: 800; color: #f4fbf7; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hud-right-grid { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; flex-shrink: 0; }
-    .hud-chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: 3px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 3.5px 8px; font-size: 9.5px; font-weight: 800; color: #f4fbf7; white-space: nowrap; }
+    .hud-chip-btn { display: inline-flex; align-items: center; justify-content: center; gap: 3px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 3px 7px; font-size: 9px; font-weight: 800; color: #f4fbf7; white-space: nowrap; }
     .hud-chip-btn.gold-outline { color: var(--gold); border-color: rgba(245, 197, 66, 0.45); background: rgba(245, 197, 66, 0.08); }
     .hud-chip-btn.danger { color: #fecaca; background: rgba(185, 28, 28, 0.55); border-color: rgba(248, 113, 113, 0.8); }
 
     .players-strip { display: flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 0 2px; flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; z-index: 6; }
-    .seat-tag { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 3px 10px; font-size: 10px; font-weight: 800; color: #d8efe3; white-space: nowrap; flex-shrink: 0; }
+    .seat-tag { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 2.5px 9px; font-size: 9.5px; font-weight: 800; color: #d8efe3; white-space: nowrap; flex-shrink: 0; }
     .seat-tag.active-turn { background: rgba(245, 197, 66, 0.16); border-color: var(--gold); color: var(--gold); box-shadow: 0 0 10px rgba(245, 197, 66, 0.22); }
 
-    .melds-box-panel { width: 100%; min-height: 58px; max-height: 78px; background: rgba(9, 34, 23, 0.92); border: 1px solid rgba(245, 197, 66, 0.24); border-radius: 11px; padding: 5px 7px; display: flex; align-items: center; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
-    .melds-container { width: 100%; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 7px; }
-    .meld-chip { display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(245, 197, 66, 0.38); border-radius: 7px; padding: 2px 6px; flex-shrink: 0; }
-    .meld-chip .card.mini { width: 34px; height: 48px; margin-left: -6px; border-radius: 5px; }
+    .melds-box-panel { width: 100%; min-height: 46px; max-height: 62px; background: rgba(9, 34, 23, 0.92); border: 1px solid rgba(245, 197, 66, 0.24); border-radius: 10px; padding: 4px 6px; display: flex; align-items: center; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
+    .melds-container { width: 100%; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 6px; }
+    .meld-chip { display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(245, 197, 66, 0.38); border-radius: 6px; padding: 2px 5px; flex-shrink: 0; }
+    .meld-chip .card.mini { width: 30px; height: 42px; margin-left: -6px; border-radius: 4px; }
     .meld-chip .card.mini:first-child { margin-left: 0; }
 
-    .felt-arena { flex: 1; min-height: 158px; background: radial-gradient(ellipse at 50% 45%, #186342 0%, #0e3e29 65%, #082619 100%); border: 1.5px solid rgba(245, 197, 66, 0.32); border-radius: 16px; padding: 8px 10px 7px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.48); }
+    .felt-arena { flex: 1; min-height: 130px; background: radial-gradient(ellipse at 50% 45%, #186342 0%, #0e3e29 65%, #082619 100%); border: 1.5px solid rgba(245, 197, 66, 0.32); border-radius: 15px; padding: 6px 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.48); }
 
     .opponent-arc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; z-index: 6; }
-    .opponent-top-label { font-size: 10.5px; font-weight: 800; color: #f4fbf7; background: rgba(5, 20, 13, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); padding: 2.5px 11px; border-radius: 999px; margin-bottom: 4px; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .opponent-arc-row { display: flex; align-items: center; justify-content: center; height: 34px; }
-    .opp-back-card { width: 26px; height: 37px; border-radius: 4.5px; border: 1px solid rgba(255, 255, 255, 0.58); background: repeating-linear-gradient(45deg, #2563eb, #2563eb 2.5px, #1e3a8a 2.5px, #1e3a8a 5px); margin-left: -8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); transform-origin: center bottom; }
+    .opponent-top-label { font-size: 10px; font-weight: 800; color: #f4fbf7; background: rgba(5, 20, 13, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); padding: 2px 10px; border-radius: 999px; margin-bottom: 3px; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .opponent-arc-row { display: flex; align-items: center; justify-content: center; height: 30px; }
+    .opp-back-card { width: 24px; height: 34px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.58); background: repeating-linear-gradient(45deg, #2563eb, #2563eb 2.5px, #1e3a8a 2.5px, #1e3a8a 5px); margin-left: -8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); transform-origin: center bottom; }
     .opp-back-card:first-child { margin-left: 0; }
 
-    .center-piles-stage { display: flex; align-items: flex-start; justify-content: center; gap: 30px; z-index: 8; margin: auto 0; }
-    .deck-with-turned-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .deck-turned-composite { position: relative; width: 84px; height: 92px; display: flex; align-items: center; justify-content: flex-end; }
-    .turned-under-card { position: absolute; left: 2px; top: 8px; width: 58px; height: 80px; border-radius: 7.5px; background: var(--card-bg); border: 1px solid var(--card-border); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); transform: rotate(-11deg); transform-origin: center bottom; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 3px 4px; font-weight: 900; color: var(--ink-dark); z-index: 1; }
+    .center-piles-stage { display: flex; align-items: flex-start; justify-content: center; gap: 28px; z-index: 8; margin: auto 0; }
+    .deck-with-turned-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .deck-turned-composite { position: relative; width: 80px; height: 84px; display: flex; align-items: center; justify-content: flex-end; }
+    .turned-under-card { position: absolute; left: 2px; top: 6px; width: 54px; height: 74px; border-radius: 7px; background: var(--card-bg); border: 1px solid var(--card-border); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); transform: rotate(-11deg); transform-origin: center bottom; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 3px 4px; font-weight: 900; color: var(--ink-dark); z-index: 1; }
     .turned-under-card.red { color: var(--crimson); }
-    .turned-under-corner { display: flex; flex-direction: column; align-items: center; line-height: 1; font-size: 11.5px; }
-    .turned-under-center { align-self: center; font-size: 19px; line-height: 1; margin-bottom: 12px; }
+    .turned-under-corner { display: flex; flex-direction: column; align-items: center; line-height: 1; font-size: 11px; }
+    .turned-under-center { align-self: center; font-size: 17px; line-height: 1; margin-bottom: 10px; }
 
-    .pile-back { position: relative; z-index: 2; width: 62px; height: 88px; border-radius: 8.5px; background: repeating-linear-gradient(45deg, #2563eb, #2563eb 4px, #1e3a8a 4px, #1e3a8a 8px); border: 1.5px solid rgba(255, 255, 255, 0.88); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; font-size: 16.5px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
-    .pile-label { font-size: 10.5px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; text-align: center; }
-    .joker-dir-badge { font-size: 10px; font-weight: 900; color: var(--gold); background: rgba(5, 20, 13, 0.78); border: 1px solid rgba(245, 197, 66, 0.58); border-radius: 999px; padding: 2px 11px; white-space: nowrap; }
+    .pile-back { position: relative; z-index: 2; width: 58px; height: 80px; border-radius: 8px; background: repeating-linear-gradient(45deg, #2563eb, #2563eb 4px, #1e3a8a 4px, #1e3a8a 8px); border: 1.5px solid rgba(255, 255, 255, 0.88); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; font-size: 15.5px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+    .pile-label { font-size: 10px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; text-align: center; }
+    .joker-dir-badge { font-size: 9.5px; font-weight: 900; color: var(--gold); background: rgba(5, 20, 13, 0.78); border: 1px solid rgba(245, 197, 66, 0.58); border-radius: 999px; padding: 1.5px 10px; white-space: nowrap; }
 
-    .discard-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .discard-stack-slot { position: relative; width: 68px; height: 90px; display: flex; align-items: center; justify-content: center; }
-    .discard-stack-slot .card { width: 60px; height: 84px; }
-    .pile-empty { width: 62px; height: 88px; border-radius: 8.5px; border: 1.5px dashed rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.16); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.65); }
-    .arena-turn-footer { font-size: 10.5px; font-weight: 800; color: #e6f7ee; text-align: center; padding: 2px 8px 0; z-index: 6; background: rgba(4, 18, 12, 0.55); border-radius: 999px; }
+    .discard-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .discard-stack-slot { position: relative; width: 64px; height: 84px; display: flex; align-items: center; justify-content: center; }
+    .discard-stack-slot .card { width: 56px; height: 78px; }
+    .pile-empty { width: 58px; height: 80px; border-radius: 8px; border: 1.5px dashed rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.16); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.65); }
+    .arena-turn-footer { font-size: 10px; font-weight: 800; color: #e6f7ee; text-align: center; padding: 2px 8px; z-index: 6; background: rgba(4, 18, 12, 0.55); border-radius: 999px; }
 
-    .player-dock { background: rgba(9, 34, 23, 0.97); border: 1px solid rgba(245, 197, 66, 0.28); border-radius: 14px; padding: 6px 7px 6px; display: flex; flex-direction: column; gap: 5px; z-index: 15; flex-shrink: 0; }
+    /* Player dock: NO black clipping, pure oval fan for all 14 cards */
+    .player-dock {
+      background: rgba(9, 34, 23, 0.96);
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      border-radius: 14px;
+      padding: 6px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 15;
+      flex-shrink: 0;
+      overflow: visible;
+    }
     .dock-top-controls { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: nowrap; }
-    .selected-count-label { font-size: 10px; font-weight: 800; color: var(--gold); white-space: nowrap; flex-shrink: 0; }
-    .action-bar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex-wrap: nowrap; }
+    .selected-count-label { font-size: 9.5px; font-weight: 800; color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+    .action-bar { display: flex; align-items: center; justify-content: flex-end; gap: 3.5px; flex-wrap: nowrap; }
 
-    .act-btn { border: none; border-radius: 7px; padding: 5.5px 7px; font-size: 10px; font-weight: 900; color: #fff; text-align: center; white-space: nowrap; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35); }
+    .act-btn { border: none; border-radius: 7px; padding: 5px 6.5px; font-size: 9.5px; font-weight: 900; color: #fff; text-align: center; white-space: nowrap; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35); }
     .act-btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .act-sort { background: #334155; }
     .act-draw { background: #16a34a; }
@@ -193,73 +205,71 @@
     .act-swap { background: #7c3aed; }
     .act-discard { background: #dc2626; }
 
-    .detected-groups-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; min-height: 18px; max-height: 22px; }
-    .hint-tag { background: rgba(245, 197, 66, 0.16); border: 1px solid rgba(245, 197, 66, 0.5); color: #fde047; border-radius: 999px; padding: 2px 8px; font-size: 9px; font-weight: 800; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+    .detected-groups-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; min-height: 16px; max-height: 20px; }
+    .hint-tag { background: rgba(245, 197, 66, 0.16); border: 1px solid rgba(245, 197, 66, 0.5); color: #fde047; border-radius: 999px; padding: 1.5px 7px; font-size: 8.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
 
-    /* Oval hand fan container */
+    /* Pure oval card fan — NO black overlay/mask, all 14 cards fit in one view */
     .hand-row {
       position: relative;
       width: 100%;
-      min-height: 118px;
+      height: 124px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      overflow-x: auto;
-      overflow-y: visible;
-      -webkit-overflow-scrolling: touch;
-      padding: 24px 14px 8px;
-      background: radial-gradient(ellipse at 50% 115%, rgba(245, 197, 66, 0.10) 0%, rgba(20, 83, 45, 0.18) 58%, transparent 78%);
-      border-radius: 999px 999px 14px 14px;
+      overflow: visible;
+      padding: 24px 6px 8px;
+      background: transparent;
+      border-radius: 0;
     }
     .hand-row .card.hand-card { height: var(--card-h); flex: 0 0 auto; touch-action: none; }
 
-    .card { position: relative; width: var(--card-w); height: var(--card-h); border-radius: 8px; background: var(--card-bg); border: 1px solid var(--card-border); color: var(--ink-dark); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.42); flex-shrink: 0; overflow: hidden; transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
+    .card { position: relative; width: var(--card-w); height: var(--card-h); border-radius: 8px; background: var(--card-bg); border: 1px solid var(--card-border); color: var(--ink-dark); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42); flex-shrink: 0; overflow: hidden; transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
     .card.red { color: var(--crimson); }
     .card.black { color: #102018; }
     .card.joker-card { background: linear-gradient(160deg, #fffdf4 0%, #fff0b8 100%); border: 1.5px solid #e0a800; box-shadow: 0 0 9px rgba(245, 197, 66, 0.58); }
     .card.real-joker-card { background: linear-gradient(160deg, #fffbeb 0%, #fde68a 55%, #fcd34d 100%); border: 1.5px solid #d97706; box-shadow: 0 0 11px rgba(217, 119, 6, 0.68); }
     .card.laid-off-locked { border-color: #f97316 !important; box-shadow: 0 0 0 1.5px rgba(249, 115, 22, 0.85), 0 4px 10px rgba(0, 0, 0, 0.45); }
     .card.drawn-edge-badge { border-color: #22c55e !important; box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.9), 0 8px 16px rgba(0, 0, 0, 0.55); }
-    .card.dragging-card { transition: none !important; box-shadow: 0 16px 28px rgba(0, 0, 0, 0.72), 0 0 0 2px var(--gold) !important; z-index: 200 !important; }
+    .card.dragging-card { transition: none !important; box-shadow: 0 16px 28px rgba(0, 0, 0, 0.72), 0 0 0 2px var(--gold) !important; z-index: 260 !important; }
 
     .laid-off-pill {
       position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
-      background: rgba(194, 65, 12, 0.95); color: #fff; font-size: 7.5px; font-weight: 900;
+      background: rgba(194, 65, 12, 0.95); color: #fff; font-size: 7px; font-weight: 900;
       padding: 0 4px; border-radius: 4px; z-index: 5; pointer-events: none; line-height: 1.25;
     }
     .drawn-new-pill {
       position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
-      background: rgba(21, 128, 61, 0.95); color: #ecfdf5; font-size: 7.5px; font-weight: 900;
+      background: rgba(21, 128, 61, 0.95); color: #ecfdf5; font-size: 7px; font-weight: 900;
       padding: 0 4px; border-radius: 4px; z-index: 5; pointer-events: none; line-height: 1.25;
     }
 
     .corner-tl { position: absolute; top: 2px; left: 3px; display: flex; flex-direction: column; align-items: center; line-height: 1; z-index: 3; }
     .corner-br { position: absolute; bottom: 2px; right: 3px; display: flex; flex-direction: column; align-items: center; line-height: 1; transform: rotate(180deg); z-index: 3; }
-    .c-rank { font-size: 12px; font-weight: 900; letter-spacing: -0.4px; }
-    .c-suit { font-size: 10.5px; line-height: 1; margin-top: 0.5px; }
+    .c-rank { font-size: 11.5px; font-weight: 900; letter-spacing: -0.4px; }
+    .c-suit { font-size: 10px; line-height: 1; margin-top: 0.5px; }
 
     .clean-center-wrap, .joker-center-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; z-index: 2; }
-    .clean-center-suit { font-size: 23px; line-height: 1; }
-    .real-joker-crown { font-size: 16px; line-height: 1; }
-    .real-joker-word { font-size: 9px; font-weight: 900; color: #78350f; letter-spacing: 0.3px; margin-top: 1px; }
-    .joker-badge-star { position: absolute; top: 1.5px; right: 2px; font-size: 10.5px; line-height: 1; color: #d97706; font-weight: 900; z-index: 4; text-shadow: 0 0 3px rgba(255, 255, 255, 0.9); }
+    .clean-center-suit { font-size: 21px; line-height: 1; }
+    .real-joker-crown { font-size: 15px; line-height: 1; }
+    .real-joker-word { font-size: 8.5px; font-weight: 900; color: #78350f; letter-spacing: 0.3px; margin-top: 1px; }
+    .joker-badge-star { position: absolute; top: 1.5px; right: 2px; font-size: 10px; line-height: 1; color: #d97706; font-weight: 900; z-index: 4; text-shadow: 0 0 3px rgba(255, 255, 255, 0.9); }
 
-    .court-frame { position: absolute; top: 13px; bottom: 13px; left: 11px; right: 11px; border: 1px solid rgba(180, 145, 70, 0.55); border-radius: 3px; overflow: hidden; background: #fffdf7; z-index: 1; }
+    .court-frame { position: absolute; top: 13px; bottom: 13px; left: 10px; right: 10px; border: 1px solid rgba(180, 145, 70, 0.55); border-radius: 3px; overflow: hidden; background: #fffdf7; z-index: 1; }
     .court-frame svg { width: 100%; height: 100%; display: block; }
 
     .card.mini .corner-tl { top: 1px; left: 2px; }
     .card.mini .corner-br { bottom: 1px; right: 2px; }
-    .card.mini .c-rank { font-size: 8px; }
-    .card.mini .c-suit { font-size: 7.5px; margin-top: 0; }
-    .card.mini .clean-center-suit { font-size: 13px; }
-    .card.mini .real-joker-crown { font-size: 10.5px; }
-    .card.mini .real-joker-word { font-size: 6.5px; }
-    .card.mini .joker-badge-star { font-size: 8px; top: 1px; right: 1.5px; }
-    .card.mini .court-frame { top: 9px; bottom: 9px; left: 7px; right: 7px; }
+    .card.mini .c-rank { font-size: 7.5px; }
+    .card.mini .c-suit { font-size: 7px; margin-top: 0; }
+    .card.mini .clean-center-suit { font-size: 12px; }
+    .card.mini .real-joker-crown { font-size: 10px; }
+    .card.mini .real-joker-word { font-size: 6px; }
+    .card.mini .joker-badge-star { font-size: 7.5px; top: 1px; right: 1.5px; }
+    .card.mini .court-frame { top: 8px; bottom: 8px; left: 6px; right: 6px; }
 
-    .card.hand-card { transform-origin: center 135%; cursor: grab; }
+    .card.hand-card { transform-origin: center 140%; cursor: grab; }
     .card.hand-card:active { cursor: grabbing; }
-    .card.hand-card.selected { box-shadow: 0 0 0 2px var(--gold), 0 12px 20px rgba(0, 0, 0, 0.6); }
+    .card.hand-card.selected { box-shadow: 0 0 0 2px var(--gold), 0 12px 20px rgba(0, 0, 0, 0.65); }
 
     .chat-unread-badge { background: #ef4444; color: #fff; border-radius: 999px; padding: 0 4px; font-size: 8.5px; font-weight: 900; }
 
@@ -1193,13 +1203,9 @@
         if (!soundEnabled) return;
         if (kind === "draw") playTone(520, 0.08, "sine", 0.07, 0);
         else if (kind === "discard") playTone(290, 0.09, "triangle", 0.08, 0);
-        else if (kind === "opp_draw") {
-          playTone(680, 0.06, "sine", 0.055, 0);
-          playTone(820, 0.07, "sine", 0.05, 0.055);
-        } else if (kind === "opp_discard") {
-          playTone(230, 0.07, "triangle", 0.065, 0);
-          playTone(170, 0.09, "sine", 0.05, 0.05);
-        } else if (kind === "open41") { playTone(523.25, 0.11, "triangle", 0.09, 0); playTone(659.25, 0.11, "triangle", 0.09, 0.09); playTone(783.99, 0.16, "triangle", 0.1, 0.18); }
+        else if (kind === "opp_draw") { playTone(680, 0.06, "sine", 0.055, 0); playTone(820, 0.07, "sine", 0.05, 0.055); }
+        else if (kind === "opp_discard") { playTone(230, 0.07, "triangle", 0.065, 0); playTone(170, 0.09, "sine", 0.05, 0.05); }
+        else if (kind === "open41") { playTone(523.25, 0.11, "triangle", 0.09, 0); playTone(659.25, 0.11, "triangle", 0.09, 0.09); playTone(783.99, 0.16, "triangle", 0.1, 0.18); }
         else if (kind === "swap") { playTone(587.33, 0.09, "sine", 0.08, 0); playTone(880, 0.14, "sine", 0.09, 0.08); }
         else if (kind === "win") { playTone(523.25, 0.14, "triangle", 0.1, 0); playTone(659.25, 0.14, "triangle", 0.1, 0.12); playTone(783.99, 0.14, "triangle", 0.1, 0.24); playTone(1046.5, 0.28, "triangle", 0.12, 0.36); }
         else if (kind === "lose") { playTone(392.0, 0.16, "sawtooth", 0.06, 0); playTone(329.63, 0.18, "sawtooth", 0.06, 0.15); playTone(261.63, 0.28, "sawtooth", 0.06, 0.3); }
@@ -1298,8 +1304,7 @@
               .order("created_at", { ascending: false })
               .limit(1);
 
-            if (error) return;
-            if (!Array.isArray(data) || !data.length) return;
+            if (error || !Array.isArray(data) || !data.length) return;
             const row = data[0];
             if (!row || !row.id || seenJoinInviteIds.has(row.id)) return;
 
@@ -1381,25 +1386,20 @@
       window.addEventListener("beforeunload", handlePlayerLeavingApp);
 
       async function recoverFromNetworkReconnect(reasonLabel) {
-        isDealingAnimRunning = false;
-        isMatchStarting = false;
-        rematchStarting = false;
+        isDealingAnimRunning = false; isMatchStarting = false; rematchStarting = false;
         if (botTurnTimer) { clearTimeout(botTurnTimer); botTurnTimer = null; }
-        onlineReady = false;
-        refreshBadge();
+        onlineReady = false; refreshBadge();
         try {
           if (presenceChannel && sb) { try { sb.removeChannel(presenceChannel); } catch (e) {} presenceChannel = null; }
           if (lobbyChannel && sb) { try { sb.removeChannel(lobbyChannel); } catch (e) {} lobbyChannel = null; }
           if (roomChannel && sb) { try { sb.removeChannel(roomChannel); } catch (e) {} roomChannel = null; }
         } catch (e) {}
-        startOnlinePresenceChannel();
-        subscribeToLobby();
+        startOnlinePresenceChannel(); subscribeToLobby();
         if (currentRoom && currentRoom.id) subscribeToRoom(currentRoom.id);
         await announceOnlinePresence(currentRoom ? currentRoom.code : null);
         await readOnlinePlayersFromSupabaseDB();
         if (currentScreen === "tableScreen" && gameState && !gameState.winner_name) {
-          renderAll(true);
-          scheduleBotTurnIfNeeded();
+          renderAll(true); scheduleBotTurnIfNeeded();
           broadcastTableUpdate({ reconnect_sync: true, player_key: myPlayerKey, player_hand: myHand, room_players: roomPlayers });
         }
         if (reasonLabel) showToast("🔄 ኔትወርክ ተመልሷል — ጨዋታው ታድሷል");
@@ -1410,26 +1410,19 @@
         if (document.visibilityState === "visible") {
           isDealingAnimRunning = false; isMatchStarting = false; rematchStarting = false;
           announceOnlinePresence(currentRoom ? currentRoom.code : null);
-          if (currentScreen === "tableScreen" && gameState && !gameState.winner_name) {
-            renderAll(true);
-            scheduleBotTurnIfNeeded();
-          }
+          if (currentScreen === "tableScreen" && gameState && !gameState.winner_name) { renderAll(true); scheduleBotTurnIfNeeded(); }
         }
       });
 
       function startReconnectWatchdog() {
         if (reconnectWatchdogTimer) return;
         reconnectWatchdogTimer = setInterval(() => {
-          if (navigator.onLine === false) {
-            onlineReady = false; refreshBadge(); return;
-          }
+          if (navigator.onLine === false) { onlineReady = false; refreshBadge(); return; }
           if (currentScreen === "tableScreen" && gameState && !gameState.winner_name) {
             isDealingAnimRunning = false;
             const curP = getCurrentTurnPlayer();
             if (curP && isBotPlayer(curP) && !botTurnTimer) scheduleBotTurnIfNeeded();
-            if (roomChannel && roomChannel.state === "closed" && currentRoom && currentRoom.id) {
-              subscribeToRoom(currentRoom.id);
-            }
+            if (roomChannel && roomChannel.state === "closed" && currentRoom && currentRoom.id) subscribeToRoom(currentRoom.id);
           }
         }, 4000);
       }
@@ -1447,7 +1440,6 @@
         const pickerKey = (gameState && gameState.joker_picker_key) || jokerPickerKeyForRound || computeJokerPickerKeyForRound(matchRoundCounter || 1);
         const pickerObj = roomPlayers.find(p => p.player_key === pickerKey);
         const pickerName = pickerObj ? pickerObj.display_name : (pickerKey === myPlayerKey ? myDisplayName : "ተጫዋች");
-
         const starterKey = computeStarterKeyForRound(matchRoundCounter || 1);
         const starterObj = roomPlayers.find(p => p.player_key === starterKey);
         const starterName = starterObj ? starterObj.display_name : "ተጫዋች";
@@ -1473,8 +1465,7 @@
         if (JOKER_MODES.indexOf(mode) === -1) return;
         drawnJokerMode = mode; selectedJokerOverride = null; jokerLockedForRound = true;
         if (gameState) gameState = Object.assign({}, gameState, { joker_direction: mode, joker_override: null, joker_locked: true });
-        renderJokerPreTable();
-        window.proceedToCardBoard();
+        renderJokerPreTable(); window.proceedToCardBoard();
       };
 
       window.proceedToCardBoard = async function () {
@@ -1659,13 +1650,8 @@
         const soundStamp = safeNum(p.move_ts || p.burst_ts, 0);
 
         if (isRemotePlayerMove && currentScreen === "tableScreen" && (!soundStamp || soundStamp - lastOppSoundMoveTs > 450)) {
-          if (nextDiscLen > prevDiscLen) {
-            playSoundCue("opp_discard");
-            if (soundStamp) lastOppSoundMoveTs = soundStamp;
-          } else if (nextDrawLen < prevDrawLen) {
-            playSoundCue("opp_draw");
-            if (soundStamp) lastOppSoundMoveTs = soundStamp;
-          }
+          if (nextDiscLen > prevDiscLen) { playSoundCue("opp_discard"); if (soundStamp) lastOppSoundMoveTs = soundStamp; }
+          else if (nextDrawLen < prevDrawLen) { playSoundCue("opp_draw"); if (soundStamp) lastOppSoundMoveTs = soundStamp; }
         }
 
         if (Array.isArray(p.room_players) && p.room_players.length) {
@@ -1685,10 +1671,7 @@
         }
 
         const incomingMelds = Array.isArray(p.table_melds) ? p.table_melds : (gameState ? gameState.table_melds : []);
-        if (Array.isArray(incomingMelds) && incomingMelds.some(m => m && m.ownerKey === myPlayerKey)) {
-          hasOpened = true;
-          pickedDiscardThisTurn = false;
-        }
+        if (Array.isArray(incomingMelds) && incomingMelds.some(m => m && m.ownerKey === myPlayerKey)) { hasOpened = true; pickedDiscardThisTurn = false; }
 
         applyIncomingGameState({
           discard_pile: p.discard_pile || (gameState ? gameState.discard_pile : []),
@@ -2072,10 +2055,7 @@
           const pile = Array.isArray(gameState.draw_pile) ? gameState.draw_pile.slice() : [], disc = Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : [];
           let melds = Array.isArray(gameState.table_melds) ? gameState.table_melds.slice() : [];
           let botOpened = Boolean(bot.has_opened), botPoints = safeNum(bot.opened_points, 0), botTris = safeNum(bot.opened_tris, 0);
-          if (hand.length < 14 && pile.length > 0) {
-            hand.push(pile.pop());
-            playSoundCue("opp_draw");
-          }
+          if (hand.length < 14 && pile.length > 0) { hand.push(pile.pop()); playSoundCue("opp_draw"); }
           const detected = detectRunsAndSets(hand); hand = detected.arrangedHand;
           const totalCandidatePts = botPoints + detected.groups.reduce((s, g) => s + safeNum(g.points, 0), 0);
           const totalCandidateTris = botTris + detected.groups.length;
@@ -2199,9 +2179,7 @@
           const startedMs = new Date(gameState.turn_started_at || Date.now()).getTime(), duration = safeNum(gameState.turn_duration_sec, DISCARD_TIMEOUT_SEC), remSec = Math.max(0, duration - Math.floor((Date.now() - startedMs) / 1000));
           renderDiscardTimer(remSec);
           const curP = getCurrentTurnPlayer();
-          if (curP && isBotPlayer(curP) && !botTurnTimer) {
-            scheduleBotTurnIfNeeded();
-          }
+          if (curP && isBotPlayer(curP) && !botTurnTimer) scheduleBotTurnIfNeeded();
           if (remSec <= 0) { await handleTurnTimeoutLoss(); return; }
         }
       }, 1000);
@@ -2427,9 +2405,7 @@
             try { await playOneByOneDealAnimation({ cardsPerPlayer: 6, playerCount: Math.max(2, players.length), stepDelayMs: 28, flightMs: 95 }); } catch (e) {} finally { isDealingAnimRunning = false; }
           }
         } finally {
-          isMatchStarting = false;
-          renderAll(true);
-          scheduleBotTurnIfNeeded();
+          isMatchStarting = false; renderAll(true); scheduleBotTurnIfNeeded();
         }
       };
 
@@ -2714,23 +2690,14 @@
 
       async function applyLayOffToMeld(card, mIdx, nextMelds, jkProxyOpt) {
         const baseCards = Array.isArray(nextMelds[mIdx].cards) ? nextMelds[mIdx].cards.slice() : [];
-        let candidateCard = card;
-        let ev = null;
-        let chosenProxy = jkProxyOpt || null;
+        let candidateCard = card, ev = null, chosenProxy = jkProxyOpt || null;
 
         if (isRealJoker(card)) {
-          const reps = getJkRepresentedCards();
-          const combos = chosenProxy ? [[chosenProxy]] : buildJkProxyCombos(1, reps);
+          const reps = getJkRepresentedCards(), combos = chosenProxy ? [[chosenProxy]] : buildJkProxyCombos(1, reps);
           for (let i = 0; i < combos.length; i++) {
-            const pr = combos[i][0];
-            const proxJk = Object.assign({}, card, { jk_cargo_proxy: { suit: pr.suit, rank: Number(pr.rank) } });
+            const pr = combos[i][0], proxJk = Object.assign({}, card, { jk_cargo_proxy: { suit: pr.suit, rank: Number(pr.rank) } });
             const trial = evaluateMeldRaw(baseCards.concat([proxJk]));
-            if (trial && trial.valid) {
-              candidateCard = proxJk;
-              ev = trial;
-              chosenProxy = pr;
-              break;
-            }
+            if (trial && trial.valid) { candidateCard = proxJk; ev = trial; chosenProxy = pr; break; }
           }
           if (!ev || !ev.valid) return showToast("JK ከዚህ ጥምረት ጋር ገቢ መሆን አልቻለም።");
         } else {
@@ -2739,10 +2706,7 @@
           if (!ev.valid) return showToast("ገቢ ማድረግ አልተቻለም።");
         }
 
-        nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], {
-          cards: ev.orderedCards || baseCards.concat([candidateCard]),
-          jkProxy: chosenProxy || nextMelds[mIdx].jkProxy || null
-        });
+        nextMelds[mIdx] = Object.assign({}, nextMelds[mIdx], { cards: ev.orderedCards || baseCards.concat([candidateCard]), jkProxy: chosenProxy || nextMelds[mIdx].jkProxy || null });
         laidOffCardIdsThisTurn.add(card.id); permanentLaidOffIds.add(card.id);
         if (lastDrawnEdgeCardId === card.id) lastDrawnEdgeCardId = null;
         const nextHand = myHand.filter(c => c.id !== card.id);
@@ -2761,8 +2725,7 @@
           nextMelds.forEach((m, idx) => {
             const baseCards = Array.isArray(m && m.cards) ? m.cards : [];
             combos.forEach(pair => {
-              const pr = pair[0];
-              const proxJk = Object.assign({}, jkCard, { jk_cargo_proxy: { suit: pr.suit, rank: Number(pr.rank) } });
+              const pr = pair[0], proxJk = Object.assign({}, jkCard, { jk_cargo_proxy: { suit: pr.suit, rank: Number(pr.rank) } });
               if (evaluateMeldRaw(baseCards.concat([proxJk])).valid) {
                 const prTxt = (rankSym[pr.rank] || pr.rank) + (suitSym[pr.suit] || "");
                 validTargets.push({ mIdx: idx, proxy: pr, label: (m.label || m.type || "MELD").toUpperCase() + " #" + (idx + 1) + " (JK → " + prTxt + ")" });
@@ -2799,14 +2762,12 @@
             if (isRealJoker(targetCard)) continue;
             if (isDesignatedJokerCard(targetCard)) {
               const matchesDesignated = (replacementCard.suit === targetCard.suit && Number(replacementCard.rank) === Number(targetCard.rank));
-              const trialCards = mCards.slice();
-              trialCards[jIdx] = replacementCard;
+              const trialCards = mCards.slice(); trialCards[jIdx] = replacementCard;
               const ev = evaluateMeld(trialCards);
               if (matchesDesignated || ev.valid) {
                 swappedJokerCard = Object.assign({}, targetCard, { laid_off_this_turn: false, was_laid_off: false, is_laid_off: false });
                 melds[mIdx] = Object.assign({}, melds[mIdx], { cards: ev.orderedCards || trialCards });
-                swappedDone = true;
-                break;
+                swappedDone = true; break;
               }
             }
           }
@@ -2828,12 +2789,8 @@
         const chosen = getSelectedCards();
         if (chosen.length !== 1) { window.updateSelectedPointsText(); return showToast("ለመጣል 1 ካርድ ብቻ ይምረጡ።"); }
         const card = chosen[0];
-        if (isCardLaidOff(card)) {
-          return showToast("🚫 ገቢ የሆነውን ካርድ በምንም ተአምር መጣል አይቻልም!");
-        }
-        if (isRealJoker(card)) {
-          return showToast("🚫 JK ቁጥሩን ተክቶ እስከሚጫወት ድረስ መጣል አይቻልም!");
-        }
+        if (isCardLaidOff(card)) return showToast("🚫 ገቢ የሆነውን ካርድ በምንም ተአምር መጣል አይቻልም!");
+        if (isRealJoker(card)) return showToast("🚫 JK ቁጥሩን ተክቶ እስከሚጫወት ድረስ መጣል አይቻልም!");
         const nextHand = myHand.filter(c => c.id !== card.id);
         const nextDiscard = (Array.isArray(gameState.discard_pile) ? gameState.discard_pile.slice() : []).concat([Object.assign({}, card, { laid_off_this_turn: false, is_laid_off: false })]);
         if (lastDrawnEdgeCardId === card.id) lastDrawnEdgeCardId = null;
@@ -2854,7 +2811,7 @@
         const maxVisual = Math.min(countToShow, 14);
         for (let i = 0; i < maxVisual; i++) {
           const mid = (maxVisual - 1) / 2, norm = mid > 0 ? (i - mid) / mid : 0, cardEl = document.createElement("div"); cardEl.className = "opp-back-card";
-          cardEl.style.zIndex = String(i + 1); cardEl.style.transform = "translateY(" + ((1 - Math.pow(norm, 2)) * 4).toFixed(1) + "px) rotate(" + (-norm * 10).toFixed(1) + "deg)"; arcRow.appendChild(cardEl);
+          cardEl.style.zIndex = String(i + 1); cardEl.style.transform = "translateY(" + ((1 - Math.pow(norm, 2)) * 3.5).toFixed(1) + "px) rotate(" + (-norm * 9).toFixed(1) + "deg)"; arcRow.appendChild(cardEl);
         }
       }
 
@@ -2909,109 +2866,96 @@
         row.innerHTML = "";
         const n = myHand.length;
         if (!n) return;
-        const mid = (n - 1) / 2;
+
+        const rowWidth = Math.max(280, row.clientWidth || window.innerWidth - 28);
+        const baseCardW = n >= 14 ? 46 : (n >= 12 ? 50 : 56);
+        const cardH = Math.round(baseCardW * 1.44);
+        row.style.height = (cardH + 34) + "px";
+
+        const availableForOffsets = Math.max(80, rowWidth - baseCardW - 10);
+        const stepX = n > 1 ? Math.min(baseCardW * 0.68, availableForOffsets / (n - 1)) : 0;
+        const totalSpan = (n - 1) * stepX + baseCardW;
+        const startLeft = Math.max(4, (rowWidth - totalSpan) / 2);
 
         myHand.forEach((c, idx) => {
           const el = document.createElement("div");
           const isSel = selectedIds.has(c.id);
-          el.className = getCardVisualClasses(c) + "hand-card " + (isSel ? "selected" : "");
+          el.className = getCardVisualClasses(c) + "hand-card" + (isSel ? " selected" : "");
+          el.style.width = baseCardW + "px";
+          el.style.height = cardH + "px";
           el.innerHTML = buildCardInnerHTML(c);
 
+          const mid = (n - 1) / 2;
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const arcLift = -(1 - Math.pow(norm, 2)) * 11;
-          const rotateDeg = norm * 6.5;
+          const arcLift = (1 - Math.pow(norm, 2)) * 12;
+          const angle = norm * 9.5;
           const selLift = isSel ? -16 : 0;
-          const overlapPx = n > 11 ? -28 : (n > 8 ? -24 : -19);
 
-          el.style.marginLeft = idx === 0 ? "0px" : overlapPx + "px";
-          el.style.zIndex = String(isSel ? 100 + idx : idx + 1);
-          el.style.transform = `translateY(${(arcLift + selLift).toFixed(1)}px) rotate(${rotateDeg.toFixed(1)}deg)`;
+          el.style.position = "absolute";
+          el.style.left = (startLeft + idx * stepX).toFixed(1) + "px";
+          el.style.bottom = "4px";
+          el.style.zIndex = String(isSel ? 120 + idx : 10 + idx);
+          el.style.transform = "translateY(" + (-arcLift + selLift).toFixed(1) + "px) rotate(" + angle.toFixed(1) + "deg)";
 
-          let pointerDownX = 0, pointerDownY = 0, isDragging = false, dragMoved = false, activePointerId = null;
-
-          el.addEventListener("pointerdown", e => {
-            if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-            activePointerId = e.pointerId;
-            pointerDownX = e.clientX;
-            pointerDownY = e.clientY;
-            isDragging = true;
-            dragMoved = false;
-            try { el.setPointerCapture(e.pointerId); } catch (err) {}
-          });
-
-          el.addEventListener("pointermove", e => {
-            if (!isDragging || e.pointerId !== activePointerId) return;
-            const dx = e.clientX - pointerDownX;
-            const dy = e.clientY - pointerDownY;
-            if (!dragMoved && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-              dragMoved = true;
-              el.classList.add("dragging-card");
-            }
-            if (dragMoved) {
-              el.style.transform = `translate3d(${dx.toFixed(0)}px, ${(dy + selLift - 12).toFixed(0)}px, 0) rotate(0deg) scale(1.06)`;
-              el.style.zIndex = "220";
-            }
-          });
-
-          const finishPointer = e => {
-            if (!isDragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
-            isDragging = false;
-            try { el.releasePointerCapture(e.pointerId); } catch (err) {}
-            el.classList.remove("dragging-card");
-
-            if (dragMoved) {
-              const cardRects = Array.from(row.querySelectorAll(".card.hand-card"));
-              let targetIdx = idx;
-              for (let j = 0; j < cardRects.length; j++) {
-                if (j === idx) continue;
-                const r = cardRects[j].getBoundingClientRect();
-                const centerX = r.left + r.width / 2;
-                if (e.clientX < centerX) { targetIdx = j; break; }
-                targetIdx = j + 1;
+          let dragMoved = false, startX = 0, startY = 0, pointerId = null;
+          el.addEventListener("pointerdown", ev => {
+            if (ev.button !== undefined && ev.button !== 0) return;
+            pointerId = ev.pointerId; startX = ev.clientX; startY = ev.clientY; dragMoved = false;
+            try { el.setPointerCapture(pointerId); } catch (e) {}
+            const onMove = mv => {
+              if (mv.pointerId !== pointerId) return;
+              const dx = mv.clientX - startX, dy = mv.clientY - startY;
+              if (!dragMoved && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { dragMoved = true; el.classList.add("dragging-card"); }
+              if (dragMoved) el.style.transform = "translate(" + dx.toFixed(0) + "px, " + (dy - 14).toFixed(0) + "px) rotate(0deg) scale(1.06)";
+            };
+            const onUp = up => {
+              if (up.pointerId !== pointerId) return;
+              el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", onUp); el.removeEventListener("pointercancel", onUp);
+              el.classList.remove("dragging-card");
+              try { el.releasePointerCapture(pointerId); } catch (e) {}
+              if (dragMoved) {
+                const dx = up.clientX - startX, dy = up.clientY - startY;
+                if (dy < -55 && Math.abs(dx) < 85 && isMyTurn() && !mustDrawBeforeDiscard() && !mustOpen41BeforeDiscard() && !isCardLaidOff(c) && !isRealJoker(c)) {
+                  selectedIds.clear(); selectedIds.add(c.id); window.discardCard(); return;
+                }
+                const slotStep = Math.max(18, stepX || 26), shiftSlots = Math.round(dx / slotStep);
+                if (shiftSlots !== 0) {
+                  const curIdx = myHand.findIndex(x => x.id === c.id);
+                  if (curIdx !== -1) {
+                    const targetIdx = Math.max(0, Math.min(myHand.length - 1, curIdx + shiftSlots));
+                    if (targetIdx !== curIdx) { const moved = myHand.splice(curIdx, 1)[0]; myHand.splice(targetIdx, 0, moved); }
+                  }
+                }
+                renderHand(); window.updateSelectedPointsText(); return;
               }
-              if (targetIdx > idx) targetIdx -= 1;
-              targetIdx = Math.max(0, Math.min(myHand.length - 1, targetIdx));
-              if (targetIdx !== idx) {
-                const moved = myHand.splice(idx, 1)[0];
-                myHand.splice(targetIdx, 0, moved);
-                const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
-                if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand });
-                broadcastTableUpdate({ player_key: myPlayerKey, player_hand: myHand, room_players: roomPlayers });
-                showToast("✋ ካርድ ተንቀሳቅሷል");
-              }
-              renderHand();
-              return;
-            }
-
-            if (selectedIds.has(c.id)) selectedIds.delete(c.id);
-            else selectedIds.add(c.id);
-            renderHand();
-            window.updateSelectedPointsText();
-          };
-
-          el.addEventListener("pointerup", finishPointer);
-          el.addEventListener("pointercancel", finishPointer);
+              if (selectedIds.has(c.id)) selectedIds.delete(c.id); else selectedIds.add(c.id);
+              renderHand(); window.updateSelectedPointsText();
+            };
+            el.addEventListener("pointermove", onMove); el.addEventListener("pointerup", onUp); el.addEventListener("pointercancel", onUp);
+          });
           row.appendChild(el);
         });
       }
 
       function renderHud() {
-        const cfg = getJokerConfig(), repText = getJkRepresentedCards().map(d => (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "")).join("/");
-        setText("deckInfo", (currentRoom ? currentRoom.max_players : playerCount) + "P (" + ((currentRoom ? currentRoom.max_players : playerCount) === 2 ? 54 : 108) + ") • ጆከር: ★ " + (suitSym[cfg.turnedCard.suit] || "♣") + " " + cfg.rankLabel + " • JK=" + (repText || "-"));
+        const cfg = getJokerConfig(), countLabel = (currentRoom ? safeNum(currentRoom.max_players, playerCount) : playerCount) + "P (" + ((currentRoom ? safeNum(currentRoom.max_players, playerCount) : playerCount) === 2 ? 54 : 108) + ")";
+        const repText = getJkRepresentedCards().map(d => (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "")).join("/");
+        setText("deckInfo", countLabel + " • ጆከር: ★ " + (suitSym[cfg.turnedCard.suit] || "") + " " + cfg.rankLabel + " • JK=" + (repText || "-"));
         setText("openStatus", safeNum(totalOpenedPoints, 0) + "/41 (" + safeNum(openedTrisCount, 0) + "/3 ትሪስ)");
-        renderSoundToggleUI();
+        renderDiscardTimer();
       }
 
       function renderAll(skipAutoArrange) {
-        if (!skipAutoArrange) autoArrangeHand(true);
-        else renderDetectedGroups(detectRunsAndSets(myHand).groups);
-        renderHud(); renderPlayersStrip(); renderOpponentTopArc(); renderMelds(); renderPiles(); renderHand();
-        window.updateSelectedPointsText(); syncActionButtons(); syncDrawStatusText(); renderChatUI(); renderEndGameOverlay();
+        if (!skipAutoArrange) detectRunsAndSets(myHand);
+        refreshBadge(); renderHud(); renderPlayersStrip(); renderOpponentTopArc(); renderMelds(); renderPiles(); renderHand();
+        renderDetectedGroups(detectRunsAndSets(myHand).groups); window.updateSelectedPointsText(); syncActionButtons(); syncDrawStatusText(); renderChatUI(); renderEndGameOverlay();
       }
 
-      saveAndRenderStats(); initBotDifficultyUI(); renderSoundToggleUI(); refreshBadge(); renderOnlinePresenceUsers(); renderRooms(); renderChatUI();
-      startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); startReconnectWatchdog();
-      announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB();
+      window.addEventListener("DOMContentLoaded", async () => {
+        saveAndRenderStats(); initBotDifficultyUI(); renderSoundToggleUI(); renderChatUI(); refreshBadge(); renderOnlinePresenceUsers(); renderRooms();
+        startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); startReconnectWatchdog();
+        await announceOnlinePresence(null); await readOnlinePlayersFromSupabaseDB();
+      });
     })();
   </script>
 </body>
