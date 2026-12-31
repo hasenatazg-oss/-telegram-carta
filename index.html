@@ -3032,100 +3032,144 @@ function autoArrangeHand(silent) {
 
       /* 14ቱም ካርዶች በኦቫል ቅስት ሳይቆረጡ ሙሉ በሙሉ እንዲታዩ */
       function renderHand() {
-        const row = document.getElementById("handRow"); if (!row) return;
-        myHand = dedupeCardsById(myHand);
-        const handIds = new Set(myHand.map(c => c.id));
-        Array.from(selectedIds).forEach(id => { if (!handIds.has(id)) selectedIds.delete(id); });
-        row.innerHTML = "";
-        const total = myHand.length; if (!total) return;
+  const row = document.getElementById("handRow");
+  if (!row) return;
 
-        const rowW = Math.max(280, (row.clientWidth || window.innerWidth || 390) - 8);
-        const cardW = total >= 14 ? 42 : (total >= 12 ? 46 : 52);
-        const cardH = Math.round(cardW * 1.48);
-        row.style.setProperty("--card-w", cardW + "px");
-        row.style.setProperty("--card-h", cardH + "px");
+  myHand = dedupeCardsById(myHand);
+  const handIds = new Set(myHand.map(c => c.id));
+  Array.from(selectedIds).forEach(id => {
+    if (!handIds.has(id)) selectedIds.delete(id);
+  });
 
-        const maxStep = Math.min(34, cardW * 0.64);
-        const step = total > 1 ? Math.max(10, Math.min(maxStep, (rowW - cardW) / (total - 1))) : 0;
-        const totalSpan = (total - 1) * step + cardW;
-        const startLeft = Math.max(2, (rowW - totalSpan) / 2);
+  row.innerHTML = "";
+  const total = myHand.length;
+  if (!total) return;
 
-        const mid = (total - 1) / 2;
-        const maxTiltDeg = total >= 13 ? 13 : 11;
-        const archDepthPx = total >= 13 ? 16 : 12;
+  const containerW = Math.max(300, (row.clientWidth || window.innerWidth || 390) - 12);
 
-        myHand.forEach((card, idx) => {
-          const isSelected = selectedIds.has(card.id);
-          const isLaidOffLocked = isCardLaidOff(card);
-          const isDrawnEdge = Boolean(lastDrawnEdgeCardId && card.id === lastDrawnEdgeCardId);
-          const el = renderCardEl(card, "hand-card" + (isSelected ? " selected" : "") + (isLaidOffLocked ? " laid-off-locked" : "") + (isDrawnEdge ? " drawn-edge-badge" : ""), false);
+  // ለ14 ካርዶች ስፋትን በትክክል ማመጣጠን
+  let cardW = 50;
+  if (total >= 14) cardW = 36;
+  else if (total >= 12) cardW = 40;
+  else if (total >= 10) cardW = 45;
 
-          if (isLaidOffLocked) {
-            const p = document.createElement("span"); p.className = "laid-off-pill"; p.textContent = "ገቢ"; el.appendChild(p);
-          } else if (isDrawnEdge) {
-            const p = document.createElement("span"); p.className = "drawn-new-pill"; p.textContent = "NEW"; el.appendChild(p);
-          }
+  const cardH = Math.round(cardW * 1.46);
+  row.style.setProperty("--card-w", cardW + "px");
+  row.style.setProperty("--card-h", cardH + "px");
 
-          const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const angleDeg = norm * maxTiltDeg;
-          const archOffsetY = (1 - Math.pow(norm, 2)) * archDepthPx;
-          const liftY = isSelected ? -24 : 0;
+  const step = total > 1
+    ? Math.max(12, Math.min(30, (containerW - cardW) / (total - 1)))
+    : 0;
 
-          el.style.position = "absolute";
-          el.style.left = (startLeft + idx * step).toFixed(1) + "px";
-          el.style.top = (28 - archOffsetY).toFixed(1) + "px";
-          el.style.transform = "translateY(" + liftY + "px) rotate(" + angleDeg.toFixed(1) + "deg)";
-          el.style.zIndex = String(isSelected ? 120 + idx : idx + 1);
+  const totalSpan = (total - 1) * step + cardW;
+  const startLeft = Math.max(4, (containerW - totalSpan) / 2 + 2);
 
-          let pointerDown = false, didDrag = false, startX = 0, startY = 0, activePointerId = null;
+  const mid = (total - 1) / 2;
+  const maxTiltDeg = total >= 13 ? 10 : 8;
+  const archDepthPx = total >= 13 ? 12 : 9;
 
-          el.addEventListener("pointerdown", ev => {
-            if (ev.button !== undefined && ev.button !== 0) return;
-            pointerDown = true; didDrag = false; startX = ev.clientX; startY = ev.clientY; activePointerId = ev.pointerId;
-            try { el.setPointerCapture(activePointerId); } catch (e) {}
-          });
+  myHand.forEach((card, idx) => {
+    const isSelected = selectedIds.has(card.id);
+    const isLaidOffLocked = isCardLaidOff(card);
+    const isDrawnEdge = Boolean(lastDrawnEdgeCardId && card.id === lastDrawnEdgeCardId);
 
-          el.addEventListener("pointermove", ev => {
-            if (!pointerDown || ev.pointerId !== activePointerId) return;
-            const dx = ev.clientX - startX, dy = ev.clientY - startY;
-            if (!didDrag && Math.hypot(dx, dy) < 9) return;
-            didDrag = true; el.classList.add("dragging-card");
-            el.style.transform = "translate(" + dx.toFixed(1) + "px, " + (liftY + dy).toFixed(1) + "px) rotate(" + (angleDeg * 0.45).toFixed(1) + "deg) scale(1.06)";
-          });
+    const el = renderCardEl(
+      card,
+      "hand-card" +
+        (isSelected ? " selected" : "") +
+        (isLaidOffLocked ? " laid-off-locked" : "") +
+        (isDrawnEdge ? " drawn-edge-badge" : ""),
+      false
+    );
 
-          const finishPointer = ev => {
-            if (!pointerDown || (activePointerId !== null && ev.pointerId !== activePointerId)) return;
-            pointerDown = false;
-            try { el.releasePointerCapture(activePointerId); } catch (e) {}
-            activePointerId = null; el.classList.remove("dragging-card");
+    if (isLaidOffLocked) {
+      const p = document.createElement("span");
+      p.className = "laid-off-pill";
+      p.textContent = "ገቢ";
+      el.appendChild(p);
+    } else if (isDrawnEdge) {
+      const p = document.createElement("span");
+      p.className = "drawn-new-pill";
+      p.textContent = "NEW";
+      el.appendChild(p);
+    }
 
-            if (didDrag) {
-              const dx = ev.clientX - startX;
-              const shiftSlots = Math.round(dx / Math.max(18, step));
-              if (shiftSlots !== 0) {
-                const fromIdx = myHand.findIndex(c => c.id === card.id);
-                if (fromIdx !== -1) {
-                  const toIdx = Math.max(0, Math.min(myHand.length - 1, fromIdx + shiftSlots));
-                  if (toIdx !== fromIdx) {
-                    const reordered = myHand.slice(); const [moved] = reordered.splice(fromIdx, 1); reordered.splice(toIdx, 0, moved);
-                    myHand = reordered;
-                    const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
-                    if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
-                  }
-                }
+    const norm = mid > 0 ? (idx - mid) / mid : 0;
+    const angleDeg = norm * maxTiltDeg;
+    const archOffsetY = (1 - Math.pow(norm, 2)) * archDepthPx;
+    const liftY = isSelected ? -20 : 0;
+
+    el.style.position = "absolute";
+    el.style.left = (startLeft + idx * step).toFixed(1) + "px";
+    el.style.top = (26 - archOffsetY).toFixed(1) + "px";
+    el.style.transform = "translateY(" + liftY + "px) rotate(" + angleDeg.toFixed(1) + "deg)";
+    el.style.zIndex = String(isSelected ? 120 + idx : idx + 1);
+
+    let pointerDown = false, didDrag = false, startX = 0, startY = 0, activePointerId = null;
+
+    el.addEventListener("pointerdown", ev => {
+      if (ev.button !== undefined && ev.button !== 0) return;
+      pointerDown = true;
+      didDrag = false;
+      startX = ev.clientX;
+      startY = ev.clientY;
+      activePointerId = ev.pointerId;
+      try { el.setPointerCapture(activePointerId); } catch (e) {}
+    });
+
+    el.addEventListener("pointermove", ev => {
+      if (!pointerDown || ev.pointerId !== activePointerId) return;
+      const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      if (!didDrag && Math.hypot(dx, dy) < 9) return;
+      didDrag = true;
+      el.classList.add("dragging-card");
+      el.style.transform =
+        "translate(" + dx.toFixed(1) + "px, " + (liftY + dy).toFixed(1) + "px) rotate(" + (angleDeg * 0.4).toFixed(1) + "deg) scale(1.06)";
+    });
+
+    const finishPointer = ev => {
+      if (!pointerDown || (activePointerId !== null && ev.pointerId !== activePointerId)) return;
+      pointerDown = false;
+      try { el.releasePointerCapture(activePointerId); } catch (e) {}
+      activePointerId = null;
+      el.classList.remove("dragging-card");
+
+      if (didDrag) {
+        const dx = ev.clientX - startX;
+        const shiftSlots = Math.round(dx / Math.max(16, step));
+        if (shiftSlots !== 0) {
+          const fromIdx = myHand.findIndex(c => c.id === card.id);
+          if (fromIdx !== -1) {
+            const toIdx = Math.max(0, Math.min(myHand.length - 1, fromIdx + shiftSlots));
+            if (toIdx !== fromIdx) {
+              const reordered = myHand.slice();
+              const [moved] = reordered.splice(fromIdx, 1);
+              reordered.splice(toIdx, 0, moved);
+              myHand = reordered;
+              const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
+              if (myIdx !== -1) {
+                roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
               }
-              renderHand(); window.updateSelectedPointsText(); return;
             }
-
-            if (selectedIds.has(card.id)) selectedIds.delete(card.id); else selectedIds.add(card.id);
-            renderHand(); window.updateSelectedPointsText();
-          };
-
-          el.addEventListener("pointerup", finishPointer);
-          el.addEventListener("pointercancel", finishPointer);
-          row.appendChild(el);
-        });
+          }
+        }
+        renderHand();
+        window.updateSelectedPointsText();
+        return;
       }
+
+      if (selectedIds.has(card.id)) selectedIds.delete(card.id);
+      else selectedIds.add(card.id);
+      renderHand();
+      window.updateSelectedPointsText();
+    };
+
+    el.addEventListener("pointerup", finishPointer);
+    el.addEventListener("pointercancel", finishPointer);
+    row.appendChild(el);
+  });
+}
+
 
       function renderAll(skipAutoSort) {
         if (!gameState) return;
