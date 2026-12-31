@@ -2557,99 +2557,143 @@
 
       /* አውቶማቲክ RUN (ተከታታይ ቁጥሮች) እና SET (ትሪስ / ኳትሪስ) መለያ */
       function detectRunsAndSets(cards) {
-        const usedIds = new Set(), groups = [];
+  const safeCards = dedupeCardsById(cards || []).filter(Boolean);
+  const usedIds = new Set();
+  const groups = [];
 
-        // 1. በመጀመሪያ SET (ትሪስ 3 / ኳትሪስ 4) በተመሳሳይ ቁጥር
-        const byRank = {};
-        cards.forEach(c => {
-          if (!c || isRealJoker(c)) return;
-          const r = getEffectiveCardIdentity(c).rank;
-          (byRank[r] = byRank[r] || []).push(c);
-        });
-        Object.keys(byRank).forEach(rKey => {
-          const list = byRank[rKey].filter(c => !usedIds.has(c.id));
-          if (list.length >= 3) {
-            const slice = list.slice(0, Math.min(4, list.length));
-            const ev = evaluateMeld(slice);
-            if (ev.valid) {
-              const ordered = ev.orderedCards || slice;
-              ordered.forEach(x => usedIds.add(x.id));
-              groups.push({ type: "SET", label: slice.length === 4 ? "QUAD" : (ev.label || "SET"), cards: ordered, points: safeNum(ev.points, 0) });
-            }
-          }
-        });
+  // 1) SET / ትሪስ / ኳትሪስ (3 ወይም 4 ተመሳሳይ rank ያላቸው ካርዶች)
+  const byRank = new Map();
+  safeCards.forEach(c => {
+    if (!c || isRealJoker(c) || isJokerCard(c)) return;
+    const r = getEffectiveCardIdentity(c).rank;
+    if (!byRank.has(r)) byRank.set(r, []);
+    byRank.get(r).push(c);
+  });
 
-        // 2. ቀጥሎ RUN (ተከታታይ ቁጥሮች በተመሳሳይ suit)
-        SUITS.forEach(suit => {
-          const suitCards = cards
-            .filter(c => { const eff = getEffectiveCardIdentity(c); return !isJokerCard(c) && !usedIds.has(c.id) && eff.suit === suit; })
-            .sort((a, b) => getEffectiveCardIdentity(a).rank - getEffectiveCardIdentity(b).rank);
-          let currentRun = [];
-          for (let i = 0; i < suitCards.length; i++) {
-            const c = suitCards[i]; if (usedIds.has(c.id)) continue;
-            const cRank = getEffectiveCardIdentity(c).rank;
-            if (!currentRun.length) currentRun.push(c);
-            else {
-              const prevRank = getEffectiveCardIdentity(currentRun[currentRun.length - 1]).rank;
-              if (cRank === prevRank + 1) currentRun.push(c);
-              else {
-                if (currentRun.length >= 3) {
-                  const ev = evaluateMeld(currentRun);
-                  if (ev.valid) {
-                    const ordered = ev.orderedCards || currentRun.slice();
-                    ordered.forEach(x => usedIds.add(x.id));
-                    groups.push({ type: "RUN", label: ev.label || "RUN", cards: ordered, points: safeNum(ev.points, 0) });
-                  }
-                }
-                currentRun = [c];
-              }
-            }
-          }
-          if (currentRun.length >= 3) {
-            const ev2 = evaluateMeld(currentRun);
-            if (ev2.valid) {
-              const ordered2 = ev2.orderedCards || currentRun.slice();
-              ordered2.forEach(x => usedIds.add(x.id));
-              groups.push({ type: "RUN", label: ev2.label || "RUN", cards: ordered2, points: safeNum(ev2.points, 0) });
-            }
-          }
-        });
-
-        // 3. ቀሪ ካርዶች በቀለምና በቁጥር ተደርድረው ይከተላሉ
-        const leftovers = cards.filter(c => !usedIds.has(c.id)).sort((a, b) => {
-          const ea = getEffectiveCardIdentity(a), eb = getEffectiveCardIdentity(b);
-          const ja = isRealJoker(a) ? 0 : (isJokerCard(a) ? 1 : 2);
-          const jb = isRealJoker(b) ? 0 : (isJokerCard(b) ? 1 : 2);
-          if (ja !== jb) return ja - jb;
-          const suitDiff = SUITS.indexOf(ea.suit) - SUITS.indexOf(eb.suit);
-          if (suitDiff !== 0) return suitDiff;
-          return ea.rank - eb.rank;
-        });
-
-        const arrangedHand = [];
-        groups.forEach(g => g.cards.forEach(c => arrangedHand.push(c)));
-        leftovers.forEach(c => arrangedHand.push(c));
-        return { groups, arrangedHand };
-      }
-
-      function autoArrangeHand(silent) {
-        const result = detectRunsAndSets(myHand);
-        myHand = dedupeCardsById(result.arrangedHand);
-
-        const validIds = new Set(myHand.map(c => c.id));
-        Array.from(selectedIds).forEach(id => { if (!validIds.has(id)) selectedIds.delete(id); });
-
-        const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
-        if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
-
-        renderDetectedGroups(result.groups);
-        renderHand();
-        window.updateSelectedPointsText();
-        if (!silent) {
-          const gCount = result.groups.length;
-          showToast(gCount > 0 ? ("✨ " + gCount + " ጥምረት (RUN/SET) ተደርድሯል") : "✨ ካርዶች በቁጥርና በቀለም ተደርድረዋል");
+  Array.from(byRank.keys())
+    .sort((a, b) => a - b)
+    .forEach(r => {
+      const pool = byRank.get(r).filter(c => !usedIds.has(c.id));
+      // በተመሳሳይ rank የተለያዩ suit ካርዶችን ምረጥ
+      const uniqueSuitPool = [];
+      const seenSuits = new Set();
+      pool.forEach(c => {
+        const s = getEffectiveCardIdentity(c).suit;
+        if (!seenSuits.has(s)) {
+          seenSuits.add(s);
+          uniqueSuitPool.push(c);
+        }
+      });
+      if (uniqueSuitPool.length >= 3) {
+        const slice = uniqueSuitPool.slice(0, Math.min(4, uniqueSuitPool.length));
+        const ev = evaluateMeld(slice);
+        if (ev.valid) {
+          const ordered = (ev.orderedCards && ev.orderedCards.length === slice.length) ? ev.orderedCards : slice;
+          ordered.forEach(x => usedIds.add(x.id));
+          groups.push({
+            type: "SET",
+            label: slice.length === 4 ? "QUAD" : (ev.label || "SET"),
+            cards: ordered,
+            points: safeNum(ev.points, 0)
+          });
         }
       }
+    });
+
+  // 2) RUN (ቢያንስ 3 ተከታታይ rank በተመሳሳይ suit)
+  SUITS.forEach(suit => {
+    const suitCards = safeCards
+      .filter(c => {
+        if (!c || isRealJoker(c) || isJokerCard(c) || usedIds.has(c.id)) return false;
+        return getEffectiveCardIdentity(c).suit === suit;
+      })
+      .sort((a, b) => getEffectiveCardIdentity(a).rank - getEffectiveCardIdentity(b).rank);
+
+    let run = [];
+    const flushRun = () => {
+      if (run.length >= 3) {
+        const ev = evaluateMeld(run);
+        if (ev.valid) {
+          const ordered = (ev.orderedCards && ev.orderedCards.length === run.length) ? ev.orderedCards : run.slice();
+          ordered.forEach(x => usedIds.add(x.id));
+          groups.push({
+            type: "RUN",
+            label: ev.label || "RUN",
+            cards: ordered,
+            points: safeNum(ev.points, 0)
+          });
+        }
+      }
+      run = [];
+    };
+
+    for (let i = 0; i < suitCards.length; i++) {
+      const c = suitCards[i];
+      const r = getEffectiveCardIdentity(c).rank;
+      if (!run.length) {
+        run.push(c);
+      } else {
+        const prevR = getEffectiveCardIdentity(run[run.length - 1]).rank;
+        if (r === prevR + 1) run.push(c);
+        else if (r === prevR) continue;
+        else {
+          flushRun();
+          run.push(c);
+        }
+      }
+    }
+    flushRun();
+  });
+
+  // 3) ቀሪ ካርዶች በቀለምና በቁጥር (እንዲሁም ጥንድ/2-ካርድ ተከታታይ በአቅራቢያ እንዲቀመጡ)
+  const leftovers = safeCards
+    .filter(c => !usedIds.has(c.id))
+    .sort((a, b) => {
+      const ea = getEffectiveCardIdentity(a);
+      const eb = getEffectiveCardIdentity(b);
+      const ja = isRealJoker(a) ? 0 : (isJokerCard(a) ? 1 : 2);
+      const jb = isRealJoker(b) ? 0 : (isJokerCard(b) ? 1 : 2);
+      if (ja !== jb) return ja - jb;
+      const sDiff = SUITS.indexOf(ea.suit) - SUITS.indexOf(eb.suit);
+      if (sDiff !== 0) return sDiff;
+      return ea.rank - eb.rank;
+    });
+
+  const arrangedHand = [];
+  groups.forEach(g => g.cards.forEach(c => arrangedHand.push(c)));
+  leftovers.forEach(c => arrangedHand.push(c));
+
+  return { groups, arrangedHand };
+}
+
+function autoArrangeHand(silent) {
+  const result = detectRunsAndSets(myHand);
+  myHand = dedupeCardsById(result.arrangedHand);
+
+  const validIds = new Set(myHand.map(c => c.id));
+  Array.from(selectedIds).forEach(id => {
+    if (!validIds.has(id)) selectedIds.delete(id);
+  });
+
+  const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
+  if (myIdx !== -1) {
+    roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
+  }
+
+  renderDetectedGroups(result.groups);
+  renderHand();
+  window.updateSelectedPointsText();
+
+  if (!silent) {
+    const setCnt = result.groups.filter(g => g.type === "SET").length;
+    const runCnt = result.groups.filter(g => g.type === "RUN").length;
+    const summary = [];
+    if (setCnt) summary.push(setCnt + " SET");
+    if (runCnt) summary.push(runCnt + " RUN");
+    showToast(summary.length ? ("✨ ተደርድሯል: " + summary.join(" • ")) : "✨ በቀለምና በቁጥር ተደርድሯል");
+  }
+}
+
 
       function renderDetectedGroups(groups) {
         const bar = document.getElementById("detectedGroupsBar"); if (!bar) return; bar.innerHTML = "";
