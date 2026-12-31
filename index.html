@@ -1091,7 +1091,6 @@
         );
       }
 
-      // ገቢ የሆነ ካርድ (የመጨረሻ ካርድም ቢሆን) በፍጹም አይጣልም፤ JK ቁጥሩን ተክቶ እስከሚጫወት ድረስ አይጣልም
       function isCardLaidOffBlocked(card, handLen) {
         if (!card) return false;
         if (isCardLaidOff(card)) return true;
@@ -2533,12 +2532,6 @@
         return evaluateMeldRaw(cards);
       }
 
-      function orderRunCardsInSequence(cards) {
-        if (!Array.isArray(cards) || cards.length < 3) return cards.slice();
-        const ev = evaluateMeld(cards);
-        return (ev.valid && Array.isArray(ev.orderedCards)) ? ev.orderedCards : cards.slice().sort((a, b) => safeNum(getEffectiveCardIdentity(a).rank, 0) - safeNum(getEffectiveCardIdentity(b).rank, 0));
-      }
-
       function parseMultipleMeldsFromSelection(cards) {
         if (!Array.isArray(cards) || cards.length < 3) return null;
         const single = evaluateMeld(cards);
@@ -2637,7 +2630,6 @@
         const drawnCard = pile.pop();
         lastDrawnEdgeCardId = drawnCard.id;
         pickedDiscardThisTurn = false; playSoundCue("draw");
-        // የተሳበው ካርድ በቀጥታ ሳይደረደር በዳር (መጨረሻ ላይ) ይቀመጣል
         await persistHandAndState(myHand.concat([drawnCard]), null, { draw_pile: pile, has_drawn_this_turn: true, is_opening_phase: false }, true);
       };
 
@@ -2789,7 +2781,6 @@
         showToast("የተመረጠው ካርድ በጠረጴዛው ላይ ካሉ ጥምረቶች ጋር አይገጥምም።");
       };
 
-      // የተሰየመ ★ ጆከር በተሰየመ ቁጥር/ቀለም ላይ ሲቀየር እንዲቀየር ተስተካክሏል
       window.swapJokerWithHandCard = async function () {
         if (!isMyTurn()) return showToast("የእርስዎ ተራ አይደለም።");
         if (!hasOpened41()) return showToast("🚫 ጆከር መቀየር (★ ቀይር) የሚቻለው 41 ከከፈቱ በኋላ ብቻ ነው!");
@@ -2913,7 +2904,6 @@
         melds.forEach(m => { const chip = document.createElement("div"); chip.className = "meld-chip"; (m.cards || []).forEach(c => chip.appendChild(renderMiniCardEl(c, ""))); container.appendChild(chip); });
       }
 
-      // በእጅ ማንቀሳቀስ (Touch/Pointer Drag Reorder) + ኦቫል (Oval) አቀማመጥ
       function renderHand() {
         const row = document.getElementById("handRow"); if (!row) return;
         row.innerHTML = "";
@@ -2922,68 +2912,77 @@
         const mid = (n - 1) / 2;
 
         myHand.forEach((c, idx) => {
-          const isSel = selectedIds.has(c.id);
           const el = document.createElement("div");
+          const isSel = selectedIds.has(c.id);
           el.className = getCardVisualClasses(c) + "hand-card " + (isSel ? "selected" : "");
           el.innerHTML = buildCardInnerHTML(c);
 
           const norm = mid > 0 ? (idx - mid) / mid : 0;
-          const ovalLift = -(1 - Math.pow(norm, 2)) * 16; // ኦቫል ቅስት (መሃሉ ከፍ ይላል)
+          const arcLift = -(1 - Math.pow(norm, 2)) * 11;
+          const rotateDeg = norm * 6.5;
           const selLift = isSel ? -16 : 0;
-          const rotDeg = norm * 9.5;
-          const overlapPx = n > 10 ? -24 : (n > 7 ? -20 : -15);
+          const overlapPx = n > 11 ? -28 : (n > 8 ? -24 : -19);
 
-          el.style.zIndex = String(isSel ? 120 + idx : idx + 1);
-          if (idx > 0) el.style.marginLeft = overlapPx + "px";
-          el.style.transform = "translateY(" + (ovalLift + selLift).toFixed(1) + "px) rotate(" + rotDeg.toFixed(1) + "deg)";
+          el.style.marginLeft = idx === 0 ? "0px" : overlapPx + "px";
+          el.style.zIndex = String(isSel ? 100 + idx : idx + 1);
+          el.style.transform = `translateY(${(arcLift + selLift).toFixed(1)}px) rotate(${rotateDeg.toFixed(1)}deg)`;
 
-          // Touch/Pointer Drag Reorder
-          let startX = 0, startY = 0, dragging = false, movedDist = 0;
-          el.addEventListener("pointerdown", function (ev) {
-            if (ev.button !== undefined && ev.button !== 0 && ev.pointerType === "mouse") return;
-            startX = ev.clientX;
-            startY = ev.clientY;
-            movedDist = 0;
-            dragging = false;
-            try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+          let pointerDownX = 0, pointerDownY = 0, isDragging = false, dragMoved = false, activePointerId = null;
+
+          el.addEventListener("pointerdown", e => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+            activePointerId = e.pointerId;
+            pointerDownX = e.clientX;
+            pointerDownY = e.clientY;
+            isDragging = true;
+            dragMoved = false;
+            try { el.setPointerCapture(e.pointerId); } catch (err) {}
           });
 
-          el.addEventListener("pointermove", function (ev) {
-            const dx = ev.clientX - startX;
-            const dy = ev.clientY - startY;
-            movedDist = Math.max(movedDist, Math.hypot(dx, dy));
-            if (!dragging && movedDist > 10) {
-              dragging = true;
+          el.addEventListener("pointermove", e => {
+            if (!isDragging || e.pointerId !== activePointerId) return;
+            const dx = e.clientX - pointerDownX;
+            const dy = e.clientY - pointerDownY;
+            if (!dragMoved && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+              dragMoved = true;
               el.classList.add("dragging-card");
             }
-            if (dragging) {
-              el.style.transform = "translate(" + dx.toFixed(1) + "px," + (dy - 18).toFixed(1) + "px) rotate(0deg) scale(1.06)";
+            if (dragMoved) {
+              el.style.transform = `translate3d(${dx.toFixed(0)}px, ${(dy + selLift - 12).toFixed(0)}px, 0) rotate(0deg) scale(1.06)`;
+              el.style.zIndex = "220";
             }
           });
 
-          const finishPointer = function (ev) {
-            const dx = ev ? (ev.clientX - startX) : 0;
+          const finishPointer = e => {
+            if (!isDragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+            isDragging = false;
+            try { el.releasePointerCapture(e.pointerId); } catch (err) {}
             el.classList.remove("dragging-card");
-            if (dragging) {
-              const slotShift = Math.round(dx / 28);
-              if (slotShift !== 0) {
-                const currentIdx = myHand.findIndex(x => x.id === c.id);
-                if (currentIdx !== -1) {
-                  const targetIdx = Math.max(0, Math.min(myHand.length - 1, currentIdx + slotShift));
-                  if (targetIdx !== currentIdx) {
-                    const copy = myHand.slice();
-                    const [movedCard] = copy.splice(currentIdx, 1);
-                    copy.splice(targetIdx, 0, movedCard);
-                    myHand = copy;
-                    renderHand();
-                    showToast("✋ ካርዱ ወደ አዲስ ቦታ ተዛውሯል");
-                    return;
-                  }
-                }
+
+            if (dragMoved) {
+              const cardRects = Array.from(row.querySelectorAll(".card.hand-card"));
+              let targetIdx = idx;
+              for (let j = 0; j < cardRects.length; j++) {
+                if (j === idx) continue;
+                const r = cardRects[j].getBoundingClientRect();
+                const centerX = r.left + r.width / 2;
+                if (e.clientX < centerX) { targetIdx = j; break; }
+                targetIdx = j + 1;
+              }
+              if (targetIdx > idx) targetIdx -= 1;
+              targetIdx = Math.max(0, Math.min(myHand.length - 1, targetIdx));
+              if (targetIdx !== idx) {
+                const moved = myHand.splice(idx, 1)[0];
+                myHand.splice(targetIdx, 0, moved);
+                const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
+                if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand });
+                broadcastTableUpdate({ player_key: myPlayerKey, player_hand: myHand, room_players: roomPlayers });
+                showToast("✋ ካርድ ተንቀሳቅሷል");
               }
               renderHand();
               return;
             }
+
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
             else selectedIds.add(c.id);
             renderHand();
@@ -2991,40 +2990,28 @@
           };
 
           el.addEventListener("pointerup", finishPointer);
-          el.addEventListener("pointercancel", function () {
-            dragging = false;
-            el.classList.remove("dragging-card");
-            renderHand();
-          });
-
+          el.addEventListener("pointercancel", finishPointer);
           row.appendChild(el);
         });
       }
 
       function renderHud() {
-        const cfg = getJokerConfig(), deckTotal = safeNum(currentRoom && currentRoom.max_players, playerCount) === 2 ? 54 : 108;
-        const repText = getJkRepresentedCards().map(d => (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "")).join("/");
-        setText("deckInfo", safeNum(currentRoom && currentRoom.max_players, playerCount) + "P (" + deckTotal + ") • ዙር #" + Math.max(1, safeNum(matchRoundCounter, 1)) + " • ጆከር: ★ " + cfg.colorLabel + " " + cfg.rankLabel + " • JK=" + (repText || "-"));
+        const cfg = getJokerConfig(), repText = getJkRepresentedCards().map(d => (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "")).join("/");
+        setText("deckInfo", (currentRoom ? currentRoom.max_players : playerCount) + "P (" + ((currentRoom ? currentRoom.max_players : playerCount) === 2 ? 54 : 108) + ") • ጆከር: ★ " + (suitSym[cfg.turnedCard.suit] || "♣") + " " + cfg.rankLabel + " • JK=" + (repText || "-"));
         setText("openStatus", safeNum(totalOpenedPoints, 0) + "/41 (" + safeNum(openedTrisCount, 0) + "/3 ትሪስ)");
-        if (gameState && gameState.current_turn_key && !gameState.winner_name) {
-          const startedMs = new Date(gameState.turn_started_at || Date.now()).getTime(), duration = safeNum(gameState.turn_duration_sec, DISCARD_TIMEOUT_SEC);
-          renderDiscardTimer(Math.max(0, duration - Math.floor((Date.now() - startedMs) / 1000)));
-        } else renderDiscardTimer(DISCARD_TIMEOUT_SEC);
+        renderSoundToggleUI();
       }
 
       function renderAll(skipAutoArrange) {
         if (!skipAutoArrange) autoArrangeHand(true);
+        else renderDetectedGroups(detectRunsAndSets(myHand).groups);
         renderHud(); renderPlayersStrip(); renderOpponentTopArc(); renderMelds(); renderPiles(); renderHand();
-        renderDetectedGroups(detectRunsAndSets(myHand).groups); window.updateSelectedPointsText(); syncActionButtons(); syncDrawStatusText(); renderChatUI(); renderEndGameOverlay();
+        window.updateSelectedPointsText(); syncActionButtons(); syncDrawStatusText(); renderChatUI(); renderEndGameOverlay();
       }
 
-      async function boot() {
-        saveAndRenderStats(); initBotDifficultyUI(); renderSoundToggleUI(); renderChatUI(); refreshBadge(); renderOnlinePresenceUsers(); renderRooms();
-        startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); startReconnectWatchdog();
-        await announceOnlinePresence(null); await readOnlinePlayersFromSupabaseDB();
-      }
-
-      boot();
+      saveAndRenderStats(); initBotDifficultyUI(); renderSoundToggleUI(); refreshBadge(); renderOnlinePresenceUsers(); renderRooms(); renderChatUI();
+      startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); startReconnectWatchdog();
+      announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB();
     })();
   </script>
 </body>
