@@ -153,7 +153,21 @@
     .meld-chip .card.mini { width: 30px; height: 42px; margin-left: -6px; border-radius: 4px; }
     .meld-chip .card.mini:first-child { margin-left: 0; }
 
-    .felt-arena { flex: 1; min-height: 130px; background: radial-gradient(ellipse at 50% 45%, #186342 0%, #0e3e29 65%, #082619 100%); border: 1.5px solid rgba(245, 197, 66, 0.32); border-radius: 15px; padding: 6px 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative; overflow: hidden; box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.48); }
+    /* Oval felt table arena */
+    .felt-arena {
+      flex: 1; min-height: 135px;
+      background:
+        radial-gradient(ellipse 88% 78% at 50% 50%, #1a6e48 0%, #10492f 62%, #08291b 100%);
+      border: 2px solid rgba(245, 197, 66, 0.42);
+      border-radius: 999px / 52%;
+      padding: 8px 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      position: relative; overflow: hidden;
+      box-shadow:
+        inset 0 0 38px rgba(0, 0, 0, 0.55),
+        0 0 0 2px rgba(6, 27, 18, 0.9),
+        0 0 0 3.5px rgba(245, 197, 66, 0.16);
+    }
 
     .opponent-arc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; z-index: 6; }
     .opponent-top-label { font-size: 10px; font-weight: 800; color: #f4fbf7; background: rgba(5, 20, 13, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); padding: 2px 10px; border-radius: 999px; margin-bottom: 3px; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -179,17 +193,19 @@
     .pile-empty { width: 58px; height: 80px; border-radius: 8px; border: 1.5px dashed rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.16); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.65); }
     .arena-turn-footer { font-size: 10px; font-weight: 800; color: #e6f7ee; text-align: center; padding: 2px 8px; z-index: 6; background: rgba(4, 18, 12, 0.55); border-radius: 999px; }
 
+    /* Oval player dock */
     .player-dock {
-      background: rgba(9, 34, 23, 0.96);
-      border: 1px solid rgba(245, 197, 66, 0.28);
-      border-radius: 14px;
-      padding: 6px 6px 8px;
+      background: radial-gradient(ellipse 96% 85% at 50% 62%, rgba(18, 72, 47, 0.96) 0%, rgba(8, 32, 22, 0.98) 100%);
+      border: 1.5px solid rgba(245, 197, 66, 0.36);
+      border-radius: 36px 36px 22px 22px;
+      padding: 6px 8px 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       z-index: 15;
       flex-shrink: 0;
       overflow: visible;
+      box-shadow: inset 0 1px 14px rgba(255, 255, 255, 0.05), 0 8px 22px rgba(0, 0, 0, 0.5);
     }
     .dock-top-controls { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: nowrap; }
     .selected-count-label { font-size: 9.5px; font-weight: 800; color: var(--gold); white-space: nowrap; flex-shrink: 0; }
@@ -207,17 +223,17 @@
     .detected-groups-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; min-height: 16px; max-height: 20px; }
     .hint-tag { background: rgba(245, 197, 66, 0.16); border: 1px solid rgba(245, 197, 66, 0.5); color: #fde047; border-radius: 999px; padding: 1.5px 7px; font-size: 8.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
 
+    /* Oval hand fan container: shows all cards (including 11+) cleanly at once */
     .hand-row {
       position: relative;
       width: 100%;
-      height: 124px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
+      height: 128px;
+      display: block;
       overflow: visible;
-      padding: 24px 6px 8px;
-      background: transparent;
-      border-radius: 0;
+      padding: 0;
+      background:
+        radial-gradient(ellipse 92% 62% at 50% 86%, rgba(245, 197, 66, 0.12) 0%, rgba(12, 48, 32, 0.45) 68%, transparent 100%);
+      border-radius: 999px / 65%;
     }
     .hand-row .card.hand-card { height: var(--card-h); flex: 0 0 auto; touch-action: none; }
 
@@ -265,9 +281,9 @@
     .card.mini .joker-badge-star { font-size: 7.5px; top: 1px; right: 1.5px; }
     .card.mini .court-frame { top: 8px; bottom: 8px; left: 6px; right: 6px; }
 
-    .card.hand-card { transform-origin: center 140%; cursor: grab; }
+    .card.hand-card { transform-origin: center 145%; cursor: grab; }
     .card.hand-card:active { cursor: grabbing; }
-    .card.hand-card.selected { box-shadow: 0 0 0 2px var(--gold), 0 12px 20px rgba(0, 0, 0, 0.65); }
+    .card.hand-card.selected { box-shadow: 0 0 0 2px var(--gold), 0 14px 24px rgba(0, 0, 0, 0.72); }
 
     .chat-unread-badge { background: #ef4444; color: #fff; border-radius: 999px; padding: 0 4px; font-size: 8.5px; font-weight: 900; }
 
@@ -1088,7 +1104,6 @@
         });
       }
 
-      // JK is only locked from discard if it has been laid off (ገቢ ተደርጓል / በጠረጴዛ ላይ ተጫውቷል)
       function isCardLaidOff(card) {
         if (!card) return false;
         return Boolean(
@@ -2534,15 +2549,50 @@
           }
           if (currentRun.length >= 3) { const ev2 = evaluateMeld(currentRun); if (ev2.valid) { const ordered2 = ev2.orderedCards || currentRun.slice(); ordered2.forEach(x => usedIds.add(x.id)); groups.push({ type: "RUN", label: ev2.label || "RUN", cards: ordered2, points: safeNum(ev2.points, 0) }); } }
         });
+
+        // Also detect same-rank sets (3+ of same rank) for clean auto-sorting
+        const remainingForSets = cards.filter(c => !usedIds.has(c.id));
+        const byRank = {};
+        remainingForSets.forEach(c => {
+          if (isRealJoker(c)) return;
+          const r = getEffectiveCardIdentity(c).rank;
+          (byRank[r] = byRank[r] || []).push(c);
+        });
+        Object.keys(byRank).forEach(rKey => {
+          const list = byRank[rKey];
+          if (list.length >= 3) {
+            const ev = evaluateMeld(list.slice(0, 4));
+            if (ev.valid) {
+              const ordered = ev.orderedCards || list.slice(0, 4);
+              ordered.forEach(x => usedIds.add(x.id));
+              groups.push({ type: "SET", label: ev.label || "SET", cards: ordered, points: safeNum(ev.points, 0) });
+            }
+          }
+        });
+
         const leftovers = cards.filter(c => !usedIds.has(c.id)).sort((a, b) => {
-          const ea = getEffectiveCardIdentity(a), eb = getEffectiveCardIdentity(b), ja = isJokerCard(a) ? 0 : 1, jb = isJokerCard(b) ? 0 : 1;
-          if (ja !== jb) return ja - jb; if (ea.rank !== eb.rank) return ea.rank - eb.rank; return SUITS.indexOf(ea.suit) - SUITS.indexOf(eb.suit);
+          const ea = getEffectiveCardIdentity(a), eb = getEffectiveCardIdentity(b), ja = isRealJoker(a) ? 0 : (isJokerCard(a) ? 1 : 2), jb = isRealJoker(b) ? 0 : (isJokerCard(b) ? 1 : 2);
+          if (ja !== jb) return ja - jb;
+          const suitDiff = SUITS.indexOf(ea.suit) - SUITS.indexOf(eb.suit);
+          if (suitDiff !== 0) return suitDiff;
+          return ea.rank - eb.rank;
         });
         const arrangedHand = []; groups.forEach(g => g.cards.forEach(c => arrangedHand.push(c))); leftovers.forEach(c => arrangedHand.push(c));
         return { groups, arrangedHand };
       }
 
-      function autoArrangeHand(silent) { const result = detectRunsAndSets(myHand); myHand = result.arrangedHand; renderDetectedGroups(result.groups); if (!silent) { renderHand(); window.updateSelectedPointsText(); showToast("✨ ካርዶች በራስ ተደርድረዋል"); } }
+      function autoArrangeHand(silent) {
+        const result = detectRunsAndSets(myHand);
+        myHand = dedupeCardsById(result.arrangedHand);
+        const validIds = new Set(myHand.map(c => c.id));
+        Array.from(selectedIds).forEach(id => { if (!validIds.has(id)) selectedIds.delete(id); });
+        const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
+        if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
+        renderDetectedGroups(result.groups);
+        renderHand();
+        window.updateSelectedPointsText();
+        if (!silent) showToast("✨ ካርዶች በአውቶማቲክ ተደርድረዋል");
+      }
 
       function renderDetectedGroups(groups) {
         const bar = document.getElementById("detectedGroupsBar"); if (!bar) return; bar.innerHTML = "";
@@ -2840,147 +2890,169 @@
         return corners + starBadge + '<div class="clean-center-wrap"><span class="clean-center-suit">' + sTxt + '</span></div>' + laidBadge + newBadge;
       }
 
-      function getCardVisualClasses(c) {
-        const isRealJ = isRealJoker(c), isDesJ = isDesignatedJokerCard(c), eff = getEffectiveCardIdentity(c), red = isRedSuit(eff.suit, c);
-        return "card " + (red ? "red " : "black ") + (isRealJ ? "real-joker-card " : "") + (isDesJ ? "joker-card " : "") + (isCardLaidOff(c) ? "laid-off-locked " : "") + (lastDrawnEdgeCardId === c.id ? "drawn-edge-badge " : "");
+      function renderCardEl(c, extraClass) {
+        const el = document.createElement("div");
+        const colorCls = isRealJoker(c) ? (c.joker_color === "red" ? "red" : "black") : (isRedSuit(c.suit, c) ? "red" : "black");
+        const jkCls = isRealJoker(c) ? " real-joker-card" : (isDesignatedJokerCard(c) ? " joker-card" : "");
+        const laidCls = isCardLaidOff(c) ? " laid-off-locked" : "";
+        const drawnCls = (lastDrawnEdgeCardId === c.id && !isCardLaidOff(c)) ? " drawn-edge-badge" : "";
+        el.className = "card " + colorCls + jkCls + laidCls + drawnCls + (extraClass ? " " + extraClass : "");
+        el.innerHTML = buildCardInnerHTML(c); return el;
       }
 
-      function renderMiniCardEl(c, extraClass) { const el = document.createElement("div"); el.className = getCardVisualClasses(c) + "mini " + (extraClass || ""); el.innerHTML = buildCardInnerHTML(c); return el; }
+      function renderMiniCardEl(c, extraClass) { return renderCardEl(c, "mini " + (extraClass || "")); }
 
-      function renderPiles() {
-        const pile = Array.isArray(gameState && gameState.draw_pile) ? gameState.draw_pile : [], disc = Array.isArray(gameState && gameState.discard_pile) ? gameState.discard_pile : [];
+      function renderTurnedJokerCard() {
+        const el = document.getElementById("turnedJokerCard"); if (!el) return;
+        const cfg = getJokerConfig(), turned = cfg.turnedCard, isRed = isRedSuit(turned.suit), rTxt = rankSym[turned.rank] || String(turned.rank), sTxt = suitSym[turned.suit] || "♣";
+        el.className = "turned-under-card " + (isRed ? "red" : "black");
+        el.innerHTML = '<div class="turned-under-corner"><span>' + rTxt + '</span><span>' + sTxt + '</span></div><span class="turned-under-center">' + sTxt + '</span>';
+      }
+
+      function renderCenterPiles() {
+        const pile = gameState && Array.isArray(gameState.draw_pile) ? gameState.draw_pile : [], disc = gameState && Array.isArray(gameState.discard_pile) ? gameState.discard_pile : [];
         const deckEl = document.getElementById("deckCount"); if (deckEl) deckEl.textContent = String(pile.length);
-        const cfg = getJokerConfig(), turnedEl = document.getElementById("turnedJokerCard");
-        if (turnedEl) { const tSuit = suitSym[cfg.turnedCard.suit] || "♣", tRank = rankSym[cfg.turnedCard.rank] || String(cfg.turnedCard.rank); turnedEl.className = "turned-under-card " + (isRedSuit(cfg.turnedCard.suit) ? "red" : "black"); turnedEl.innerHTML = '<div class="turned-under-corner"><span>' + tRank + '</span><span>' + tSuit + '</span></div><span class="turned-under-center">' + tSuit + '</span>'; }
-        setText("jokerDirectionBadge", cfg.direction);
+        renderTurnedJokerCard();
+        const cfg = getJokerConfig(); setText("jokerDirectionBadge", cfg.direction);
         const slot = document.getElementById("discardStackSlot"); if (!slot) return; slot.innerHTML = "";
         if (!disc.length) { slot.innerHTML = '<div class="pile-empty" id="discardTop">ባዶ</div>'; return; }
-        const topCard = disc[disc.length - 1], cardEl = document.createElement("div"); cardEl.className = getCardVisualClasses(topCard); cardEl.innerHTML = buildCardInnerHTML(topCard); slot.appendChild(cardEl);
+        const startIdx = Math.max(0, disc.length - 3), visible = disc.slice(startIdx);
+        visible.forEach((c, idx) => {
+          const isTop = idx === visible.length - 1, el = renderCardEl(c, "");
+          el.style.position = "absolute"; el.style.left = "50%"; el.style.top = "50%"; el.style.zIndex = String(idx + 1);
+          const angle = (idx - (visible.length - 1) / 2) * 11, shiftX = (idx - (visible.length - 1) / 2) * 5;
+          el.style.transform = "translate(-50%, -50%) translateX(" + shiftX + "px) rotate(" + angle + "deg)";
+          if (isTop) el.style.boxShadow = "0 6px 14px rgba(0, 0, 0, 0.55)";
+          slot.appendChild(el);
+        });
       }
 
-      function renderMelds() {
-        const container = document.getElementById("meldsContainer"); if (!container) return; container.innerHTML = "";
-        const melds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds : []; if (!melds.length) return;
-        melds.forEach(m => { const chip = document.createElement("div"); chip.className = "meld-chip"; (m.cards || []).forEach(c => chip.appendChild(renderMiniCardEl(c, ""))); container.appendChild(chip); });
+      function renderTableMelds() {
+        const wrap = document.getElementById("meldsContainer"); if (!wrap) return; wrap.innerHTML = "";
+        const melds = gameState && Array.isArray(gameState.table_melds) ? gameState.table_melds : []; if (!melds.length) return;
+        melds.forEach(m => { const chip = document.createElement("div"); chip.className = "meld-chip"; (m.cards || []).forEach(c => chip.appendChild(renderMiniCardEl(c, ""))); wrap.appendChild(chip); });
       }
 
+      /* Oval fan hand renderer: guarantees ALL cards (including 11+) fit completely inside the row */
       function renderHand() {
         const row = document.getElementById("handRow"); if (!row) return;
         row.innerHTML = "";
         const n = myHand.length;
         if (!n) return;
 
-        const rowWidth = Math.max(280, row.clientWidth || window.innerWidth - 28);
-        const baseCardW = Math.max(46, Math.min(58, Math.floor((rowWidth - 16) / Math.min(n, 9.5))));
-        const step = n > 1 ? Math.min(baseCardW * 0.64, (rowWidth - baseCardW - 12) / (n - 1)) : 0;
-        const totalSpan = baseCardW + step * Math.max(0, n - 1);
-        const startLeft = Math.max(4, (rowWidth - totalSpan) / 2);
+        const rowWidth = Math.max(240, row.clientWidth || row.parentElement?.clientWidth || window.innerWidth - 28);
+        const sidePad = 10;
+        const availWidth = Math.max(180, rowWidth - sidePad * 2);
 
-        const cardEls = [];
-        myHand.forEach((c, idx) => {
-          const isSel = selectedIds.has(c.id);
-          const el = document.createElement("div");
-          el.className = getCardVisualClasses(c) + "hand-card" + (isSel ? " selected" : "");
+        // Adapt card width slightly only when there are many cards (e.g., 13-14)
+        let cardW = n >= 13 ? 46 : (n >= 11 ? 50 : 55);
+        let cardH = Math.round(cardW * 1.44);
+        if (n === 1) {
+          cardW = 58;
+          cardH = 84;
+        }
+
+        const step = n > 1 ? Math.min(cardW * 0.72, (availWidth - cardW) / (n - 1)) : 0;
+        const totalSpan = n > 1 ? (n - 1) * step + cardW : cardW;
+        const startLeft = Math.max(sidePad, (rowWidth - totalSpan) / 2);
+
+        const rowHeight = Math.max(118, row.clientHeight || 128);
+        const baseBottom = 10;
+        const arcLiftMax = n <= 2 ? 2 : Math.min(18, 7 + n * 0.85);
+        const maxAngle = n <= 1 ? 0 : Math.min(16, 4.5 + n * 0.95);
+
+        const cardRects = [];
+        for (let i = 0; i < n; i++) {
+          const c = myHand[i];
+          const el = renderCardEl(c, "hand-card");
           el.dataset.cardId = c.id;
-          el.style.width = baseCardW + "px";
+          el.style.width = cardW + "px";
+          el.style.height = cardH + "px";
+
+          const norm = n > 1 ? (i / (n - 1)) * 2 - 1 : 0; // -1 .. +1
+          const centerX = startLeft + i * step + cardW / 2;
+          const arcLift = (1 - norm * norm) * arcLiftMax;
+          const angle = norm * maxAngle;
+          const isSel = selectedIds.has(c.id);
+          const selLift = isSel ? 20 : 0;
+
+          el.classList.toggle("selected", isSel);
           el.style.position = "absolute";
-          el.style.left = (startLeft + idx * step) + "px";
-          el.style.bottom = "8px";
-          const baseZ = isSel ? 120 + idx : idx + 1;
-          el.style.zIndex = String(baseZ);
-          const liftY = isSel ? -20 : 0;
-          el.style.transform = `translateY(${liftY}px)`;
-          el.innerHTML = buildCardInnerHTML(c);
+          el.style.left = (startLeft + i * step).toFixed(1) + "px";
+          el.style.bottom = (baseBottom + arcLift).toFixed(1) + "px";
+          el.style.zIndex = String(isSel ? 120 + i : 10 + i);
+          el.style.transform = `translateY(${-selLift}px) rotate(${angle.toFixed(1)}deg)`;
+          el.style.transformOrigin = `${centerX.toFixed(1)}px ${rowHeight + 48}px`;
 
-          let pointerDown = false, dragging = false, startX = 0, startY = 0, currentIndex = idx, lastSwapAt = 0;
-
-          const getCardSlots = () => {
-            const rects = [];
-            cardEls.forEach((otherEl, i) => {
-              if (!otherEl) return;
-              const r = otherEl.getBoundingClientRect();
-              rects.push({ index: i, centerX: r.left + r.width / 2 });
-            });
-            return rects;
-          };
-
-          const swapHandCards = (fromIdx, toIdx) => {
-            if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= myHand.length || toIdx >= myHand.length) return;
-            const moved = myHand.splice(fromIdx, 1)[0];
-            myHand.splice(toIdx, 0, moved);
-            currentIndex = toIdx;
-            const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
-            if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
-            renderHand();
-          };
+          let pointerDownPos = null, draggingEl = null, dragMoved = false, currentInsertIdx = i;
 
           el.addEventListener("pointerdown", e => {
-            if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-            pointerDown = true; dragging = false; startX = e.clientX; startY = e.clientY;
-            currentIndex = myHand.findIndex(x => x.id === c.id);
+            if (e.button !== undefined && e.button !== 0) return;
+            pointerDownPos = { x: e.clientX, y: e.clientY }; dragMoved = false; currentInsertIdx = i;
             try { el.setPointerCapture(e.pointerId); } catch (err) {}
           });
 
           el.addEventListener("pointermove", e => {
-            if (!pointerDown) return;
-            const dx = e.clientX - startX, dy = e.clientY - startY;
-            if (!dragging && Math.hypot(dx, dy) > 7) {
-              dragging = true;
-              el.classList.add("dragging-card");
-              el.style.zIndex = "260";
+            if (!pointerDownPos) return;
+            const dx = e.clientX - pointerDownPos.x, dy = e.clientY - pointerDownPos.y;
+            if (!dragMoved && Math.hypot(dx, dy) > 8) {
+              dragMoved = true; draggingEl = el; el.classList.add("dragging-card"); el.style.zIndex = "260";
             }
-            if (!dragging) return;
-            el.style.transform = `translate3d(${dx}px, ${liftY + dy}px, 0) scale(1.08)`;
-            const now = Date.now();
-            if (now - lastSwapAt > 85) {
-              const slots = getCardSlots();
-              for (const s of slots) {
-                if (s.index !== currentIndex && Math.abs(e.clientX - s.centerX) < baseCardW * 0.44) {
-                  swapHandCards(currentIndex, s.index);
-                  lastSwapAt = now;
-                  break;
-                }
-              }
+            if (!dragMoved || !draggingEl) return;
+            const liftY = Math.min(-18, dy - 16);
+            draggingEl.style.transform = `translate(${dx.toFixed(1)}px, ${liftY.toFixed(1)}px) rotate(0deg) scale(1.06)`;
+            const rowRect = row.getBoundingClientRect(), relX = e.clientX - rowRect.left;
+            let targetIdx = 0;
+            for (let k = 0; k < cardRects.length; k++) {
+              if (k === i) continue;
+              if (relX > cardRects[k].midX) targetIdx = k + (k >= i ? 0 : 1);
             }
+            currentInsertIdx = Math.max(0, Math.min(myHand.length - 1, targetIdx));
           });
 
-          const finishPointer = () => {
-            if (!pointerDown) return;
-            pointerDown = false;
-            if (dragging) {
-              dragging = false;
-              el.classList.remove("dragging-card");
-              renderHand();
-              return;
+          const finishPointer = e => {
+            if (!pointerDownPos) return;
+            const wasDragging = dragMoved;
+            pointerDownPos = null; dragMoved = false;
+            if (draggingEl) { draggingEl.classList.remove("dragging-card"); draggingEl = null; }
+            try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+            if (wasDragging) {
+              const fromIdx = myHand.findIndex(x => x.id === c.id);
+              if (fromIdx !== -1 && currentInsertIdx !== fromIdx) {
+                const moved = myHand.splice(fromIdx, 1)[0];
+                myHand.splice(currentInsertIdx, 0, moved);
+                const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
+                if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
+              }
+              renderHand(); window.updateSelectedPointsText(); return;
             }
             if (selectedIds.has(c.id)) selectedIds.delete(c.id);
-            else selectedIds.add(c.id);
-            renderHand();
-            window.updateSelectedPointsText();
+            else { if (selectedIds.size >= 1) selectedIds.clear(); selectedIds.add(c.id); }
+            renderHand(); window.updateSelectedPointsText();
           };
 
           el.addEventListener("pointerup", finishPointer);
           el.addEventListener("pointercancel", finishPointer);
-
           row.appendChild(el);
-          cardEls.push(el);
-        });
+          cardRects.push({ idx: i, midX: centerX });
+        }
       }
 
-      function renderAll(silent) {
-        if (!gameState) return;
-        const playersCountRoom = Math.max(safeNum(currentRoom && currentRoom.max_players, 2), roomPlayers.length || 2), cfg = getJokerConfig(), repText = getJkRepresentedCards().map(d => (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "")).join("/");
-        setText("deckInfo", playersCountRoom + "P (" + (playersCountRoom === 2 ? 54 : 108) + ") • ጆከር: ★ " + cfg.colorLabel + " " + cfg.rankLabel + " • JK=" + (repText || "-"));
+      function renderAll(skipAutoSort) {
+        const cfg = getJokerConfig();
+        setText("deckInfo", (currentRoom ? safeNum(currentRoom.max_players, 2) : playerCount) + "P (" + ((currentRoom ? safeNum(currentRoom.max_players, 2) : playerCount) === 2 ? 54 : 108) + ") • ጆከር: ★ " + cfg.colorLabel + " " + cfg.rankLabel + " • JK=K♣/2♣");
         setText("openStatus", safeNum(totalOpenedPoints, 0) + "/41 (" + safeNum(openedTrisCount, 0) + "/3 ትሪስ)");
-        renderPlayersStrip(); renderOpponentTopArc(); renderMelds(); renderPiles(); renderHand();
-        const det = detectRunsAndSets(myHand); renderDetectedGroups(det.groups); window.updateSelectedPointsText();
+        renderPlayersStrip(); renderOpponentTopArc(); renderTableMelds(); renderCenterPiles();
+        if (!skipAutoSort) autoArrangeHand(true); else { renderDetectedGroups(detectRunsAndSets(myHand).groups); renderHand(); window.updateSelectedPointsText(); }
         syncActionButtons(); syncDrawStatusText(); renderChatUI(); renderEndGameOverlay();
-        if (!silent) scheduleBotTurnIfNeeded();
       }
 
-      saveAndRenderStats(); initBotDifficultyUI(); renderSoundToggleUI(); refreshBadge(); renderOnlinePresenceUsers(); renderRooms(); renderChatUI();
-      startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); startReconnectWatchdog();
-      announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB();
+      function initApp() {
+        saveAndRenderStats(); initBotDifficultyUI(); renderSoundToggleUI(); refreshBadge(); renderPrivateInviteBox();
+        startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); startReconnectWatchdog();
+        announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB();
+      }
+      initApp();
     })();
   </script>
 </body>
