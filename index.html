@@ -23,8 +23,8 @@
       --text-muted: #9bc2ae;
       --panel-bg: rgba(8, 30, 21, 0.94);
       --panel-border: rgba(245, 197, 66, 0.28);
-      --card-w: 54px;
-      --card-h: 82px;
+      --card-w: 50px;
+      --card-h: 76px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -142,7 +142,7 @@
       background-size: 88px 88px, 100% 100%;
     }
 
-    .table-top-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; background: rgba(6, 28, 17, 0.86); border-bottom: 1px solid rgba(255, 255, 255, 0.12); flex-shrink: 0; z-index: 15; }
+    .table-top-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; background: rgba(6, 28, 17, 0.88); border-bottom: 1px solid rgba(255, 255, 255, 0.12); flex-shrink: 0; z-index: 15; }
     .hud-left-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
     .hud-tag-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 2px 8px; font-size: 9px; font-weight: 800; color: #f4fbf7; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hud-right-grid { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; flex-shrink: 0; }
@@ -150,11 +150,11 @@
     .hud-chip-btn.gold-outline { color: var(--gold); border-color: rgba(245, 197, 66, 0.45); background: rgba(245, 197, 66, 0.08); }
     .hud-chip-btn.danger { color: #fecaca; background: rgba(185, 28, 28, 0.55); border-color: rgba(248, 113, 113, 0.8); }
 
-    .players-strip { display: flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 3px 8px; flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; z-index: 6; background: rgba(0, 0, 0, 0.14); }
+    .players-strip { display: flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 3px 8px; flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; z-index: 6; background: rgba(0, 0, 0, 0.16); }
     .seat-tag { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 2px 9px; font-size: 9.5px; font-weight: 800; color: #d8efe3; white-space: nowrap; flex-shrink: 0; }
     .seat-tag.active-turn { background: rgba(245, 197, 66, 0.2); border-color: var(--gold); color: var(--gold); }
 
-    .melds-box-panel { width: 100%; min-height: 0; max-height: 54px; background: rgba(0, 0, 0, 0.18); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 3px 8px; display: flex; align-items: center; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
+    .melds-box-panel { width: 100%; min-height: 0; max-height: 52px; background: rgba(0, 0, 0, 0.18); border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 3px 8px; display: flex; align-items: center; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
     .melds-box-panel:empty { display: none; }
     .melds-container { width: 100%; display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 6px; }
     .meld-chip { display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(245, 197, 66, 0.42); border-radius: 6px; padding: 2px 5px; flex-shrink: 0; }
@@ -162,16 +162,16 @@
     .meld-chip .card.mini:first-child { margin-left: 0; }
 
     .felt-arena {
-      flex: 1; min-height: 170px; width: 100%; padding: 6px 8px 0;
+      flex: 1; min-height: 155px; width: 100%; padding: 6px 8px 4px;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       position: relative; overflow: visible;
     }
 
     .opponent-arc-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; z-index: 6; width: 100%; }
     .opponent-top-label { font-size: 10.5px; font-weight: 800; color: #e8f8ef; margin-bottom: 4px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); white-space: nowrap; }
-    .opponent-arc-row { position: relative; width: 100%; max-width: 390px; height: 64px; display: flex; align-items: center; justify-content: center; }
+    .opponent-arc-row { position: relative; width: 100%; max-width: 390px; height: 60px; display: flex; align-items: center; justify-content: center; }
     .opp-back-card {
-      position: absolute; width: 34px; height: 52px; border-radius: 6px;
+      position: absolute; width: 32px; height: 48px; border-radius: 6px;
       border: 1.5px solid rgba(219, 234, 254, 0.72);
       background: repeating-linear-gradient(45deg, #2563eb, #2563eb 3.5px, #1d4ed8 3.5px, #1d4ed8 7px);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42); transform-origin: center -68px;
@@ -179,9 +179,9 @@
 
     .center-piles-stage { display: flex; align-items: flex-start; justify-content: center; gap: 34px; z-index: 8; margin: auto 0; }
     .deck-with-turned-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .deck-turned-composite { position: relative; width: 88px; height: 98px; display: flex; align-items: center; justify-content: flex-end; }
+    .deck-turned-composite { position: relative; width: 86px; height: 94px; display: flex; align-items: center; justify-content: flex-end; }
     .turned-under-card {
-      position: absolute; left: 2px; top: 8px; width: 58px; height: 84px; border-radius: 8px;
+      position: absolute; left: 2px; top: 8px; width: 56px; height: 80px; border-radius: 8px;
       background: var(--card-bg); border: 1px solid var(--card-border);
       box-shadow: 0 5px 12px rgba(0, 0, 0, 0.42); transform: rotate(-10deg); transform-origin: center bottom;
       display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
@@ -192,7 +192,7 @@
     .turned-under-center { align-self: center; font-size: 19px; line-height: 1; margin-bottom: 12px; }
 
     .pile-back {
-      position: relative; z-index: 2; width: 64px; height: 92px; border-radius: 9px;
+      position: relative; z-index: 2; width: 62px; height: 88px; border-radius: 9px;
       background: repeating-linear-gradient(45deg, #2563eb, #2563eb 5px, #1d4ed8 5px, #1d4ed8 10px);
       border: 1.5px solid rgba(255, 255, 255, 0.88);
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.52);
@@ -206,10 +206,10 @@
     }
 
     .discard-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .discard-stack-slot { position: relative; width: 68px; height: 98px; display: flex; align-items: center; justify-content: center; }
-    .discard-stack-slot .card { width: 64px; height: 92px; }
+    .discard-stack-slot { position: relative; width: 66px; height: 94px; display: flex; align-items: center; justify-content: center; }
+    .discard-stack-slot .card { width: 62px; height: 88px; }
     .pile-empty {
-      width: 64px; height: 92px; border-radius: 9px;
+      width: 62px; height: 88px; border-radius: 9px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.18);
       display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.55);
@@ -229,20 +229,21 @@
 
     .player-dock {
       position: relative; width: 100%;
-      background: transparent; border: none; border-radius: 0; box-shadow: none;
-      padding: 0 2px 6px;
+      background: linear-gradient(180deg, rgba(6, 36, 20, 0) 0%, rgba(5, 28, 16, 0.62) 45%, rgba(4, 22, 13, 0.85) 100%);
+      border: none; border-radius: 0; box-shadow: none;
+      padding: 4px 4px 8px;
       display: flex; flex-direction: column; align-items: center; gap: 4px;
       z-index: 15; flex-shrink: 0; overflow: visible;
     }
 
-    .dock-top-controls { width: 100%; max-width: 480px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; margin-top: 2px; z-index: 20; }
+    .dock-top-controls { width: 100%; max-width: 490px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; margin-top: 2px; z-index: 30; }
     .selected-count-label { display: none; }
     .action-bar { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: nowrap; }
 
     .act-btn {
-      border: 1px solid rgba(134, 239, 172, 0.35); border-radius: 999px; padding: 5px 10px;
-      font-size: 9.5px; font-weight: 900; color: #ecfdf5; text-align: center; white-space: nowrap;
-      background: rgba(16, 122, 68, 0.88); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(134, 239, 172, 0.35); border-radius: 999px; padding: 6px 10px;
+      font-size: 10px; font-weight: 900; color: #ecfdf5; text-align: center; white-space: nowrap;
+      background: rgba(16, 122, 68, 0.92); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
     }
     .act-btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .act-sort { background: #16a34a; }
@@ -252,8 +253,27 @@
     .act-swap { background: #0f766e; }
     .act-discard { background: #b91c1c; }
 
-    .hand-row { position: relative; width: 100%; height: 110px; display: block; overflow: visible; padding: 0; background: transparent; }
-    .hand-row .card.hand-card { height: var(--card-h); flex: 0 0 auto; touch-action: none; }
+    /* 14ቱም ካርዶች በንጹህ የኦቫል ከርቭ (arc) ፊት ለፊት እንዲታዩ */
+    .hand-row {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 124px;
+      display: block;
+      overflow: visible;
+      padding: 0;
+      background: transparent;
+    }
+    .hand-row .card.hand-card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--card-w);
+      height: var(--card-h);
+      flex: 0 0 auto;
+      touch-action: none;
+      transform-origin: 50% 185%;
+    }
 
     .card { position: relative; width: var(--card-w); height: var(--card-h); border-radius: 8px; background: var(--card-bg); border: 1px solid var(--card-border); color: var(--ink-dark); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45); flex-shrink: 0; overflow: hidden; transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
     .card.red { color: var(--crimson); }
@@ -267,18 +287,18 @@
     .laid-off-pill { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); background: rgba(194, 65, 12, 0.95); color: #fff; font-size: 7px; font-weight: 900; padding: 0 4px; border-radius: 4px; z-index: 5; pointer-events: none; line-height: 1.25; }
     .drawn-new-pill { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); background: rgba(21, 128, 61, 0.95); color: #ecfdf5; font-size: 7px; font-weight: 900; padding: 0 4px; border-radius: 4px; z-index: 5; pointer-events: none; line-height: 1.25; }
 
-    .corner-tl { position: absolute; top: 2.5px; left: 3.5px; display: flex; flex-direction: column; align-items: center; line-height: 1; z-index: 3; }
-    .corner-br { position: absolute; bottom: 2.5px; right: 3.5px; display: flex; flex-direction: column; align-items: center; line-height: 1; transform: rotate(180deg); z-index: 3; }
-    .c-rank { font-size: 11px; font-weight: 900; letter-spacing: -0.4px; }
-    .c-suit { font-size: 9.5px; line-height: 1; margin-top: 0.5px; }
+    .corner-tl { position: absolute; top: 2px; left: 3px; display: flex; flex-direction: column; align-items: center; line-height: 1; z-index: 3; }
+    .corner-br { position: absolute; bottom: 2px; right: 3px; display: flex; flex-direction: column; align-items: center; line-height: 1; transform: rotate(180deg); z-index: 3; }
+    .c-rank { font-size: 10.5px; font-weight: 900; letter-spacing: -0.4px; }
+    .c-suit { font-size: 9px; line-height: 1; margin-top: 0.5px; }
 
     .clean-center-wrap, .joker-center-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; z-index: 2; }
-    .clean-center-suit { font-size: 19px; line-height: 1; }
+    .clean-center-suit { font-size: 18px; line-height: 1; }
     .real-joker-crown { font-size: 13px; line-height: 1; }
     .real-joker-word { font-size: 7.5px; font-weight: 900; color: #78350f; letter-spacing: 0.3px; margin-top: 1px; }
     .joker-badge-star { position: absolute; top: 1.5px; right: 2px; font-size: 9px; line-height: 1; color: #d97706; font-weight: 900; z-index: 4; text-shadow: 0 0 3px rgba(255, 255, 255, 0.9); }
 
-    .court-frame { position: absolute; top: 12px; bottom: 12px; left: 8px; right: 8px; border: 1px solid rgba(180, 145, 70, 0.55); border-radius: 3px; overflow: hidden; background: #fffdf7; z-index: 1; }
+    .court-frame { position: absolute; top: 12px; bottom: 12px; left: 7px; right: 7px; border: 1px solid rgba(180, 145, 70, 0.55); border-radius: 3px; overflow: hidden; background: #fffdf7; z-index: 1; }
     .court-frame svg { width: 100%; height: 100%; display: block; }
 
     .card.mini .corner-tl { top: 1px; left: 2px; }
@@ -291,7 +311,7 @@
     .card.mini .joker-badge-star { font-size: 7.5px; top: 1px; right: 1.5px; }
     .card.mini .court-frame { top: 8px; bottom: 8px; left: 6px; right: 6px; }
 
-    .card.hand-card { transform-origin: center 195%; cursor: grab; }
+    .card.hand-card { cursor: grab; }
     .card.hand-card:active { cursor: grabbing; }
     .card.hand-card.selected { box-shadow: 0 0 0 2px var(--gold), 0 14px 24px rgba(0, 0, 0, 0.72); }
 
@@ -2909,7 +2929,7 @@
         topLabel.textContent = labelText; arcRow.innerHTML = "";
         const maxVisual = Math.min(countToShow, 14);
         const rowW = Math.max(240, arcRow.clientWidth || 350);
-        const cardW = 34;
+        const cardW = 32;
         const step = maxVisual > 1 ? Math.min(22, (rowW - cardW - 12) / (maxVisual - 1)) : 0;
         const totalSpan = (maxVisual - 1) * step + cardW;
         const startLeft = (rowW - totalSpan) / 2;
@@ -2918,7 +2938,7 @@
           const mid = (maxVisual - 1) / 2, norm = mid > 0 ? (i - mid) / mid : 0;
           const cardEl = document.createElement("div"); cardEl.className = "opp-back-card";
           cardEl.style.left = (startLeft + i * step).toFixed(1) + "px";
-          cardEl.style.top = ((1 - Math.pow(norm, 2)) * 16).toFixed(1) + "px";
+          cardEl.style.top = ((1 - Math.pow(norm, 2)) * 14).toFixed(1) + "px";
           cardEl.style.transform = "rotate(" + (norm * 16).toFixed(1) + "deg)";
           cardEl.style.zIndex = String(i + 1);
           arcRow.appendChild(cardEl);
@@ -2926,202 +2946,223 @@
       }
 
       function renderCourtArtwork(card, isMini) {
-        const isRed = isRedSuit(card.suit, card), ink = isRed ? "#c82828" : "#15221b", accent = isRed ? "#e07a2a" : "#2563eb", sym = suitSym[card.suit] || "♠";
-        const frame = document.createElement("div"); frame.className = "court-frame";
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("viewBox", "0 0 60 80");
-        svg.innerHTML = '<rect x="2" y="2" width="56" height="76" rx="2" fill="#fffdf7" stroke="' + accent + '" stroke-width="1.2" opacity="0.55"/><circle cx="30" cy="40" r="14" fill="' + accent + '" opacity="0.14"/><path d="M18 58 Q30 42 42 58 Z" fill="' + ink + '" opacity="0.72"/><circle cx="30" cy="31" r="7.5" fill="' + ink + '" opacity="0.78"/><text x="30" y="18" text-anchor="middle" font-size="11" fill="' + accent + '">' + sym + '</text>' + (isMini ? "" : '<text x="30" y="72" text-anchor="middle" font-size="9" font-weight="800" fill="' + ink + '">' + (rankSym[card.rank] || card.rank) + "</text>");
-        frame.appendChild(svg); return frame;
+        const eff = getEffectiveCardIdentity(card), isRed = isRedSuit(eff.suit, card), stroke = isRed ? "#c92a2a" : "#18241e", gold = "#c79316", rank = eff.rank;
+        const crown = rank === 13 ? '<path d="M10 22 L13 11 L21 17 L26 8 L31 17 L39 11 L42 22 Z" fill="' + gold + '" stroke="' + stroke + '" stroke-width="1.4"/>' : (rank === 12 ? '<circle cx="26" cy="14" r="5" fill="' + gold + '" stroke="' + stroke + '" stroke-width="1.3"/><path d="M14 23 Q26 17 38 23 Z" fill="' + gold + '" stroke="' + stroke + '" stroke-width="1.2"/>' : '<path d="M13 18 Q26 9 39 18 L35 23 L17 23 Z" fill="' + gold + '" stroke="' + stroke + '" stroke-width="1.2"/>');
+        return '<div class="court-frame"><svg viewBox="0 0 52 78" preserveAspectRatio="none"><rect x="2" y="2" width="48" height="74" rx="2" fill="none" stroke="' + stroke + '" stroke-width="1.2"/>' + crown + '<ellipse cx="26" cy="40" rx="11" ry="15" fill="none" stroke="' + stroke + '" stroke-width="1.3"/><text x="26" y="47" text-anchor="middle" font-size="18" font-weight="900" fill="' + stroke + '">' + (rankSym[rank] || rank) + '</text>' + (isMini ? "" : '<text x="11" y="68" font-size="10" font-weight="800" fill="' + stroke + '">' + (suitSym[eff.suit] || "") + '</text><text x="41" y="68" text-anchor="end" font-size="10" font-weight="800" fill="' + stroke + '">' + (suitSym[eff.suit] || "") + '</text>') + "</svg></div>";
       }
 
-      function renderCardEl(card, isMini) {
-        const realJk = isRealJoker(card), isStarJk = !realJk && isJokerCard(card), isRed = isRedSuit(card.suit, card);
-        const isCourt = !realJk && (card.rank === 11 || card.rank === 12 || card.rank === 13);
-        const el = document.createElement("div");
-        el.className = "card " + (realJk ? "real-joker-card " : (isStarJk ? "joker-card " : "")) + (isRed ? "red " : "black ") + (isMini ? "mini" : "");
-        const rankTxt = cardRankText(card), suitTxt = cardSuitText(card);
-
-        const tl = document.createElement("div"); tl.className = "corner-tl";
-        tl.innerHTML = '<span class="c-rank">' + escapeHTML(rankTxt) + '</span><span class="c-suit">' + escapeHTML(suitTxt) + "</span>";
-        el.appendChild(tl);
-
-        const br = document.createElement("div"); br.className = "corner-br";
-        br.innerHTML = '<span class="c-rank">' + escapeHTML(rankTxt) + '</span><span class="c-suit">' + escapeHTML(suitTxt) + "</span>";
-        el.appendChild(br);
-
-        if (isCourt) el.appendChild(renderCourtArtwork(card, isMini));
-        else if (realJk) { const jw = document.createElement("div"); jw.className = "joker-center-wrap"; jw.innerHTML = '<span class="real-joker-crown">👑</span><span class="real-joker-word">JK</span>'; el.appendChild(jw); }
-        else { const cw = document.createElement("div"); cw.className = "clean-center-wrap"; cw.innerHTML = '<span class="clean-center-suit">' + escapeHTML(suitTxt) + "</span>"; el.appendChild(cw); }
-
-        if (isStarJk) { const st = document.createElement("span"); st.className = "joker-badge-star"; st.textContent = "★"; el.appendChild(st); }
-        return el;
+      function renderCardEl(card, extraClass) {
+        const div = document.createElement("div"), realJk = isRealJoker(card), isDesigJk = !realJk && isDesignatedJokerCard(card);
+        const isLaidOff = isCardLaidOff(card), isDrawnNew = Boolean(card && card.id && lastDrawnEdgeCardId === card.id && !isLaidOff);
+        const eff = getEffectiveCardIdentity(card), isRed = realJk ? card.joker_color === "red" : isRedSuit(eff.suit, card);
+        div.className = "card " + (realJk ? "real-joker-card " : (isDesigJk ? "joker-card " : "")) + (isRed ? "red" : "black") + (isLaidOff ? " laid-off-locked" : "") + (isDrawnNew ? " drawn-edge-badge" : "") + (extraClass ? " " + extraClass : "");
+        const rTxt = realJk ? "JK" : (rankSym[eff.rank] || eff.rank), sTxt = realJk ? (card.joker_color === "red" ? "♥/♦" : "♠/♣") : (suitSym[eff.suit] || "");
+        let centerHtml = "";
+        if (realJk) {
+          const proxy = card && card.jk_cargo_proxy;
+          const proxyText = proxy && proxy.suit && proxy.rank ? ((rankSym[proxy.rank] || proxy.rank) + (suitSym[proxy.suit] || "")) : "";
+          centerHtml = '<div class="joker-center-wrap"><span class="real-joker-crown">👑</span><span class="real-joker-word">' + escapeHTML(proxyText || "JK") + "</span></div>";
+        } else if (eff.rank >= 11 && eff.rank <= 13) centerHtml = renderCourtArtwork(card, false);
+        else centerHtml = '<div class="clean-center-wrap"><span class="clean-center-suit">' + escapeHTML(sTxt) + "</span></div>";
+        const starBadge = isDesigJk ? '<div class="joker-badge-star">★</div>' : "";
+        const bottomBadge = isLaidOff ? '<div class="laid-off-pill">ገቢ</div>' : (isDrawnNew ? '<div class="drawn-new-pill">አዲስ</div>' : "");
+        div.innerHTML = '<div class="corner-tl"><span class="c-rank">' + escapeHTML(rTxt) + '</span><span class="c-suit">' + escapeHTML(sTxt) + "</span></div>" + starBadge + centerHtml + bottomBadge + '<div class="corner-br"><span class="c-rank">' + escapeHTML(rTxt) + '</span><span class="c-suit">' + escapeHTML(sTxt) + "</span></div>";
+        return div;
       }
 
-      function renderMiniCardEl(card, extraClass) { const el = renderCardEl(card, true); el.className += " " + (extraClass || ""); return el; }
+      function renderMiniCardEl(card, extraClass) {
+        const div = document.createElement("div"), realJk = isRealJoker(card), isDesigJk = !realJk && isDesignatedJokerCard(card);
+        const eff = getEffectiveCardIdentity(card), isRed = realJk ? card.joker_color === "red" : isRedSuit(eff.suit, card);
+        div.className = "card mini " + (realJk ? "real-joker-card " : (isDesigJk ? "joker-card " : "")) + (isRed ? "red" : "black") + (extraClass ? " " + extraClass : "");
+        const rTxt = realJk ? "JK" : (rankSym[eff.rank] || eff.rank), sTxt = realJk ? (card.joker_color === "red" ? "♥/♦" : "♠/♣") : (suitSym[eff.suit] || "");
+        let centerHtml = realJk ? '<div class="joker-center-wrap"><span class="real-joker-crown">👑</span><span class="real-joker-word">JK</span></div>' : ((eff.rank >= 11 && eff.rank <= 13) ? renderCourtArtwork(card, true) : '<div class="clean-center-wrap"><span class="clean-center-suit">' + escapeHTML(sTxt) + "</span></div>");
+        const starBadge = isDesigJk ? '<div class="joker-badge-star">★</div>' : "";
+        div.innerHTML = '<div class="corner-tl"><span class="c-rank">' + escapeHTML(rTxt) + '</span><span class="c-suit">' + escapeHTML(sTxt) + "</span></div>" + starBadge + centerHtml + '<div class="corner-br"><span class="c-rank">' + escapeHTML(rTxt) + '</span><span class="c-suit">' + escapeHTML(sTxt) + "</span></div>";
+        return div;
+      }
 
       function renderTurnedCardUnderDeck() {
-        const box = document.getElementById("turnedJokerCard"); if (!box) return;
-        const cfg = getJokerConfig(), t = cfg.turnedCard, isRed = isRedSuit(t.suit), sym = suitSym[t.suit] || "♣", rk = rankSym[t.rank] || String(t.rank);
-        box.className = "turned-under-card " + (isRed ? "red" : "black");
-        box.innerHTML = '<div class="turned-under-corner"><span>' + escapeHTML(rk) + '</span><span>' + escapeHTML(sym) + '</span></div><span class="turned-under-center">' + escapeHTML(sym) + "</span>";
-      }
-
-      function renderDiscardPile() {
-        const slot = document.getElementById("discardStackSlot"); if (!slot) return; slot.innerHTML = "";
-        const disc = (gameState && Array.isArray(gameState.discard_pile)) ? gameState.discard_pile : [];
-        if (!disc.length) { slot.innerHTML = '<div class="pile-empty" id="discardTop">ባዶ</div>'; return; }
-        const topCard = disc[disc.length - 1], topEl = renderCardEl(topCard, false);
-        topEl.id = "discardTop"; topEl.style.width = "64px"; topEl.style.height = "92px"; topEl.style.zIndex = "3";
-        if (isCardLaidOff(topCard)) {
-          topEl.classList.add("laid-off-locked");
-          const pill = document.createElement("span"); pill.className = "laid-off-pill"; pill.textContent = "ገቢ"; topEl.appendChild(pill);
-        }
-        slot.appendChild(topEl);
+        const el = document.getElementById("turnedJokerCard"); if (!el) return;
+        const turned = normalizeTurnedCard(gameState && gameState.turned_card), isRed = isRedSuit(turned.suit), rTxt = rankSym[turned.rank] || String(turned.rank), sTxt = suitSym[turned.suit] || "♣";
+        el.className = "turned-under-card " + (isRed ? "red" : "black");
+        el.innerHTML = '<div class="turned-under-corner"><span>' + escapeHTML(rTxt) + '</span><span>' + escapeHTML(sTxt) + '</span></div><span class="turned-under-center">' + escapeHTML(sTxt) + "</span>";
       }
 
       function renderPlayersStrip() {
         const strip = document.getElementById("playersStrip"); if (!strip) return; strip.innerHTML = "";
         getOrderedPlayers().forEach(p => {
-          const tag = document.createElement("span"), isTurn = gameState && gameState.current_turn_key === p.player_key, hCount = Array.isArray(p.hand) ? p.hand.length : 0;
-          tag.className = "seat-tag" + (isTurn ? " active-turn" : "");
-          tag.textContent = (isTurn ? "▶ " : "") + p.display_name + " (" + hCount + ")";
+          const isTurn = gameState && gameState.current_turn_key === p.player_key, isMe = p.player_key === myPlayerKey;
+          const handLen = isMe ? myHand.length : (Array.isArray(p.hand) ? p.hand.length : 13);
+          const tag = document.createElement("div"); tag.className = "seat-tag" + (isTurn ? " active-turn" : "");
+          tag.textContent = (isTurn ? "▶ " : "") + p.display_name + " (" + handLen + ")";
           strip.appendChild(tag);
         });
       }
 
       function renderMelds() {
         const box = document.getElementById("meldsContainer"); if (!box) return; box.innerHTML = "";
-        const melds = (gameState && Array.isArray(gameState.table_melds)) ? gameState.table_melds : [];
-        melds.forEach(m => {
-          const chip = document.createElement("div"); chip.className = "meld-chip";
-          (m.cards || []).forEach(c => chip.appendChild(renderMiniCardEl(c, "")));
-          box.appendChild(chip);
-        });
+        const melds = Array.isArray(gameState && gameState.table_melds) ? gameState.table_melds : [];
+        melds.forEach(m => { const chip = document.createElement("div"); chip.className = "meld-chip"; (m.cards || []).forEach(c => chip.appendChild(renderMiniCardEl(c, ""))); box.appendChild(chip); });
       }
 
-      function renderHand() {
-        const row = document.getElementById("handRow"); if (!row) return;
-        row.innerHTML = "";
-        const n = myHand.length;
-        if (!n) return;
+      function renderCenterPiles() {
+        const deckEl = document.getElementById("deckCount"), slot = document.getElementById("discardStackSlot");
+        const pile = Array.isArray(gameState && gameState.draw_pile) ? gameState.draw_pile : [], disc = Array.isArray(gameState && gameState.discard_pile) ? gameState.discard_pile : [];
+        if (deckEl) deckEl.textContent = String(pile.length);
+        renderTurnedCardUnderDeck();
+        const cfg = getJokerConfig();
+        setText("jokerDirectionBadge", cfg.direction);
+        setText("deckInfo", (currentRoom ? currentRoom.max_players : playerCount) + "P (" + (safeNum(currentRoom && currentRoom.max_players, playerCount) === 2 ? 54 : 108) + ") • ጆከር: ★ " + cfg.colorLabel + " " + cfg.rankLabel + " • JK=" + (getJkRepresentedCards().map(d => (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "")).join("/") || "-"));
+        if (!slot) return;
+        if (!disc.length) { slot.innerHTML = '<div class="pile-empty" id="discardTop">ባዶ</div>'; return; }
+        const topCard = disc[disc.length - 1]; slot.innerHTML = "";
+        const topEl = renderCardEl(topCard, "discard-top-card");
+        topEl.onclick = ev => { ev.stopPropagation(); window.drawFromDiscard(); };
+        slot.appendChild(topEl);
+      }
 
-        const rowW = Math.max(240, row.clientWidth || 350);
-        const cardW = 54, cardH = 82;
-        const maxSpan = rowW - 14;
-        const rawStep = n > 1 ? (maxSpan - cardW) / (n - 1) : 0;
-        const step = n > 1 ? Math.max(18, Math.min(31, rawStep)) : 0;
-        const totalSpan = (n - 1) * step + cardW;
-        const startLeft = Math.max(4, (rowW - totalSpan) / 2);
+      function attachCardDragAndTap(el, card, index) {
+        let pointerId = null, startX = 0, startY = 0, moved = false, dragActive = false, baseX = 0, baseY = 0, baseRot = 0;
+        const handRow = document.getElementById("handRow");
 
-        const posList = [];
-        for (let i = 0; i < n; i++) {
-          const mid = (n - 1) / 2, norm = mid > 0 ? (i - mid) / mid : 0;
-          const baseLeft = startLeft + i * step;
-          const baseTop = 18 + Math.pow(norm, 2) * 10;
-          const baseRot = norm * 6.5;
-          posList.push({ left: baseLeft, top: baseTop, rot: baseRot, z: i + 1 });
-        }
+        el.addEventListener("pointerdown", e => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+          pointerId = e.pointerId; startX = e.clientX; startY = e.clientY; moved = false; dragActive = false;
+          baseX = parseFloat(el.dataset.baseX || "0") || 0;
+          baseY = parseFloat(el.dataset.baseY || "0") || 0;
+          baseRot = parseFloat(el.dataset.baseRot || "0") || 0;
+          try { el.setPointerCapture(pointerId); } catch (err) {}
+        });
 
-        function applyCardVisual(el, idx, isSel, dragOffsetX, dragOffsetY) {
-          const p = posList[idx] || { left: 4, top: 18, rot: 0, z: idx + 1 };
-          const dx = dragOffsetX || 0, dy = dragOffsetY || 0;
-          const lift = isSel ? -16 : 0;
-          el.style.left = (p.left + dx).toFixed(1) + "px";
-          el.style.top = (p.top + lift + dy).toFixed(1) + "px";
-          el.style.transform = "rotate(" + (p.rot + (dx * 0.04)).toFixed(2) + "deg)";
-          el.style.zIndex = (dx !== 0 || dy !== 0) ? "260" : (isSel ? String(120 + idx) : String(p.z));
-        }
-
-        myHand.forEach((card, idx) => {
-          const el = renderCardEl(card, false);
-          el.classList.add("hand-card");
-          const isSel = selectedIds.has(card.id);
-          if (isSel) el.classList.add("selected");
-
-          const isLaidOff = isCardLaidOff(card);
-          if (isLaidOff) {
-            el.classList.add("laid-off-locked");
-            const pTag = document.createElement("span"); pTag.className = "laid-off-pill"; pTag.textContent = "ገቢ"; el.appendChild(pTag);
-          } else if (lastDrawnEdgeCardId && card.id === lastDrawnEdgeCardId && idx === myHand.length - 1) {
-            el.classList.add("drawn-edge-badge");
-            const nTag = document.createElement("span"); nTag.className = "drawn-new-pill"; nTag.textContent = "አዲስ"; el.appendChild(nTag);
+        el.addEventListener("pointermove", e => {
+          if (pointerId !== e.pointerId) return;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) > 7) {
+            moved = true; dragActive = true;
+            el.classList.add("dragging-card");
           }
+          if (!dragActive) return;
+          e.preventDefault();
+          el.style.transform = `translate3d(${(baseX + dx).toFixed(1)}px, ${(baseY + dy).toFixed(1)}px, 0) rotate(${(baseRot * 0.35).toFixed(1)}deg) scale(1.06)`;
+        });
 
-          applyCardVisual(el, idx, isSel, 0, 0);
+        function finishPointer(e) {
+          if (pointerId !== e.pointerId) return;
+          pointerId = null;
+          try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+          el.classList.remove("dragging-card");
 
-          let pointerDown = false, dragging = false, startX = 0, startY = 0, currentIdx = idx, activePointerId = null;
-
-          const finishPointer = (ev) => {
-            if (!pointerDown) return;
-            if (activePointerId !== null && ev && ev.pointerId !== undefined && ev.pointerId !== activePointerId) return;
-            pointerDown = false; activePointerId = null;
-            el.classList.remove("dragging-card");
-            try { el.releasePointerCapture(ev.pointerId); } catch (e) {}
-
-            if (!dragging) {
-              if (selectedIds.has(card.id)) selectedIds.delete(card.id);
-              else selectedIds.add(card.id);
+          if (dragActive && handRow) {
+            const rect = handRow.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            const total = Math.max(1, myHand.length);
+            const cardW = el.offsetWidth || 50;
+            const span = Math.max(1, rect.width - cardW);
+            const ratio = Math.max(0, Math.min(1, (relX - cardW * 0.5) / span));
+            const targetIndex = Math.max(0, Math.min(total - 1, Math.round(ratio * (total - 1))));
+            const currentIdx = myHand.findIndex(c => c.id === card.id);
+            if (currentIdx !== -1 && targetIndex !== currentIdx) {
+              const copy = myHand.slice(), [moving] = copy.splice(currentIdx, 1);
+              copy.splice(targetIndex, 0, moving);
+              myHand = copy;
+              const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
+              if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
               renderHand();
-              window.updateSelectedPointsText();
               return;
             }
+          }
 
-            dragging = false;
-            const moved = myHand.splice(currentIdx, 1)[0];
-            myHand.splice(currentIdx, 0, moved);
-            const myIdx = roomPlayers.findIndex(p => p.player_key === myPlayerKey);
-            if (myIdx !== -1) roomPlayers[myIdx] = Object.assign({}, roomPlayers[myIdx], { hand: myHand.slice() });
+          renderHand();
+          if (!moved) {
+            if (selectedIds.has(card.id)) selectedIds.delete(card.id);
+            else selectedIds.add(card.id);
             renderHand();
             window.updateSelectedPointsText();
-          };
+          }
+        }
 
-          el.addEventListener("pointerdown", (ev) => {
-            if (ev.button !== undefined && ev.button !== 0 && ev.pointerType === "mouse") return;
-            pointerDown = true; dragging = false; activePointerId = ev.pointerId;
-            startX = ev.clientX; startY = ev.clientY; currentIdx = idx;
-            try { el.setPointerCapture(ev.pointerId); } catch (e) {}
-          });
+        el.addEventListener("pointerup", finishPointer);
+        el.addEventListener("pointercancel", finishPointer);
+      }
 
-          el.addEventListener("pointermove", (ev) => {
-            if (!pointerDown || ev.pointerId !== activePointerId) return;
-            const dx = ev.clientX - startX, dy = ev.clientY - startY;
-            if (!dragging && Math.hypot(dx, dy) > 8) { dragging = true; el.classList.add("dragging-card"); }
-            if (!dragging) return;
+      /* 14ቱም ካርዶች በንጹህ የኦቫል ከርቭ (arc/fan) ፊት ለፊት እንዲታዩ */
+      function renderHand() {
+        const row = document.getElementById("handRow");
+        if (!row) return;
+        row.innerHTML = "";
 
-            applyCardVisual(el, currentIdx, selectedIds.has(card.id), dx, dy);
+        const total = myHand.length;
+        if (!total) return;
 
-            const targetSlot = Math.max(0, Math.min(myHand.length - 1, Math.round(idx + dx / Math.max(18, step))));
-            if (targetSlot !== currentIdx) {
-              const moved = myHand.splice(currentIdx, 1)[0];
-              myHand.splice(targetSlot, 0, moved);
-              currentIdx = targetSlot;
-            }
-          });
+        const rowW = Math.max(280, row.clientWidth || window.innerWidth - 16);
+        const cardW = Math.max(40, Math.min(54, Math.floor((rowW - 12) / Math.max(10, Math.min(total, 13)) * 1.45)));
+        const cardH = Math.round(cardW * 1.48);
+        row.style.setProperty("--card-w", cardW + "px");
+        row.style.setProperty("--card-h", cardH + "px");
+        row.style.height = (cardH + 46) + "px";
 
-          el.addEventListener("pointerup", finishPointer);
-          el.addEventListener("pointercancel", finishPointer);
+        const maxUsableWidth = Math.max(180, rowW - cardW - 8);
+        const idealStep = total > 1 ? maxUsableWidth / (total - 1) : 0;
+        const step = total > 1 ? Math.max(14, Math.min(32, idealStep)) : 0;
+        const spanWidth = (total - 1) * step;
+        const startX = (rowW - cardW - spanWidth) / 2;
 
+        const maxAngleDeg = total <= 5 ? 6 : (total <= 9 ? 11 : 15);
+        const curveDropPx = total <= 4 ? 0 : Math.min(20, 8 + total * 0.9);
+
+        myHand.forEach((card, idx) => {
+          const el = renderCardEl(card, "hand-card");
+          const isSelected = selectedIds.has(card.id);
+          const mid = (total - 1) / 2;
+          const norm = mid > 0 ? (idx - mid) / mid : 0; // -1 .. +1
+          const baseX = startX + idx * step;
+          const arcDrop = Math.pow(norm, 2) * curveDropPx;
+          const liftY = isSelected ? -24 : 0;
+          const baseY = 24 + arcDrop + liftY;
+          const baseRot = norm * maxAngleDeg;
+
+          el.dataset.baseX = String(baseX);
+          el.dataset.baseY = String(baseY);
+          el.dataset.baseRot = String(baseRot);
+          el.style.zIndex = String(isSelected ? 150 + idx : 20 + idx);
+          el.style.transform = `translate3d(${baseX.toFixed(1)}px, ${baseY.toFixed(1)}px, 0) rotate(${baseRot.toFixed(1)}deg)`;
+
+          if (isSelected) el.classList.add("selected");
+          attachCardDragAndTap(el, card, idx);
           row.appendChild(el);
         });
       }
 
       function renderAll(skipAutoSort) {
-        if (!gameState) return;
-        const cfg = getJokerConfig(), maxP = safeNum(currentRoom && currentRoom.max_players, 2), deckTotal = maxP === 2 ? 54 : 108;
-        const repText = getJkRepresentedCards().map(d => (rankSym[d.rank] || d.rank) + (suitSym[d.suit] || "")).join("/");
-        setText("deckInfo", maxP + "P (" + deckTotal + ") • ጆከር: ★ " + cfg.colorLabel + " " + cfg.rankLabel + " • JK=" + (repText || "-"));
+        const myP = roomPlayers.find(p => p.player_key === myPlayerKey);
+        if (myP && Array.isArray(myP.hand)) {
+          let synced = dedupeCardsById(myP.hand).filter(Boolean);
+          if (synced.length > 14) synced = synced.slice(synced.length - 14);
+          if (synced.length > 0 || myHand.length === 0) myHand = synced;
+          syncLaidOffIdsFromHand(myHand);
+        }
+        const validIds = new Set(myHand.map(c => c.id));
+        Array.from(selectedIds).forEach(id => { if (!validIds.has(id)) selectedIds.delete(id); });
+        if (!skipAutoSort && myHand.length) myHand = detectRunsAndSets(myHand).arrangedHand;
         setText("openStatus", safeNum(totalOpenedPoints, 0) + "/41 (" + safeNum(openedTrisCount, 0) + "/3 ትሪስ)");
-        setText("jokerDirectionBadge", cfg.direction);
-        setText("deckCount", String((gameState.draw_pile || []).length));
-        renderTurnedCardUnderDeck(); renderDiscardPile(); renderPlayersStrip(); renderMelds(); renderOpponentTopArc();
-        if (!skipAutoSort) { const det = detectRunsAndSets(myHand); myHand = det.arrangedHand; renderDetectedGroups(det.groups); }
-        else renderDetectedGroups(detectRunsAndSets(myHand).groups);
-        renderHand(); window.updateSelectedPointsText(); syncActionButtons(); syncDrawStatusText(); renderChatUI(); renderEndGameOverlay();
+        renderPlayersStrip(); renderOpponentTopArc(); renderMelds(); renderCenterPiles();
+        renderDetectedGroups(detectRunsAndSets(myHand).groups); renderHand(); window.updateSelectedPointsText();
+        syncActionButtons(); syncDrawStatusText(); renderChatUI(); renderEndGameOverlay();
+        if (currentScreen === "tableScreen" && gameState && !gameState.winner_name && !isDealingAnimRunning && !isMatchStarting) {
+          const startedMs = new Date(gameState.turn_started_at || Date.now()).getTime(), duration = safeNum(gameState.turn_duration_sec, DISCARD_TIMEOUT_SEC);
+          renderDiscardTimer(Math.max(0, duration - Math.floor((Date.now() - startedMs) / 1000)));
+        }
       }
 
-      saveAndRenderStats(); initBotDifficultyUI(); renderSoundToggleUI(); renderPrivateInviteBox();
-      startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); startReconnectWatchdog();
-      announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB();
+      function initApp() {
+        saveAndRenderStats(); initBotDifficultyUI(); renderSoundToggleUI(); refreshBadge();
+        renderOnlinePresenceUsers(); renderRooms(); renderPrivateInviteBox(); renderChatUI();
+        startOnlinePresenceChannel(); subscribeToLobby(); startJoinInvitePolling(); startReconnectWatchdog();
+        announceOnlinePresence(null); readOnlinePlayersFromSupabaseDB();
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp);
+      else initApp();
     })();
   </script>
 </body>
